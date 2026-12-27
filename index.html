@@ -949,7 +949,7 @@ function updateFlakes(dt) {
         if (bk < nb) for (const b of buckets[bk]) {
           const dx = x - b.x, dy = y - b.y
           if (dx * dx + dy * dy < b.r * b.r) {
-            if (dy < -b.r * 0.35 && !b.head && !b.above && !b.held) b.cap = Math.min(b.r * 0.32, b.cap + F.size[i] * 0.07 * settings.accum)
+            if (dy < -b.r * 0.35 && !b.head && !b.above && !b.held) b.cap = Math.min(b.r * 0.32, b.cap + F.size[i] * 0.07 * settings.accum * snowBoost())
             ly = -1e9
             break
           }
@@ -958,8 +958,8 @@ function updateFlakes(dt) {
     }
     F.ly[i] = ly
     if (y >= ly) {
-      if (L === 2 && ly > -1e8 && g2(i)) depositGround(x, F.size[i])
-      else if (hit >= 0) depositObj(hit, F.size[i])
+      if (L === 2 && ly > -1e8 && g2(i)) depositGround(x, F.size[i] * snowBoost())
+      else if (hit >= 0) depositObj(hit, F.size[i] * snowBoost())
       killFlake(i)
     } else if (y > H + 40) killFlake(i)
   }
@@ -974,13 +974,17 @@ const KERNEL = (() => {
   return w.map((v) => v / sum)
 })()
 
+// Extra pull for the accumulation slider: 3x at the default, about 8x at the top.
+const snowBoost = () => 3 * Math.sqrt(Math.max(1, settings.accum) ** 1.8)
+const depthLimit = () => maxDepth * (1 + 0.3 * Math.max(0, settings.accum - 1))
+
 function depositGround(x, size) {
   const c = Math.round(x / COL)
   const amt = 1.7 * size * settings.accum
   for (let k = -3; k <= 3; k++) {
     const i = c + k
     if (i < 0 || i >= NC) continue
-    const room = 1 - (fresh[i] + packed[i]) / maxDepth
+    const room = 1 - (fresh[i] + packed[i]) / depthLimit()
     if (room <= 0) continue
     const a = amt * KERNEL[k + 3] * room
     fresh[i] += a
@@ -1015,12 +1019,15 @@ function updateAccumulation(dt) {
     packed[i] += m * 0.7
     if (marks[i] > 0) marks[i] = Math.max(0, marks[i] - dt * 0.004)
   }
-  // gentle settling: powder relaxes sideways, the packed base barely moves
+  // gentle settling: powder relaxes sideways, the packed base barely moves.
+  // Snow flows much less across fresh tracks, so trenches keep their shape.
   const c1 = Math.min(0.45, dt * 9), c2 = Math.min(0.45, dt * 1.5)
   for (const [arr, c] of [[fresh, c1], [packed, c2]]) {
     for (let i = 0; i < n; i++) {
       const l = arr[i > 0 ? i - 1 : 0], r = arr[i < n - 1 ? i + 1 : n - 1]
-      scratch[i] = arr[i] + (l + r - 2 * arr[i]) * c
+      const ml = 1 - 0.97 * Math.max(marks[i], marks[i > 0 ? i - 1 : 0])
+      const mr = 1 - 0.97 * Math.max(marks[i], marks[i < n - 1 ? i + 1 : n - 1])
+      scratch[i] = arr[i] + ((l - arr[i]) * ml + (r - arr[i]) * mr) * c
     }
     arr.set(scratch.subarray(0, n))
   }
@@ -1332,7 +1339,13 @@ function newBall(x, y, r) {
 }
 
 // Easter egg: exactly two balls, a small head on a big body, makes Cosmin.
-const isCosmin = (base) => { const h = base.above; return !!h && !h.above && h.r <= base.r * 0.75 }
+// There are never more than two of them: a third one is just a snowman.
+const MAX_COSMINS = 2
+const cosminShape = (base) => { const h = base.above; return !!h && !h.above && h.r <= base.r * 0.75 }
+const isCosmin = (base) => !!base.cosmin && cosminShape(base)
+function nameCosmin(base) {
+  if (cosminShape(base) && balls.filter((b) => !b.dead && isCosmin(b)).length < MAX_COSMINS) base.cosmin = true
+}
 
 // Snowmen standing near each other chat now and then: one says a line, the other answers.
 const CHATS = [
@@ -1395,6 +1408,7 @@ function addSnowman() {
 }
 
 function detach(b) {
+  baseOf(b).cosmin = false
   if (b.below) { b.below.above = null; b.below = null }
   if (b.above) { b.above.below = null; b.above = null }
 }
@@ -1445,6 +1459,7 @@ function smash(hit, dirx, diry, speed) {
   if (holding === base) { holding = null; base.held = false; setCursor() }
   chain.forEach((p, i) => {
     p.below = p.above = null
+    p.cosmin = false
     p.air = false
     p.fx = null
     if (p === hit) return
@@ -1500,6 +1515,7 @@ function tryWeld(B, A) {
   if (A.head) { fx.pal = A.head; A.head = null }
   fx.squash = 0.07; fx.happy = 1.4
   if (depth >= 2) { fx.say = pick(NEW_FRIEND); fx.sayT = 1.8; fx.hopV = 160 * s }
+  nameCosmin(base)
   if (isCosmin(base)) { fx.say = "I'm Cosmin!"; fx.sayT = 2.2 }
   Sound.stack(depth, B.x)
   return true
@@ -1634,22 +1650,27 @@ function drawClumps() {
   ctx.globalAlpha = 1
 }
 
-// A rolling ball picks up fresh powder, presses a track into the snowbank and grows.
-function rollPickup(b, dist) {
+// A rolling ball peels the snow off the ground: it leaves a trench as wide as
+// itself, down to bare ground if you keep going, and grows by exactly what it took.
+function rollPickup(b, dist, maxR) {
   const c = colOf(b.x)
-  const span = Math.max(1, Math.round((b.r * 0.45) / COL))
-  const f = Math.min(1, dist / (b.r * 0.8))
+  const span = Math.max(2, Math.round((b.r * 0.8) / COL))
   let picked = 0
   for (let i = Math.max(0, c - span); i <= Math.min(NC - 1, c + span); i++) {
-    const take = fresh[i] * f * 0.35
-    fresh[i] -= take
-    picked += take * COL
-    const comp = fresh[i] * f * 0.3
-    fresh[i] -= comp
-    packed[i] += comp * 0.6
-    marks[i] = Math.min(1, marks[i] + f * 0.9)
+    const round = Math.cos((((i - c) / (span + 1)) * Math.PI) / 2)  // deepest under the middle
+    let take = Math.min(dist, b.r) * 0.3 * round
+    const tf = Math.min(fresh[i], take); fresh[i] -= tf; take -= tf
+    const tp = Math.min(packed[i], take * 0.8); packed[i] -= tp
+    picked += (tf + tp) * COL
+    marks[i] = Math.min(1, marks[i] + (dist / b.r) * round * 1.5)
   }
-  if (picked > 0 && b.r < 11 * u) b.r = Math.sqrt(b.r * b.r + (picked * 0.9) / Math.PI)
+  if (picked <= 0) return
+  if (b.r < maxR) b.r = Math.min(maxR, b.r + (picked * 0.9) / (TAU * b.r))
+  // crumbs kicked up where the ball bites into the snow
+  if (Math.random() < dist / (14 * s)) {
+    const side = Math.random() < 0.5 ? -1 : 1
+    spawnClump(b.x + side * b.r * 0.9, surfAt(b.x) - 2 * s, side * rand(20, 80) * s, -rand(40, 110) * s, rand(1, 2) * s, rand(0.5, 0.9))
+  }
 }
 
 function stepChains(h) {
@@ -1736,7 +1757,7 @@ function stepBalls(h) {
       b.vx *= Math.exp(-h * 2.4)
       if (Math.abs(b.vx) < 14 * s) b.vx = 0
       b.spin = b.vx / b.r
-      if (Math.abs(b.vx) > 20 * s) rollPickup(b, Math.abs(b.vx) * h)
+      if (Math.abs(b.vx) > 20 * s) rollPickup(b, Math.abs(b.vx) * h, 11 * u)
       if (b.head && b.vx === 0) b.ang += (Math.round(b.ang / TAU) * TAU - b.ang) * Math.min(1, h * 4)
     }
   }
@@ -2584,16 +2605,9 @@ function updateHeld(dt) {
     const onGround = pointer.y > surfAt(b.x) - b.r * 1.2
     const slid = Math.abs(b.x - px)
     if (onGround && slid > 0.3) {
-      if (b.r < 9.5 * u) b.r = Math.min(9.5 * u, b.r + slid * 0.045)
       b.ang += (b.x - px) / b.r
       if (slid > 40 * s * dt) Sound.pack(Math.min(1, slid / Math.max(dt, 0.001) / (900 * s)), b.x)
-      const c = colOf(b.x), span = Math.max(3, Math.round((b.r * 0.9) / COL))
-      for (let i = Math.max(0, c - span); i <= Math.min(NC - 1, c + span); i++) {
-        let take = slid * 0.09
-        const tf = Math.min(fresh[i], take); fresh[i] -= tf; take -= tf
-        packed[i] = Math.max(0, packed[i] - take * 0.3)
-        marks[i] = Math.min(1, marks[i] + slid / (b.r * 2))
-      }
+      rollPickup(b, slid, 9.5 * u)
     }
   }
 }
@@ -2858,7 +2872,7 @@ function snapshot() {
     balls: live.map((b) => ({
       x: +(b.x / W).toFixed(4), y: +(b.y / H).toFixed(4), r: +(b.r / u).toFixed(2),
       below: b.below ? live.indexOf(b.below) : -1, off: +(b.off / u).toFixed(2),
-      head: b.head ? PALS.indexOf(b.head) : -1, pal: b.fx ? PALS.indexOf(b.fx.pal) : -1,
+      head: b.head ? PALS.indexOf(b.head) : -1, pal: b.fx ? PALS.indexOf(b.fx.pal) : -1, cosmin: b.cosmin ? 1 : 0,
     })),
   }
 }
@@ -2884,6 +2898,8 @@ function restore(d) {
       })
       d.balls.forEach((o, i) => { if (o.pal >= 0) fxOf(made[i]).pal = PALS[o.pal] })
       for (const b of made) if (!b.below && b.above) layoutChain(b)
+      d.balls.forEach((o, i) => { if (o.cosmin) made[i].cosmin = true })
+      d.balls.forEach((o, i) => { if (o.cosmin === undefined && !made[i].below) nameCosmin(made[i]) })
     } else spawnSnowman(W * (W < 700 ? 0.68 : 0.6), PALS[0])
     buildSkylines()
     return true
