@@ -1,0 +1,2972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Cozy Snow</title>
+<meta name="claude:search" content="An interactive night-time snow simulator. Snow falls in layered depth around a small cabin with glowing windows, pine trees, drifting mist and a haloed moon, and piles up on the ground, the roof and the branches. Move the pointer to stir the air, roll snowballs across the snowbank, stack balls of any size into odd snowmen and throw them; on a phone, shaking it shakes the scene. Wind, snowfall and accumulation controls sit behind a corner button, and a badge shows the snow depth in centimetres.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--glass:rgba(14,20,52,.58);--edge:rgba(214,224,255,.22);--ink:#eef2ff;--soft:#b8c3ec;--accent:#ffc978}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;background:#060a24;color:var(--ink);font:16px/1.5 Nunito,'Trebuchet MS','Segoe UI',system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.ui{transition:opacity .35s ease}
+.ui.off{opacity:0;pointer-events:none}
+.ui.off *{pointer-events:none!important}
+.title{position:fixed;top:calc(14px + env(safe-area-inset-top));left:calc(18px + env(safe-area-inset-left));margin:0;font-size:22px;font-weight:800;letter-spacing:.01em;line-height:1.05;text-shadow:0 2px 12px rgba(0,0,20,.6);pointer-events:none;user-select:none}
+.pill{position:fixed;top:calc(12px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));display:flex;align-items:center;gap:7px;padding:7px 14px 7px 11px;border-radius:999px;background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-weight:800;font-size:15px;font-variant-numeric:tabular-nums;box-shadow:0 6px 20px rgba(0,0,30,.35);pointer-events:none}
+.pill svg{color:#cfe0ff}
+.hint{position:fixed;top:calc(56px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:min(92vw,640px);margin:0;padding:8px 16px;border-radius:18px;background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:14px;font-weight:700;text-align:center;color:var(--soft);pointer-events:none;transition:opacity 1s ease,transform 1s ease}
+.hint.gone{opacity:0;transform:translateX(-50%) translateY(-8px)}
+.fab{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));width:52px;height:52px;display:grid;place-items:center;padding:0;border-radius:50%;border:1px solid var(--edge);background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--ink);cursor:pointer;box-shadow:0 8px 24px rgba(0,0,30,.45);transition:transform .2s ease,background .2s ease}
+.fab:hover{background:rgba(30,40,90,.7)}
+.fab[aria-expanded=true]{transform:rotate(30deg)}
+.panel{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(76px + env(safe-area-inset-bottom));width:min(92vw,300px);max-height:calc(100% - 110px - env(safe-area-inset-bottom) - env(safe-area-inset-top));overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:16px;border-radius:22px;background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 14px 40px rgba(0,0,30,.5);transform-origin:bottom right;animation:pop .18s ease-out}
+.panel[hidden]{display:none}
+@keyframes pop{from{opacity:0;transform:scale(.94) translateY(6px)}}
+.panel label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:800}
+.panel label span{display:flex;justify-content:space-between;gap:8px}
+.panel output{color:var(--soft);font-weight:700}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:9px;background:linear-gradient(90deg,#4d5fb0,#a9b8f0)}
+input[type=range]::-moz-range-track{height:6px;border-radius:9px;background:linear-gradient(90deg,#4d5fb0,#a9b8f0)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7px;border-radius:50%;background:#fff;border:3px solid var(--accent);box-shadow:0 2px 8px rgba(0,0,30,.5)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--accent)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btns button{min-height:44px;border-radius:14px;border:1px solid var(--edge);background:rgba(255,255,255,.08);color:var(--ink);font:inherit;font-size:14px;font-weight:800;cursor:pointer;transition:background .2s ease,transform .1s ease}
+.btns button:hover{background:rgba(255,255,255,.16)}
+.btns button:active{transform:scale(.97)}
+.btns button.warm{background:rgba(255,201,120,.2);border-color:rgba(255,201,120,.5)}
+.btns button[aria-pressed=true]{background:rgba(255,201,120,.28)}
+.keys{margin:0;font-size:13px;color:var(--soft);line-height:1.7}
+kbd{font:inherit;font-weight:800;color:var(--ink);background:rgba(255,255,255,.12);border-radius:6px;padding:0 6px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (max-width:560px){.title{font-size:19px}.hint{font-size:13px}}
+.touch{display:none}
+@media (pointer:coarse){.desk{display:none}.touch{display:block}.pill,.hint,.fab,.panel{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(14,20,52,.88)}}
+@media (prefers-reduced-motion:reduce){.hint,.fab,.ui{transition:none}.panel{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="A snowy night: a cabin with glowing windows, pine trees, a haloed moon and falling snow, with snowmen you can build and throw"></canvas>
+
+<div class="ui" id="ui">
+  <h1 class="title">Cozy Snow</h1>
+  <div class="pill" aria-live="polite">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5M3.6 10.3 6.9 9l-.9-3.4M20.4 13.7 17.1 15l.9 3.4M3.6 13.7 6.9 15l-.9 3.4M20.4 10.3 17.1 9l.9-3.4"/></svg>
+    <span id="depth">0 cm</span>
+  </div>
+  <p class="hint" id="hint"><span class="desk">Move to stir the snow · press to make a snowball, slide it on the snowbank to grow it · stack them into a snowman and throw it</span><span class="touch">Swipe to stir the snow · touch to make a snowball, slide it on the snowbank to grow it · stack big ones into snowmen · shake your phone</span></p>
+
+  <section class="panel" id="panel" hidden aria-label="Snow settings">
+    <label for="wind"><span>Wind <output id="windOut"></output></span>
+      <input type="range" id="wind" min="-1" max="1" step="0.01"></label>
+    <label for="snow"><span>Snowfall <output id="snowOut"></output></span>
+      <input type="range" id="snow" min="0" max="1" step="0.01"></label>
+    <label for="accum"><span>Accumulation <output id="accumOut"></output></span>
+      <input type="range" id="accum" min="0" max="3" step="0.05"></label>
+    <label for="vol"><span>Volume <output id="volOut"></output></span>
+      <input type="range" id="vol" min="0" max="1" step="0.01"></label>
+    <div class="btns">
+      <button id="music" aria-pressed="true">Music</button>
+      <button id="sfx" aria-pressed="true">Sounds</button>
+    </div>
+    <div class="btns">
+      <button id="newman" class="warm">New snowman</button>
+      <button id="shake">Shake</button>
+      <button id="pause" aria-pressed="false">Pause</button>
+      <button id="reset">Reset scene</button>
+    </div>
+    <p class="keys desk"><kbd>N</kbd> snowman · <kbd>S</kbd> shake · <kbd>Space</kbd> pause · <kbd>H</kbd> hide · <kbd>B</kbd> music · right-click or double-click pops a ball</p>
+    <p class="keys touch">Double-tap a ball to pop it, or a snowman to knock it over. Shake the phone to shake the scene.</p>
+  </section>
+
+  <button class="fab" id="fab" aria-expanded="false" aria-controls="panel" aria-label="Snow settings" title="Settings (M)">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5M3.6 10.3 6.9 9l-.9-3.4M20.4 13.7 17.1 15l.9 3.4M3.6 13.7 6.9 15l-.9 3.4M20.4 10.3 17.1 9l.9-3.4"/></svg>
+  </button>
+</div>
+
+<script>
+(() => {
+'use strict'
+
+/* =====================================================================
+   Cozy Snow — a single-file Canvas 2D snow simulation.
+
+   Layout of this script:
+     1. helpers & settings
+     2. sprite factory (cached, pre-shaded flake / smoke / mist images)
+     3. world geometry (hills, trees, cabin) + cached scenery layers
+     4. air: global wind + curl-noise turbulence + a stirrable velocity grid
+     5. flakes: a typed-array pool in four depth planes
+     6. accumulation: ground heightmap (fresh + compacted), roof, boughs
+     7. snowballs & snowmen: rolling, packing, stacking, throwing, smashing
+     8. smoke, mist, lighting
+     9. rendering, input, UI, persistence, main loop
+     Sound (before 7): a generated music-box lullaby, wind and effects
+   ===================================================================== */
+
+/* ---------- 1. helpers & settings ---------- */
+const $ = (id) => document.getElementById(id)
+const canvas = $('c')
+const ctx = canvas.getContext('2d', { alpha: false })
+const TAU = Math.PI * 2
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v)
+const lerp = (a, b, t) => a + (b - a) * t
+const rand = (a, b) => a + Math.random() * (b - a)
+const pick = (arr) => arr[(Math.random() * arr.length) | 0]
+const mk = (w, h = w) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c }
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
+// phones and tablets get a lighter budget: fewer flakes, lower canvas resolution
+const MOBILE = matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
+let lastBuzz = 0
+const buzz = (ms) => { const n = performance.now(); if (n - lastBuzz < 90) return; lastBuzz = n; try { navigator.vibrate && navigator.vibrate(ms) } catch (_) { /* no haptics */ } }
+
+// small seeded RNG so procedural flakes look the same every load
+function rng(seed) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+const DEFAULTS = { wind: 0.25, snow: 0.55, accum: 1 }
+const settings = { ...DEFAULTS, paused: false, music: true, sfx: true, vol: 0.7 }
+
+let W = 0, H = 0, dpr = 1, u = 1, s = 1  // u: scene unit, s: speed/size scale
+let t = 0                                // simulation time (s)
+let quality = 1                          // adaptive flake budget 0.35..1
+
+/* ---------- 2. sprite factory ---------- */
+// Every flake is drawn from a pre-rendered image. Each image exists at three
+// resolutions so small flakes never get squashed down from a large bitmap.
+const SIZES = [16, 32, 64]
+const spriteIdx = (px) => (px <= 16 ? 0 : px <= 32 ? 1 : 2)
+const SPR = {}
+
+// Paint a white mask, light it from the moon (upper right) and give it a soft
+// dark-blue shadow edge on the far side.
+function shaded(drawMask, S, shadowK = 1) {
+  const m = mk(S)
+  const mc = m.getContext('2d')
+  mc.scale(S / 64, S / 64)
+  drawMask(mc)
+  mc.setTransform(1, 0, 0, 1, 0, 0)
+  mc.globalCompositeOperation = 'source-atop'
+  const g = mc.createLinearGradient(S * 0.85, S * 0.15, S * 0.15, S * 0.85)
+  g.addColorStop(0, '#ffffff')
+  g.addColorStop(0.5, '#eef2ff')
+  g.addColorStop(1, '#9fb3e6')
+  mc.fillStyle = g
+  mc.fillRect(0, 0, S, S)
+
+  const out = mk(S)
+  const oc = out.getContext('2d')
+  oc.shadowColor = `rgba(18, 30, 86, ${0.7 * shadowK})`
+  oc.shadowBlur = S * 0.05
+  oc.shadowOffsetX = -S * 0.03
+  oc.shadowOffsetY = S * 0.03
+  oc.drawImage(m, 0, 0)
+  // moonlit rim: a faint additive copy nudged toward the moon
+  oc.shadowColor = 'transparent'
+  oc.globalCompositeOperation = 'lighter'
+  oc.globalAlpha = 0.22
+  oc.drawImage(m, S * 0.018, -S * 0.018)
+  return out
+}
+
+// Procedural six-fold crystals: stellar dendrites, plates, ferns, sectored stars.
+function makeCrystal(v) {
+  const r = rng(17 + v * 7919)
+  const style = v % 4
+  const L = 26
+  const segs = []
+  let plate = 0
+  let tip = 0
+  const sin60 = Math.sin(Math.PI / 3), cos60 = 0.5
+  const branch = (p, len, w) => {
+    const y = -p * L
+    segs.push([0, y, sin60 * len, y - cos60 * len, w])
+    return [sin60 * len, y - cos60 * len]
+  }
+  if (style === 0) {
+    segs.push([0, 0, 0, -L, 2.6])
+    const n = 3 + ((r() * 2) | 0)
+    for (let k = 0; k < n; k++) {
+      const p = 0.22 + (0.66 * (k + r() * 0.5)) / n
+      const len = (1 - p) * L * (0.55 + r() * 0.35)
+      const [bx, by] = branch(p, len, 1.7)
+      if (len > 7) segs.push([bx * 0.55, -p * L + (by + p * L) * 0.55, bx * 0.55, -p * L + (by + p * L) * 0.55 - len * 0.32, 1.1])
+    }
+  } else if (style === 1) {
+    plate = 0.46 + r() * 0.16
+    segs.push([0, -plate * L * 0.9, 0, -L * (0.75 + r() * 0.15), 2.4])
+    branch(0.8, 4 + r() * 3, 1.4)
+  } else if (style === 2) {
+    segs.push([0, 0, 0, -L, 2.0])
+    const n = 7 + ((r() * 3) | 0)
+    for (let k = 0; k < n; k++) {
+      const p = 0.18 + (0.78 * k) / n
+      branch(p, (3 + r() * 4) * (1 - p * 0.4), 1.1)
+    }
+  } else {
+    segs.push([0, 0, 0, -L * 0.86, 3.2])
+    tip = 3.6 + r() * 2
+    branch(0.45, 6 + r() * 4, 1.8)
+  }
+  return { segs, plate, tip, L }
+}
+
+function hexPath(c, x, y, R) {
+  c.beginPath()
+  for (let k = 0; k < 6; k++) {
+    const a = (k / 6) * TAU + Math.PI / 6
+    k ? c.lineTo(x + Math.cos(a) * R, y + Math.sin(a) * R) : c.moveTo(x + Math.cos(a) * R, y + Math.sin(a) * R)
+  }
+  c.closePath()
+}
+
+function drawCrystal(c, def) {
+  c.translate(32, 32)
+  c.strokeStyle = c.fillStyle = '#fff'
+  c.lineCap = 'round'
+  if (def.plate) {
+    hexPath(c, 0, 0, def.plate * def.L)
+    c.fill()
+  }
+  for (let k = 0; k < 6; k++) {
+    c.save()
+    c.rotate((k / 6) * TAU)
+    for (const [x0, y0, x1, y1, w] of def.segs) {
+      c.lineWidth = w
+      c.beginPath()
+      c.moveTo(x0, y0); c.lineTo(x1, y1)
+      c.moveTo(-x0, y0); c.lineTo(-x1, y1)
+      c.stroke()
+    }
+    if (def.tip) { hexPath(c, 0, -def.L * 0.86, def.tip); c.fill() }
+    c.restore()
+  }
+  c.beginPath()
+  c.arc(0, 0, 3.2, 0, TAU)
+  c.fill()
+  if (def.plate) {
+    // engraved ridges make plates read as ice, not paper
+    c.globalCompositeOperation = 'destination-out'
+    c.globalAlpha = 0.35
+    c.lineWidth = 0.9
+    hexPath(c, 0, 0, def.plate * def.L * 0.62)
+    c.stroke()
+    for (let k = 0; k < 6; k++) {
+      const a = (k / 6) * TAU + Math.PI / 6
+      c.beginPath()
+      c.moveTo(0, 0)
+      c.lineTo(Math.cos(a) * def.plate * def.L * 0.8, Math.sin(a) * def.plate * def.L * 0.8)
+      c.stroke()
+    }
+  }
+}
+
+function buildSprites() {
+  // micro-crystals: soft glints
+  SPR.micro = SIZES.map((S) => {
+    const c = mk(S), g = c.getContext('2d')
+    const gr = g.createRadialGradient(S * 0.55, S * 0.45, 0, S / 2, S / 2, S / 2)
+    gr.addColorStop(0, 'rgba(255,255,255,1)')
+    gr.addColorStop(0.3, 'rgba(236,242,255,0.85)')
+    gr.addColorStop(1, 'rgba(170,190,250,0)')
+    g.fillStyle = gr
+    g.fillRect(0, 0, S, S)
+    return c
+  })
+  // soft clumps: several fused aggregates
+  SPR.clump = [0, 1, 2, 3].map((v) => {
+    const r = rng(101 + v * 13)
+    const blobs = Array.from({ length: 5 + ((r() * 4) | 0) }, () => {
+      const a = r() * TAU, d = r() * 11
+      return [32 + Math.cos(a) * d, 32 + Math.sin(a) * d, 7 + r() * 7]
+    })
+    return SIZES.map((S) => shaded((c) => {
+      for (const [x, y, rr] of blobs) {
+        const g = c.createRadialGradient(x, y, 0, x, y, rr)
+        g.addColorStop(0, 'rgba(255,255,255,1)')
+        g.addColorStop(0.62, 'rgba(255,255,255,0.85)')
+        g.addColorStop(1, 'rgba(255,255,255,0)')
+        c.fillStyle = g
+        c.beginPath(); c.arc(x, y, rr, 0, TAU); c.fill()
+      }
+    }, S, 0.8))
+  })
+  // packed-snow chunks thrown out of an impact: firmer edges than falling clumps
+  SPR.chunk = [0, 1, 2, 3].map((v) => {
+    const r = rng(301 + v * 17)
+    const blobs = Array.from({ length: 3 + ((r() * 3) | 0) }, () => {
+      const a = r() * TAU, d = r() * 9
+      return [32 + Math.cos(a) * d, 32 + Math.sin(a) * d, 9 + r() * 8]
+    })
+    return shaded((c) => {
+      c.fillStyle = '#fff'
+      for (const [x, y, rr] of blobs) { c.beginPath(); c.arc(x, y, rr, 0, TAU); c.fill() }
+    }, 32, 1)
+  })
+  // powder cloud that blooms out of an impact
+  {
+    const S = 64, c = mk(S), g = c.getContext('2d')
+    const gr = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2)
+    gr.addColorStop(0, 'rgba(246,249,255,0.8)')
+    gr.addColorStop(0.45, 'rgba(226,234,255,0.42)')
+    gr.addColorStop(1, 'rgba(200,212,250,0)')
+    g.fillStyle = gr
+    g.fillRect(0, 0, S, S)
+    SPR.powder = c
+  }
+  // crisp crystals
+  SPR.crystal = Array.from({ length: 8 }, (_, v) => {
+    const def = makeCrystal(v)
+    return SIZES.map((S) => shaded((c) => drawCrystal(c, def), S))
+  })
+  // out-of-focus foreground bokeh
+  {
+    const S = 128, c = mk(S), g = c.getContext('2d')
+    const gr = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2)
+    gr.addColorStop(0, 'rgba(225,232,255,0.42)')
+    gr.addColorStop(0.72, 'rgba(230,236,255,0.5)')
+    gr.addColorStop(0.88, 'rgba(240,244,255,0.62)')
+    gr.addColorStop(1, 'rgba(240,244,255,0)')
+    g.fillStyle = gr
+    g.fillRect(0, 0, S, S)
+    SPR.bokeh = c
+  }
+  // warm window light (added on top of nearby flakes)
+  {
+    const S = 32, c = mk(S), g = c.getContext('2d')
+    const gr = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2)
+    gr.addColorStop(0, 'rgba(255,196,110,1)')
+    gr.addColorStop(1, 'rgba(255,160,80,0)')
+    g.fillStyle = gr
+    g.fillRect(0, 0, S, S)
+    SPR.warm = c
+  }
+  // chimney smoke puff
+  {
+    const S = 64, c = mk(S), g = c.getContext('2d')
+    const gr = g.createRadialGradient(S * 0.55, S * 0.45, 0, S / 2, S / 2, S / 2)
+    gr.addColorStop(0, 'rgba(206,212,240,0.55)')
+    gr.addColorStop(0.5, 'rgba(176,184,222,0.3)')
+    gr.addColorStop(1, 'rgba(150,160,210,0)')
+    g.fillStyle = gr
+    g.fillRect(0, 0, S, S)
+    SPR.smoke = c
+  }
+  // mist bank
+  {
+    const c = mk(256, 64), g = c.getContext('2d')
+    g.scale(1, 0.25)
+    const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128)
+    gr.addColorStop(0, 'rgba(160,172,226,0.7)')
+    gr.addColorStop(0.6, 'rgba(150,164,220,0.3)')
+    gr.addColorStop(1, 'rgba(140,155,215,0)')
+    g.fillStyle = gr
+    g.fillRect(0, 0, 256, 256)
+    SPR.mist = c
+  }
+}
+
+/* ---------- 3. world geometry & cached scenery ---------- */
+const COL = 4                      // heightmap column width (px)
+let NC = 0                         // number of columns
+let farHillA, nearHillA, baseA     // per-column terrain lines
+let fresh, packed, marks, scratch  // ground snow: fresh powder, compacted base, track marks
+let skyF, objF, skyM, objM         // per-column "skylines" for far / mid flakes, with what they hit
+let maxDepth = 1, cmPerPx = 1
+
+const farHillY = (x) => H * 0.6 - H * 0.05 * (Math.sin((x / W) * 5.1 + 0.6) * 0.6 + Math.sin((x / W) * 11 + 2) * 0.4)
+const nearHillY = (x) => H * 0.7 - H * 0.045 * (Math.sin((x / W) * 3.4 + 2.2) * 0.65 + Math.sin((x / W) * 8.3 + 0.4) * 0.35)
+const colOf = (x) => clamp(Math.round(x / COL), 0, NC - 1)
+const surfAt = (x) => { const c = colOf(x); return baseA[c] - fresh[c] - packed[c] }
+
+const FAR_TREES = [[0.05, 10], [0.1, 12], [0.16, 9.5], [0.42, 11], [0.47, 13], [0.52, 10], [0.74, 12], [0.8, 10], [0.86, 13], [0.93, 11]]
+const NEAR_TREES = [[0.04, 24], [0.34, 30], [0.4, 19], [0.69, 18], [0.78, 31], [0.86, 24], [0.93, 33]]
+let trees = []         // { x, y, h, layer, tiers: [{cx, ya, yb, w, load}] }
+let savedLoads = null  // keeps bough snow through resizes
+let house = null
+const ROOF_N = 34
+let roofSnow = new Float32Array(ROOF_N)
+let chimSnow = 0
+let moon = { x: 0, y: 0, r: 1, R2: 1 }
+let layers = {}        // cached canvases: sky, far, near, vignette
+
+function buildWorld() {
+  // terrain lines
+  NC = Math.ceil(W / COL) + 1
+  farHillA = new Float32Array(NC)
+  nearHillA = new Float32Array(NC)
+  baseA = new Float32Array(NC)
+  for (let i = 0; i < NC; i++) {
+    const x = i * COL
+    farHillA[i] = farHillY(x)
+    nearHillA[i] = nearHillY(x)
+    baseA[i] = H * 0.855 + 7 * s * Math.sin(x / (150 * s) + 1) + 4 * s * Math.sin(x / (52 * s))
+  }
+  skyF = new Float32Array(NC); objF = new Int16Array(NC)
+  skyM = new Float32Array(NC); objM = new Int16Array(NC)
+
+  // trees (keep their snow load across resizes)
+  const loads = trees.length ? trees.map((tr) => tr.tiers.map((x) => x.load)) : savedLoads
+  trees = []
+  const addTree = (fx, hh, layer) => {
+    const x = fx * W
+    const h = hh * u
+    const y = (layer ? nearHillY(x) : farHillY(x)) + (layer ? 2 : 3) * u
+    const trunkH = h * 0.12
+    const tiers = [0, 1, 2].map((i) => {
+      const yb = y - trunkH - i * h * 0.25
+      return { cx: x, yb, ya: yb - h * 0.44, w: h * 0.31 * (1 - i * 0.2), h, load: rand(0.35, 0.6) }
+    })
+    trees.push({ x, y, h, layer, tiers })
+  }
+  FAR_TREES.forEach(([fx, hh]) => addTree(fx, hh, 0))
+  NEAR_TREES.forEach(([fx, hh]) => addTree(fx, hh, 1))
+  if (loads && loads.length === trees.length) trees.forEach((tr, i) => tr.tiers.forEach((x, k) => (x.load = loads[i][k] ?? x.load)))
+  savedLoads = null
+
+  // the cabin
+  const hu = u * 0.95
+  const hx = W * (W < 700 ? 0.22 : 0.2)
+  const gy = nearHillY(hx) + 2.5 * u
+  const w = 24 * hu, h = 14 * hu
+  const ry = gy - h
+  const rw = w * 0.64 + 3 * hu
+  const rh = 11 * hu
+  house = {
+    hx, gy, w, h, ry, rw, rh, hu,
+    apexY: ry - rh, eaveY: ry + 0.4 * hu,
+    chim: { x: hx + w * 0.2, w: 3.6 * hu, top: ry - 12 * hu },
+    windows: [
+      { x: hx - w / 2 + w * 0.12 + 2.5 * hu, y: ry + 5.5 * hu, R: 15 * u },
+      { x: hx - w / 2 + w * 0.62 + 2.5 * hu, y: ry + 5.5 * hu, R: 15 * u },
+    ],
+  }
+
+  moon = { x: W * 0.78, y: H * 0.17, r: 5.2 * u }
+  moon.R2 = (moon.r * 9) ** 2
+
+  layers.sky = paintSky()
+  layers.far = paintFar()
+  layers.near = paintNear()
+  layers.front = paintFront()
+  layers.vignette = paintVignette()
+  buildSkylines()
+}
+
+const roofLine = (x) => house.apexY + (house.eaveY - house.apexY) * Math.min(1, Math.abs(x - house.hx) / house.rw)
+const roofCellX = (i) => house.hx - house.rw + ((i + 0.5) * 2 * house.rw) / ROOF_N
+
+function paintSky() {
+  const { canvas: c, g } = layer()
+  const gr = g.createLinearGradient(0, 0, 0, H * 0.78)
+  gr.addColorStop(0, '#050820')
+  gr.addColorStop(0.45, '#111a4a')
+  gr.addColorStop(0.8, '#29316f')
+  gr.addColorStop(1, '#43458a')
+  g.fillStyle = gr
+  g.fillRect(0, 0, W, H)
+  // faint violet glow low on the horizon
+  const hz = g.createRadialGradient(W * 0.35, H * 0.72, 0, W * 0.35, H * 0.72, W * 0.6)
+  hz.addColorStop(0, 'rgba(150,120,200,0.18)')
+  hz.addColorStop(1, 'rgba(150,120,200,0)')
+  g.fillStyle = hz
+  g.fillRect(0, 0, W, H)
+
+  const { x, y, r } = moon
+  // wide scattering glow
+  let gg = g.createRadialGradient(x, y, r, x, y, r * 16)
+  gg.addColorStop(0, 'rgba(180,195,255,0.28)')
+  gg.addColorStop(0.35, 'rgba(150,165,235,0.09)')
+  gg.addColorStop(1, 'rgba(140,155,230,0)')
+  g.fillStyle = gg
+  g.fillRect(0, 0, W, H)
+  // 22° ice-crystal halo ring
+  gg = g.createRadialGradient(x, y, 0, x, y, r * 8)
+  gg.addColorStop(0, 'rgba(200,210,255,0)')
+  gg.addColorStop(0.8, 'rgba(200,210,255,0)')
+  gg.addColorStop(0.89, 'rgba(214,222,255,0.08)')
+  gg.addColorStop(0.93, 'rgba(255,236,214,0.05)')
+  gg.addColorStop(1, 'rgba(200,210,255,0)')
+  g.fillStyle = gg
+  g.beginPath(); g.arc(x, y, r * 8, 0, TAU); g.fill()
+  // corona
+  gg = g.createRadialGradient(x, y, r * 0.8, x, y, r * 3.4)
+  gg.addColorStop(0, 'rgba(255,248,226,0.55)')
+  gg.addColorStop(1, 'rgba(255,248,226,0)')
+  g.fillStyle = gg
+  g.beginPath(); g.arc(x, y, r * 3.4, 0, TAU); g.fill()
+  // the disc, with soft maria and limb darkening
+  gg = g.createRadialGradient(x + r * 0.2, y - r * 0.2, 0, x, y, r)
+  gg.addColorStop(0, '#fffbef')
+  gg.addColorStop(0.8, '#f6eed6')
+  gg.addColorStop(1, '#e2d6b6')
+  g.fillStyle = gg
+  g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill()
+  g.save()
+  g.beginPath(); g.arc(x, y, r, 0, TAU); g.clip()
+  for (const [dx, dy, cr, a] of [[-0.32, -0.22, 0.34, 0.16], [0.25, 0.12, 0.3, 0.13], [-0.1, 0.42, 0.2, 0.12], [0.36, -0.36, 0.16, 0.1]]) {
+    const m = g.createRadialGradient(x + dx * r, y + dy * r, 0, x + dx * r, y + dy * r, cr * r)
+    m.addColorStop(0, `rgba(170,156,124,${a * 2})`)
+    m.addColorStop(1, 'rgba(170,156,124,0)')
+    g.fillStyle = m
+    g.fillRect(x - r, y - r, r * 2, r * 2)
+  }
+  g.restore()
+  return c
+}
+
+function layer() {
+  const c = mk(Math.max(1, Math.round(W * dpr)), Math.max(1, Math.round(H * dpr)))
+  const g = c.getContext('2d')
+  g.setTransform(dpr, 0, 0, dpr, 0, 0)
+  return { canvas: c, g }
+}
+
+function hillPath(g, arr) {
+  g.beginPath()
+  g.moveTo(0, H)
+  for (let i = 0; i < NC; i++) g.lineTo(i * COL, arr[i])
+  g.lineTo(W, H)
+  g.closePath()
+}
+
+function paintTree(g, tr, body, lit, trunk) {
+  const { x, y, h } = tr
+  g.fillStyle = trunk
+  g.fillRect(x - h * 0.03, y - h * 0.12, h * 0.06, h * 0.12 + 1)
+  g.lineJoin = 'round'
+  for (const tt of tr.tiers) {
+    g.fillStyle = g.strokeStyle = body
+    g.lineWidth = h * 0.05
+    g.beginPath()
+    g.moveTo(x, tt.ya); g.lineTo(x + tt.w, tt.yb); g.lineTo(x - tt.w, tt.yb)
+    g.closePath()
+    g.fill(); g.stroke()
+    // moonlit side faces right
+    g.fillStyle = lit
+    g.beginPath()
+    g.moveTo(x, tt.ya); g.lineTo(x + tt.w, tt.yb); g.lineTo(x + tt.w * 0.2, tt.yb)
+    g.closePath()
+    g.fill()
+  }
+}
+
+function paintFar() {
+  const { canvas: c, g } = layer()
+  hillPath(g, farHillA)
+  let gr = g.createLinearGradient(0, H * 0.52, 0, H * 0.72)
+  gr.addColorStop(0, '#3a4790')
+  gr.addColorStop(1, '#2d3a7c')
+  g.fillStyle = gr
+  g.fill()
+  g.strokeStyle = 'rgba(200,212,255,0.3)'
+  g.lineWidth = 1.4
+  g.stroke()
+  for (const tr of trees) if (!tr.layer) paintTree(g, tr, '#202d68', '#2a3878', '#202d68')
+  // haze pooling in the valley between the far and near hills
+  gr = g.createLinearGradient(0, H * 0.55, 0, H * 0.72)
+  gr.addColorStop(0, 'rgba(120,134,205,0)')
+  gr.addColorStop(0.65, 'rgba(120,134,205,0.28)')
+  gr.addColorStop(1, 'rgba(120,134,205,0.1)')
+  g.fillStyle = gr
+  g.fillRect(0, H * 0.5, W, H * 0.3)
+  return c
+}
+
+function paintNear() {
+  const { canvas: c, g } = layer()
+  // snowy near hill, brighter on top where the moon catches it
+  hillPath(g, nearHillA)
+  const gr = g.createLinearGradient(0, H * 0.62, 0, H * 0.86)
+  gr.addColorStop(0, '#9aa7e0')
+  gr.addColorStop(0.3, '#7d8bcc')
+  gr.addColorStop(1, '#8e9cd8')
+  g.fillStyle = gr
+  g.fill()
+  g.strokeStyle = 'rgba(226,232,255,0.55)'
+  g.lineWidth = 1.6
+  g.stroke()
+
+  // tree shadows fall to the lower left (moon is upper right)
+  for (const tr of trees) {
+    if (!tr.layer) continue
+    g.fillStyle = 'rgba(28,36,92,0.28)'
+    g.beginPath()
+    g.ellipse(tr.x - tr.h * 0.22, tr.y + u * 0.4, tr.h * 0.34, tr.h * 0.05, 0, 0, TAU)
+    g.fill()
+  }
+
+  paintHouse(g)
+  return c
+}
+
+// trees in front of the cabin: their own layer, drawn over the window light
+function paintFront() {
+  const { canvas: c, g } = layer()
+  for (const tr of trees) if (tr.layer) paintTree(g, tr, '#163650', '#1f4b66', '#35262c')
+  return c
+}
+
+function roundRect(g, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2)
+  g.beginPath()
+  g.moveTo(x + r, y)
+  g.arcTo(x + w, y, x + w, y + h, r)
+  g.arcTo(x + w, y + h, x, y + h, r)
+  g.arcTo(x, y + h, x, y, r)
+  g.arcTo(x, y, x + w, y, r)
+  g.closePath()
+}
+
+function paintHouse(g) {
+  const { hx, gy, w, h, ry, rw, rh, hu, chim } = house
+  const rx = hx - w / 2
+  // shadow on the snow
+  g.fillStyle = 'rgba(28,36,92,0.3)'
+  g.beginPath()
+  g.ellipse(hx - w * 0.25, gy + u * 0.6, w * 0.7, 2.2 * u, 0, 0, TAU)
+  g.fill()
+  // chimney
+  g.fillStyle = '#52383f'
+  g.fillRect(chim.x, chim.top, chim.w, ry - chim.top + 1)
+  g.fillStyle = '#6a4a50'
+  g.fillRect(chim.x + chim.w * 0.6, chim.top, chim.w * 0.4, ry - chim.top + 1)
+  // walls
+  g.fillStyle = '#7a4a4c'
+  roundRect(g, rx, ry, w, h, 1.2 * hu)
+  g.fill()
+  g.fillStyle = 'rgba(255,230,200,0.06)'
+  g.fillRect(hx, ry, w / 2, h)
+  g.strokeStyle = 'rgba(0,0,0,0.14)'
+  g.lineWidth = 0.35 * hu
+  for (let i = 1; i < 5; i++) {
+    g.beginPath()
+    g.moveTo(rx, ry + (h / 5) * i)
+    g.lineTo(rx + w, ry + (h / 5) * i)
+    g.stroke()
+  }
+  // roof (its snow is drawn live)
+  g.fillStyle = g.strokeStyle = '#3b2b52'
+  g.lineJoin = 'round'
+  g.lineWidth = 1.4 * hu
+  g.beginPath()
+  g.moveTo(hx, ry - rh); g.lineTo(hx + rw, ry + 0.4 * hu); g.lineTo(hx - rw, ry + 0.4 * hu)
+  g.closePath()
+  g.fill(); g.stroke()
+  // icicles under the eaves
+  g.fillStyle = 'rgba(206,222,255,0.8)'
+  const ir = rng(5)
+  for (let i = 0; i < 16; i++) {
+    const x = hx - rw + 1.2 * hu + (i / 15) * (rw * 2 - 2.4 * hu)
+    const len = (0.8 + ir() * 2.4) * hu
+    g.beginPath()
+    g.moveTo(x - 0.35 * hu, ry + 0.9 * hu)
+    g.lineTo(x + 0.35 * hu, ry + 0.9 * hu)
+    g.lineTo(x, ry + 0.9 * hu + len)
+    g.closePath()
+    g.fill()
+  }
+  // windows, lit from inside
+  for (const wx of [rx + w * 0.12, rx + w * 0.62]) {
+    const ws = 5 * hu, wy = ry + 3 * hu
+    const wg = g.createRadialGradient(wx + ws / 2, wy + ws / 2, 0, wx + ws / 2, wy + ws / 2, ws * 0.75)
+    wg.addColorStop(0, '#fff0bf')
+    wg.addColorStop(1, '#ffb65c')
+    g.fillStyle = wg
+    roundRect(g, wx, wy, ws, ws, 0.8 * hu)
+    g.fill()
+    g.strokeStyle = '#3d2a2e'
+    g.lineWidth = 0.55 * hu
+    g.stroke()
+    g.beginPath()
+    g.moveTo(wx + ws / 2, wy); g.lineTo(wx + ws / 2, wy + ws)
+    g.moveTo(wx, wy + ws / 2); g.lineTo(wx + ws, wy + ws / 2)
+    g.stroke()
+    g.fillStyle = '#e8eeff'
+    roundRect(g, wx - 0.6 * hu, wy + ws - 0.3 * hu, ws + 1.2 * hu, 1.3 * hu, 0.6 * hu)
+    g.fill()
+  }
+  // door
+  g.fillStyle = '#4e3034'
+  g.beginPath()
+  g.moveTo(hx - 2.4 * hu, gy)
+  g.lineTo(hx - 2.4 * hu, gy - 5.6 * hu)
+  g.arc(hx, gy - 5.6 * hu, 2.4 * hu, Math.PI, 0)
+  g.lineTo(hx + 2.4 * hu, gy)
+  g.closePath()
+  g.fill()
+  g.fillStyle = '#ffcf7a'
+  g.beginPath(); g.arc(hx + 1.2 * hu, gy - 3 * hu, 0.4 * hu, 0, TAU); g.fill()
+  // drift against the walls
+  g.fillStyle = '#c9d3f6'
+  g.beginPath()
+  g.ellipse(hx, gy + 0.4 * u, 15 * u, 2.2 * u, 0, 0, TAU)
+  g.fill()
+  g.fillStyle = '#e3e9fc'
+  g.beginPath()
+  g.ellipse(hx + 3 * u, gy, 11 * u, 1.3 * u, 0, 0, TAU)
+  g.fill()
+}
+
+function paintVignette() {
+  const { canvas: c, g } = layer()
+  const gr = g.createRadialGradient(W * 0.55, H * 0.45, Math.min(W, H) * 0.35, W * 0.5, H * 0.5, Math.max(W, H) * 0.78)
+  gr.addColorStop(0, 'rgba(4,6,24,0)')
+  gr.addColorStop(1, 'rgba(4,6,24,0.5)')
+  g.fillStyle = gr
+  g.fillRect(0, 0, W, H)
+  return c
+}
+
+// Per-column top edge that falling far / mid flakes can land on, and what it belongs to.
+// ids: -1 hill, 0..999 tree tier (tree*4+tier), 1000+ roof cell, 2000 chimney
+const capLift = (tt) => tt.h * (0.012 + 0.03 * tt.load)
+function buildSkylines() {
+  skyF.set(farHillA); objF.fill(-1)
+  skyM.set(nearHillA); objM.fill(-1)
+  trees.forEach((tr, ti) => {
+    const sky = tr.layer ? skyM : skyF
+    const obj = tr.layer ? objM : objF
+    tr.tiers.forEach((tt, k) => {
+      const c0 = Math.max(0, Math.floor((tt.cx - tt.w) / COL))
+      const c1 = Math.min(NC - 1, Math.ceil((tt.cx + tt.w) / COL))
+      const lift = capLift(tt)
+      for (let c = c0; c <= c1; c++) {
+        const dx = Math.abs(c * COL - tt.cx) / tt.w
+        if (dx > 1) continue
+        const y = tt.ya + (tt.yb - tt.ya) * dx - lift * (1 - dx * 0.6)
+        if (y < sky[c]) { sky[c] = y; obj[c] = ti * 4 + k }
+      }
+    })
+  })
+  const { hx, rw, chim, hu } = house
+  for (let c = Math.max(0, Math.floor((hx - rw) / COL)); c <= Math.min(NC - 1, Math.ceil((hx + rw) / COL)); c++) {
+    const x = c * COL
+    const cell = clamp(Math.floor(((x - (hx - rw)) / (2 * rw)) * ROOF_N), 0, ROOF_N - 1)
+    const y = roofLine(x) - 0.7 * hu - roofSnow[cell]
+    if (y < skyM[c]) { skyM[c] = y; objM[c] = 1000 + cell }
+  }
+  for (let c = Math.max(0, Math.floor(chim.x / COL)); c <= Math.min(NC - 1, Math.ceil((chim.x + chim.w) / COL)); c++) {
+    const y = chim.top - chimSnow
+    if (y < skyM[c]) { skyM[c] = y; objM[c] = 2000 }
+  }
+}
+
+/* ---------- 4. air ---------- */
+let windPx = 0            // global wind, px/s
+let joltX = 0, joltY = 0  // brief whole-scene air push from shaking the phone
+let shakeAmp = 1
+let OX = 0, OY = 0        // camera offset in device pixels while shaking
+let gustEnv = 0
+let shakeT = 0
+// Stirrable air: a coarse velocity grid that the pointer and flying things push.
+let cell = 30, GW = 1, GH = 1
+let AX, AY, BX, BY
+function initAir() {
+  cell = Math.max(22, 32 * s)
+  GW = Math.ceil(W / cell) + 2
+  GH = Math.ceil(H / cell) + 2
+  AX = new Float32Array(GW * GH); AY = new Float32Array(GW * GH)
+  BX = new Float32Array(GW * GH); BY = new Float32Array(GW * GH)
+}
+function inject(x, y, vx, vy, R, w) {
+  const x0 = Math.max(0, Math.floor((x - R) / cell)), x1 = Math.min(GW - 1, Math.ceil((x + R) / cell))
+  const y0 = Math.max(0, Math.floor((y - R) / cell)), y1 = Math.min(GH - 1, Math.ceil((y + R) / cell))
+  for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) {
+    const dx = i * cell - x, dy = j * cell - y
+    const d = Math.sqrt(dx * dx + dy * dy)
+    if (d >= R) continue
+    const k = (1 - d / R) ** 2 * w
+    const id = j * GW + i
+    AX[id] += (vx - AX[id]) * k
+    AY[id] += (vy - AY[id]) * k
+  }
+}
+function stepAir(dt) {
+  const decay = Math.exp(-dt * 1.25), k = Math.min(0.6, dt * 7)
+  for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
+    const id = j * GW + i
+    const l = i > 0 ? id - 1 : id, r = i < GW - 1 ? id + 1 : id
+    const up = j > 0 ? id - GW : id, dn = j < GH - 1 ? id + GW : id
+    BX[id] = (AX[id] * (1 - k) + (AX[l] + AX[r] + AX[up] + AX[dn]) * 0.25 * k) * decay
+    BY[id] = (AY[id] * (1 - k) + (AY[l] + AY[r] + AY[up] + AY[dn]) * 0.25 * k) * decay
+  }
+  let tx = AX; AX = BX; BX = tx
+  tx = AY; AY = BY; BY = tx
+}
+const air = { x: 0, y: 0 }
+function sampleAir(x, y) {
+  const gx = clamp(x / cell, 0, GW - 1.001), gy = clamp(y / cell, 0, GH - 1.001)
+  const i = gx | 0, j = gy | 0, fx = gx - i, fy = gy - j
+  const id = j * GW + i
+  air.x = (AX[id] * (1 - fx) + AX[id + 1] * fx) * (1 - fy) + (AX[id + GW] * (1 - fx) + AX[id + GW + 1] * fx) * fy
+  air.y = (AY[id] * (1 - fx) + AY[id + 1] * fx) * (1 - fy) + (AY[id + GW] * (1 - fx) + AY[id + GW + 1] * fx) * fy
+}
+// Curl of a moving two-octave sine field: divergence-free swirls that drift.
+const turb = { x: 0, y: 0 }
+let T1 = 0, T2 = 0, T3 = 0, T4 = 0, K1 = 0, K2 = 0, A1 = 0, A2 = 0
+function prepTurb() {
+  K1 = 0.0042 / s; K2 = 0.012 / s
+  const g = 1 + Math.abs(settings.wind) * 0.8 + gustEnv * 0.8
+  A1 = 20 * s * g; A2 = 11 * s * g
+  T1 = t * 0.11; T2 = t * 0.07 + 1.3; T3 = t * 0.23 + 2.1; T4 = -t * 0.17
+}
+function sampleTurb(x, y) {
+  const a = K1 * x + T1, b = K1 * y + T2, c = K2 * x + T3, d = K2 * y + T4
+  turb.x = -A1 * Math.sin(a) * Math.sin(b) - A2 * Math.sin(c) * Math.sin(d)
+  turb.y = -A1 * Math.cos(a) * Math.cos(b) - A2 * Math.cos(c) * Math.cos(d)
+}
+
+/* ---------- 5. flakes: typed-array pool ---------- */
+// Depth planes: 0 far (behind the near hill), 1 mid (cabin / tree depth),
+// 2 near (foreground snowbank), 3 camera-close bokeh.
+const PAR = [0.3, 0.55, 1, 1.7]     // how much wind / sway moves each plane on screen
+const AIRK = [0.12, 0.45, 1, 1.25]  // how strongly the stirred air reaches each plane
+const SHARE = [0.38, 0.31, 0.31]
+const CAP = 3600
+const F = {
+  x: new Float32Array(CAP), y: new Float32Array(CAP), vx: new Float32Array(CAP), vy: new Float32Array(CAP),
+  size: new Float32Array(CAP), term: new Float32Array(CAP), drag: new Float32Array(CAP), amp: new Float32Array(CAP),
+  fr: new Float32Array(CAP), ph: new Float32Array(CAP), rot: new Float32Array(CAP), rv: new Float32Array(CAP),
+  tum: new Float32Array(CAP), alpha: new Float32Array(CAP), g: new Float32Array(CAP), ly: new Float32Array(CAP),
+  layer: new Uint8Array(CAP), kind: new Uint8Array(CAP), vari: new Uint8Array(CAP),
+}
+const FKEYS = Object.keys(F)
+let nF = 0
+const counts = [0, 0, 0, 0]
+const spawnAcc = [0, 0, 0, 0]
+
+// kind: 0 micro-crystal, 1 soft clump, 2 crisp crystal, 3 bokeh
+function spawnFlake(L, x = rand(-0.2 * W, 1.2 * W), y = -20) {
+  if (nF >= CAP) return -1
+  const i = nF++
+  const q = Math.random(), k = Math.random()
+  let size, kind, term, alpha
+  if (L === 0) { size = (0.5 + q * 0.9) * s; kind = k < 0.85 ? 0 : 1; term = (15 + q * 10) * s; alpha = 0.3 + q * 0.3 }
+  else if (L === 1) { size = (0.8 + q * 1.5) * s; kind = k < 0.5 ? 0 : k < 0.75 ? 1 : 2; term = (27 + q * 20) * s; alpha = 0.5 + q * 0.35 }
+  else if (L === 2) { size = (1.3 + q * q * 3.4) * s; kind = size < 1.9 * s ? 0 : k < 0.48 ? 2 : k < 0.88 ? 1 : 0; term = (46 + q * 40 + size / s * 3) * s; alpha = 0.82 + q * 0.18 }
+  else { size = (9 + q * 18) * s; kind = 3; term = (110 + q * 70) * s; alpha = 0.06 + q * 0.12 }
+  F.x[i] = x; F.y[i] = y
+  F.size[i] = size; F.kind[i] = kind; F.layer[i] = L
+  F.vari[i] = kind === 1 ? (Math.random() * 4) | 0 : kind === 2 ? (Math.random() * 8) | 0 : 0
+  F.term[i] = term
+  F.vy[i] = term
+  F.vx[i] = windPx * PAR[L]
+  // big aggregates have more inertia; tiny crystals follow every eddy
+  F.drag[i] = L === 3 ? 1.1 : clamp(3.2 - size / (1.6 * s), 1, 3.2)
+  F.amp[i] = (kind === 2 ? rand(6, 16) : kind === 1 ? rand(2, 7) : rand(3, 10)) * s * PAR[L]
+  F.fr[i] = rand(0.7, 2.2); F.ph[i] = rand(0, TAU)
+  F.rot[i] = rand(0, TAU); F.rv[i] = rand(-1.5, 1.5); F.tum[i] = rand(0.6, 2.4)
+  F.alpha[i] = alpha
+  F.g[i] = L === 2 ? Math.random() ** 2 : Math.random()
+  F.ly[i] = H * 2
+  counts[L]++
+  return i
+}
+function killFlake(i) {
+  counts[F.layer[i]]--
+  const j = --nF
+  if (i !== j) for (const k of FKEYS) F[k][i] = F[k][j]
+}
+
+function targets() {
+  const n = settings.snow * (MOBILE ? 1100 : 1900) * quality
+  return [n * SHARE[0], n * SHARE[1], n * SHARE[2], settings.snow > 0.03 ? 8 + settings.snow * 30 : 0]
+}
+
+function prefill() {
+  const tg = targets()
+  for (let L = 0; L < 4; L++) for (let k = 0; k < tg[L] * 0.9; k++) spawnFlake(L, undefined, rand(-20, H * 0.9))
+}
+
+// Ball buckets let near flakes find snowballs without testing all of them.
+const BUCKET = 64
+let buckets = []
+function buildBuckets() {
+  const n = Math.ceil(W / BUCKET) + 1
+  if (buckets.length !== n) buckets = Array.from({ length: n }, () => [])
+  for (const b of buckets) b.length = 0
+  for (const b of balls) {
+    if (b.dead) continue
+    const c0 = clamp(Math.floor((b.x - b.r) / BUCKET), 0, n - 1), c1 = clamp(Math.floor((b.x + b.r) / BUCKET), 0, n - 1)
+    for (let c = c0; c <= c1; c++) buckets[c].push(b)
+  }
+}
+
+function updateFlakes(dt) {
+  prepTurb()
+  const kd = 1 - Math.exp(-dt * 1.6)
+  const nb = buckets.length
+  for (let i = nF - 1; i >= 0; i--) {
+    const L = F.layer[i]
+    let x = F.x[i], y = F.y[i]
+    sampleTurb(x, y)
+    sampleAir(x, y)
+    const par = PAR[L], ak = AIRK[L]
+    const tx = (windPx + turb.x) * par + (air.x + joltX) * ak
+    const ty = F.term[i] + turb.y * 0.6 * par + (air.y + joltY) * ak
+    const k = Math.min(1, F.drag[i] * kd)
+    let vx = F.vx[i] + (tx - F.vx[i]) * k
+    let vy = F.vy[i] + (ty - F.vy[i]) * k
+    F.vx[i] = vx; F.vy[i] = vy
+    // falling-leaf flutter: side-slip with a little lift at each turn
+    const fl = Math.cos(t * F.fr[i] + F.ph[i])
+    x += (vx + fl * F.amp[i]) * dt
+    y += (vy - Math.abs(fl) * F.amp[i] * 0.25) * dt
+    F.rot[i] += (F.rv[i] + (vx - tx) * 0.004) * dt
+    if (x < -0.25 * W) x += 1.5 * W
+    else if (x > 1.25 * W) x -= 1.5 * W
+    F.x[i] = x; F.y[i] = y
+
+    // where this flake comes to rest, by depth plane
+    let ly, hit = -1
+    if (x < 0 || x > W) ly = H * 2
+    else {
+      const c = (x / COL + 0.5) | 0
+      const g = F.g[i]
+      if (L === 0) {
+        if (g < 0.3) { ly = skyF[c]; hit = objF[c] }
+        else ly = farHillA[c] + (g - 0.3) * H * 0.08
+      } else if (L === 1) {
+        if (g < 0.3) { ly = skyM[c]; hit = objM[c] }
+        else ly = nearHillA[c] + ((g - 0.3) / 0.7) * (baseA[c] - nearHillA[c]) * 0.95
+      } else if (L === 2) {
+        const sf = baseA[c] - fresh[c] - packed[c]
+        ly = sf + g * (H - sf) * 0.85
+        // settle on snowballs and snowmen
+        const bk = (x / BUCKET) | 0
+        if (bk < nb) for (const b of buckets[bk]) {
+          const dx = x - b.x, dy = y - b.y
+          if (dx * dx + dy * dy < b.r * b.r) {
+            if (dy < -b.r * 0.35 && !b.head && !b.above && !b.held) b.cap = Math.min(b.r * 0.32, b.cap + F.size[i] * 0.07 * settings.accum)
+            ly = -1e9
+            break
+          }
+        }
+      } else ly = H + F.size[i] * 3
+    }
+    F.ly[i] = ly
+    if (y >= ly) {
+      if (L === 2 && ly > -1e8 && g2(i)) depositGround(x, F.size[i])
+      else if (hit >= 0) depositObj(hit, F.size[i])
+      killFlake(i)
+    } else if (y > H + 40) killFlake(i)
+  }
+}
+const g2 = (i) => F.y[i] < H // landed on screen
+
+/* ---------- 6. accumulation ---------- */
+const KERNEL = (() => {
+  const w = []
+  for (let k = -3; k <= 3; k++) w.push(Math.exp(-(k * k) / 3))
+  const sum = w.reduce((a, b) => a + b, 0)
+  return w.map((v) => v / sum)
+})()
+
+function depositGround(x, size) {
+  const c = Math.round(x / COL)
+  const amt = 1.7 * size * settings.accum
+  for (let k = -3; k <= 3; k++) {
+    const i = c + k
+    if (i < 0 || i >= NC) continue
+    const room = 1 - (fresh[i] + packed[i]) / maxDepth
+    if (room <= 0) continue
+    const a = amt * KERNEL[k + 3] * room
+    fresh[i] += a
+    if (marks[i] > 0) marks[i] = Math.max(0, marks[i] - a * 0.08)
+  }
+}
+
+function depositObj(id, size) {
+  const a = settings.accum
+  if (id >= 2000) { chimSnow = Math.min(1.6 * house.hu, chimSnow + size * 0.06 * a); return }
+  if (id >= 1000) {
+    const c = id - 1000
+    for (let k = -2; k <= 2; k++) {
+      const j = c + k
+      if (j >= 0 && j < ROOF_N) roofSnow[j] += size * 2.6 * a * [0.1, 0.22, 0.36, 0.22, 0.1][k + 2]
+    }
+    return
+  }
+  const tr = trees[id >> 2]
+  const tt = tr && tr.tiers[id & 3]
+  if (tt) tt.load = Math.min(1, tt.load + size * (tr.layer ? 0.07 : 0.14) * a)
+}
+
+let skyAcc = 0
+function updateAccumulation(dt) {
+  // fresh powder slowly compacts into a denser base (loses ~30% height)
+  const tr = dt / 45
+  const n = NC
+  for (let i = 0; i < n; i++) {
+    const m = fresh[i] * tr
+    fresh[i] -= m
+    packed[i] += m * 0.7
+    if (marks[i] > 0) marks[i] = Math.max(0, marks[i] - dt * 0.004)
+  }
+  // gentle settling: powder relaxes sideways, the packed base barely moves
+  const c1 = Math.min(0.45, dt * 9), c2 = Math.min(0.45, dt * 1.5)
+  for (const [arr, c] of [[fresh, c1], [packed, c2]]) {
+    for (let i = 0; i < n; i++) {
+      const l = arr[i > 0 ? i - 1 : 0], r = arr[i < n - 1 ? i + 1 : n - 1]
+      scratch[i] = arr[i] + (l + r - 2 * arr[i]) * c
+    }
+    arr.set(scratch.subarray(0, n))
+  }
+
+  // roof: snow creeps down the slope; overload slides off the eaves
+  const max = 2.6 * house.hu
+  const mid = ROOF_N / 2
+  for (let i = 0; i < ROOF_N; i++) {
+    const ex = roofSnow[i] - max * (0.75 + 0.25 * (1 - Math.abs(i + 0.5 - mid) / mid))
+    if (ex <= 0) continue
+    const mv = ex * Math.min(1, dt * 1.2)
+    roofSnow[i] -= mv
+    const j = i < mid ? i - 1 : i + 1
+    if (j >= 0 && j < ROOF_N) roofSnow[j] += mv
+    else shedRoof(i < mid ? -1 : 1, mv)
+  }
+  // boughs shed a little when overloaded, more when the wind gusts
+  for (const tr2 of trees) for (const tt of tr2.tiers) {
+    if (tt.load > 0.9 && Math.random() < dt * 0.06 * (1 + Math.abs(windPx) / (60 * s))) {
+      const drop = rand(0.25, 0.45)
+      tt.load -= drop
+      for (let k = 0; k < 6 + drop * 20; k++) {
+        const f = spawnFlake(tr2.layer ? 1 : 0, tt.cx + rand(-0.6, 0.6) * tt.w, tt.yb - (tt.yb - tt.ya) * rand(0, 0.4))
+        if (f < 0) break
+        F.kind[f] = Math.random() < 0.6 ? 1 : 0
+        F.vy[f] = rand(5, 25) * s
+        F.vx[f] = rand(-15, 15) * s
+        F.g[f] = rand(0.35, 1)
+      }
+    }
+  }
+
+  skyAcc += dt
+  if (skyAcc > 0.25) { skyAcc = 0; buildSkylines() }
+}
+
+let shedAcc = 0
+function shedRoof(dir, amount) {
+  shedAcc += amount
+  while (shedAcc > 0.8 * s) {
+    shedAcc -= 0.8 * s
+    const x = house.hx + dir * (house.rw + rand(0, 1) * house.hu)
+    const f = spawnFlake(1, x, house.eaveY - rand(0, 1.2) * house.hu)
+    if (f < 0) return
+    F.kind[f] = Math.random() < 0.7 ? 1 : 0
+    F.size[f] *= 1.4
+    F.vx[f] = dir * rand(10, 30) * s
+    F.vy[f] = rand(0, 15) * s
+    F.g[f] = rand(0.3, 0.6)
+  }
+}
+
+function seedSnow() {
+  for (let i = 0; i < NC; i++) {
+    fresh[i] = 0
+    packed[i] = maxDepth * (0.15 + 0.03 * Math.sin(i * 0.05) + 0.015 * Math.sin(i * 0.17 + 1))
+    marks[i] = 0
+  }
+  for (let i = 0; i < ROOF_N; i++) roofSnow[i] = house.hu * (1.1 + 0.25 * Math.sin(i * 0.7))
+  chimSnow = house.hu * 0.6
+  for (const tr of trees) for (const tt of tr.tiers) tt.load = rand(0.35, 0.6)
+}
+
+/* ---------- sound: everything is synthesised live, so there are no audio files ---------- */
+// An original slow music-box waltz in F major, a wind bed that follows the gusts,
+// and soft snow effects. Browsers only allow audio after the first touch.
+const Sound = (() => {
+  let ac = null, master, musicBus, sfxBus, verb, noise, windGain, windFilter, timer = 0
+  const opt = { music: true, sfx: true, vol: 0.7 }
+  const last = {}
+  let step = 0, nextT = 0, paused = false
+
+  const hz = (m) => 440 * 2 ** ((m - 69) / 12)
+  const BEAT = 60 / 76
+  // one bar per entry: [bass note, chord notes, melody as [beat, midi note]]
+  const SONG = [
+    [41, [57, 60, 65], [[0, 81], [1.5, 79], [2, 77]]],
+    [38, [57, 62, 65], [[0, 74], [2, 77]]],
+    [46, [58, 62, 65], [[0, 82], [1, 81], [2, 77]]],
+    [48, [58, 64, 67], [[0, 79]]],
+    [41, [57, 60, 65], [[0, 81], [1.5, 82], [2, 84]]],
+    [45, [57, 60, 64], [[0, 76], [2, 81]]],
+    [46, [58, 62, 65], [[0, 77], [1, 74], [2, 70]]],
+    [48, [58, 60, 64], [[0, 72], [2, 76]]],
+    [38, [57, 62, 65], [[0, 77], [1, 81], [2, 86]]],
+    [46, [58, 62, 65], [[0, 84], [1.5, 82], [2, 81]]],
+    [41, [57, 60, 65], [[0, 81], [2, 72]]],
+    [48, [58, 64, 67], [[0, 79], [1, 76], [2, 72]]],
+    [46, [58, 62, 65], [[0, 74], [1, 77], [2, 82]]],
+    [48, [58, 60, 64], [[0, 79], [1.5, 77], [2, 76]]],
+    [41, [57, 60, 65], [[0, 77]]],
+    [41, [57, 60, 69], [[1, 84], [2, 89]]],
+  ]
+
+  function build() {
+    const AC = window.AudioContext || window.webkitAudioContext
+    if (!AC) return false
+    ac = new AC()
+    const comp = ac.createDynamicsCompressor()
+    comp.threshold.value = -14; comp.ratio.value = 6
+    master = ac.createGain(); master.gain.value = opt.vol
+    master.connect(comp); comp.connect(ac.destination)
+    musicBus = ac.createGain(); musicBus.gain.value = opt.music ? 1 : 0; musicBus.connect(master)
+    sfxBus = ac.createGain(); sfxBus.gain.value = opt.sfx ? 1 : 0; sfxBus.connect(master)
+
+    // a small snowy-night reverb from a decaying noise burst
+    const len = Math.floor(ac.sampleRate * 2.2), ir = ac.createBuffer(2, len, ac.sampleRate)
+    for (let c = 0; c < 2; c++) {
+      const d = ir.getChannelData(c)
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 3.2
+    }
+    verb = ac.createConvolver(); verb.buffer = ir
+    const wet = ac.createGain(); wet.gain.value = 0.34
+    verb.connect(wet); wet.connect(musicBus)
+
+    noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate)
+    const n = noise.getChannelData(0)
+    for (let i = 0; i < n.length; i++) n[i] = Math.random() * 2 - 1
+
+    const src = ac.createBufferSource(); src.buffer = noise; src.loop = true
+    windFilter = ac.createBiquadFilter(); windFilter.type = 'bandpass'; windFilter.Q.value = 0.8; windFilter.frequency.value = 320
+    windGain = ac.createGain(); windGain.gain.value = 0.02
+    src.connect(windFilter); windFilter.connect(windGain); windGain.connect(sfxBus)
+    src.start()
+
+    timer = setInterval(schedule, 120)
+    return true
+  }
+
+  // --- music ---
+  function tone(freq, at, dur, vol, type, out, attack, send) {
+    const o = ac.createOscillator(), g = ac.createGain()
+    o.type = type; o.frequency.value = freq
+    g.gain.setValueAtTime(0.0001, at)
+    g.gain.linearRampToValueAtTime(vol, at + attack)
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur)
+    o.connect(g); g.connect(out)
+    if (send) g.connect(verb)
+    o.start(at); o.stop(at + dur + 0.05)
+  }
+  function bell(note, at, vol) {
+    const f = hz(note)
+    tone(f, at, 2.2, vol, 'sine', musicBus, 0.006, true)
+    tone(f * 2.001, at, 0.9, vol * 0.22, 'sine', musicBus, 0.004, true)
+    tone(f * 5.4, at, 0.14, vol * 0.08, 'sine', musicBus, 0.002, false)
+  }
+  function schedule() {
+    if (!ac || paused || !opt.music || ac.state !== 'running') return
+    if (nextT < ac.currentTime + 0.05) nextT = ac.currentTime + 0.1
+    while (nextT < ac.currentTime + 0.6) {
+      const bar = SONG[step % SONG.length]
+      const second = Math.floor(step / SONG.length) % 2 === 1
+      tone(hz(bar[0]), nextT, BEAT * 3.1, 0.11, 'sine', musicBus, 0.08, false)
+      for (const m of bar[1]) tone(hz(m), nextT, BEAT * 3.3, 0.022, 'triangle', musicBus, 0.5, true)
+      // soft broken chord on beats two and three
+      bell(bar[1][1] + 12, nextT + BEAT, 0.028)
+      bell(bar[1][2] + 12, nextT + BEAT * 2, 0.024)
+      for (const [beat, m] of bar[2]) bell(m, nextT + beat * BEAT + (Math.random() - 0.5) * 0.012, 0.1)
+      // every other time through, a few high sparkles answer the tune
+      if (second && step % 2 === 1) bell(bar[1][0] + 24, nextT + BEAT * 2.5, 0.035)
+      nextT += BEAT * 3
+      step++
+    }
+  }
+
+  // --- effects ---
+  const ready = (name, gap) => {
+    if (!ac || paused || !opt.sfx || ac.state !== 'running') return false
+    const now = ac.currentTime
+    if (now - (last[name] ?? -9) < gap) return false
+    last[name] = now
+    return true
+  }
+  function output(x) {
+    if (x === undefined || !ac.createStereoPanner || !W) return sfxBus
+    const p = ac.createStereoPanner()
+    p.pan.value = clamp((x / W) * 2 - 1, -1, 1) * 0.7
+    p.connect(sfxBus)
+    return p
+  }
+  // a burst of filtered noise: the body of every snowy sound
+  function hiss(out, type, f0, f1, dur, vol, delay = 0, attack = 0.004, q = 0.8) {
+    const at = ac.currentTime + delay
+    const src = ac.createBufferSource(), flt = ac.createBiquadFilter(), g = ac.createGain()
+    src.buffer = noise
+    flt.type = type; flt.Q.value = q
+    flt.frequency.setValueAtTime(f0, at)
+    flt.frequency.exponentialRampToValueAtTime(f1, at + dur)
+    g.gain.setValueAtTime(0.0001, at)
+    g.gain.linearRampToValueAtTime(vol, at + attack)
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur)
+    src.connect(flt); flt.connect(g); g.connect(out)
+    src.start(at, Math.random() * 1.2, dur + 0.05)
+  }
+  function sweep(out, f0, f1, dur, vol, delay = 0, type = 'sine') {
+    const at = ac.currentTime + delay
+    const o = ac.createOscillator(), g = ac.createGain()
+    o.type = type
+    o.frequency.setValueAtTime(f0, at)
+    o.frequency.exponentialRampToValueAtTime(f1, at + dur)
+    g.gain.setValueAtTime(0.0001, at)
+    g.gain.linearRampToValueAtTime(vol, at + 0.008)
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur)
+    o.connect(g); g.connect(out)
+    o.start(at); o.stop(at + dur + 0.05)
+  }
+  // little crackles of snow grains settling after a hit
+  function grains(out, n, spread, vol) {
+    for (let i = 0; i < n; i++) hiss(out, 'bandpass', rand(1800, 5200), rand(900, 2600), rand(0.015, 0.05), vol * rand(0.35, 1), 0.03 + Math.random() * spread, 0.002, 2)
+  }
+
+  return {
+    unlock() {
+      if (paused) return
+      try {
+        if (!ac && !build()) return
+        if (ac.state === 'suspended') ac.resume().catch(() => {})
+      } catch (_) { ac = null }
+    },
+    set(o) {
+      Object.assign(opt, o)
+      if (!ac) return
+      const t0 = ac.currentTime
+      master.gain.setTargetAtTime(opt.vol, t0, 0.05)
+      musicBus.gain.setTargetAtTime(opt.music ? 1 : 0, t0, 0.15)
+      sfxBus.gain.setTargetAtTime(opt.sfx ? 1 : 0, t0, 0.05)
+    },
+    suspend() { paused = true; if (ac) ac.suspend().catch(() => {}) },
+    resume() { paused = false; if (ac) ac.resume().catch(() => {}) },
+    ambient(level) {
+      if (!ready('wind', 0.2)) return
+      windGain.gain.setTargetAtTime(0.012 + level * 0.11, ac.currentTime, 0.6)
+      windFilter.frequency.setTargetAtTime(260 + level * 420, ac.currentTime, 0.8)
+    },
+    ui() { if (ready('ui', 0.05)) sweep(sfxBus, 880, 1320, 0.09, 0.08) },
+    grab(x) { if (ready('grab', 0.08)) { const o = output(x); hiss(o, 'lowpass', 1600, 500, 0.12, 0.16); grains(o, 3, 0.08, 0.07) } },
+    pack(k, x) { if (ready('pack', 0.11)) hiss(output(x), 'bandpass', rand(900, 1900), rand(500, 900), rand(0.08, 0.14), 0.08 + k * 0.12, 0, 0.015, 1.4) },
+    whoosh(k, x) { if (ready('whoosh', 0.12)) hiss(output(x), 'bandpass', 350, 1500 + k * 700, 0.34, 0.14 * k + 0.05, 0, 0.14, 1.6) },
+    plop(k, x) { if (ready('plop', 0.07)) { const o = output(x); hiss(o, 'lowpass', 900, 220, 0.13, 0.1 + k * 0.22); sweep(o, 150, 60, 0.12, 0.05 + k * 0.12) } },
+    crunch(k, x) { if (ready('crunch', 0.1)) { const o = output(x); hiss(o, 'lowpass', 2200, 300, 0.24, 0.3 * k + 0.08); grains(o, 5, 0.16, 0.1); sweep(o, 120, 50, 0.16, 0.16 * k) } },
+    splat(k, x) {
+      if (!ready('splat', 0.05)) return
+      const o = output(x), v = clamp(k, 0.35, 1.4)
+      sweep(o, 170, 45, 0.18, 0.34 * v)                       // thump
+      hiss(o, 'lowpass', 4200, 260, 0.32, 0.55 * v)           // wet burst
+      hiss(o, 'highpass', 3000, 5200, 0.45, 0.1 * v, 0.02, 0.03) // spray
+      grains(o, 8, 0.45, 0.13 * v)
+    },
+    smash(k, x) {
+      if (!ready('smash', 0.09)) return
+      const o = output(x), v = clamp(k, 0.35, 1.3)
+      sweep(o, 130, 38, 0.26, 0.4 * v)
+      hiss(o, 'lowpass', 3000, 180, 0.45, 0.5 * v)
+      grains(o, 12, 0.6, 0.12 * v)
+      sweep(o, 620, 300, 0.22, 0.07, 0.1, 'triangle')          // a tiny "oof"
+    },
+    pop(x) { if (ready('pop', 0.06)) { const o = output(x); sweep(o, 520, 150, 0.1, 0.22); hiss(o, 'lowpass', 3000, 700, 0.14, 0.2); grains(o, 4, 0.12, 0.08) } },
+    stack(depth, x) {
+      if (!ready('stack', 0.15)) return
+      const o = output(x), base = [72, 74, 77, 79, 81, 84, 86][Math.min(6, depth - 1)]
+      hiss(o, 'lowpass', 1200, 300, 0.14, 0.24)
+      ;[0, 4, 7].forEach((iv, i) => sweep(o, hz(base + iv), hz(base + iv) * 1.002, 0.5, 0.09, 0.04 + i * 0.08))
+    },
+    chirp(x) { if (ready('chirp', 0.2)) { const o = output(x); sweep(o, 760, 1250, 0.11, 0.12, 0, 'triangle'); sweep(o, 980, 1650, 0.13, 0.12, 0.11, 'triangle') } },
+    shake(k) {
+      if (!ready('shake', 0.6)) return
+      const v = clamp(k, 0.5, 1.4)
+      hiss(sfxBus, 'lowpass', 500, 90, 1.3, 0.5 * v, 0, 0.12)   // rumble
+      grains(sfxBus, 16, 1.1, 0.1 * v)
+      for (let i = 0; i < 4; i++) sweep(sfxBus, hz(pick([84, 86, 89, 93])), hz(84), 0.3, 0.035, i * 0.13)
+    },
+  }
+})()
+
+/* ---------- 7. snowballs & snowmen ---------- */
+const MAX_BALLS = 60
+const tinyR = () => 3.2 * u  // smaller than this: melts into the ground, and can't build snowmen
+const STEP = 1 / 120
+const G = () => 1800 * s
+let balls = []
+let splats = []
+let physAcc = 0
+let blink = 0, nextBlink = 2
+const PALS = [
+  { hat: '#4fb8aa', hatDark: '#3a9a8e', scarf: '#e9566f', light: '#ffb8c4' },
+  { hat: '#e9799a', hatDark: '#c9607e', scarf: '#4fb8aa', light: '#c2efe8' },
+  { hat: '#f2c25b', hatDark: '#d6a640', scarf: '#6f8ff0', light: '#d2dcff' },
+  { hat: '#a68cf0', hatDark: '#8a70d6', scarf: '#f08a3c', light: '#ffd9b8' },
+]
+const SAYINGS = ['Hi there!', 'Brrr~', 'Snow day!', 'So fluffy!', 'Hug me?', 'Catch a flake!', 'Cocoa time?']
+const FLYING = ['Wheee!', 'Aaaah!', 'I can fly!']
+const OUCH = ['Oof!', 'Hey!', 'Rude!', 'My body!!', 'Ow ow ow', 'Not again!']
+const NEW_FRIEND = ['Hello!', 'New friend!', 'Yay!', 'Ta-da!']
+
+const linked = (b) => !!(b.below || b.above)
+const baseOf = (b) => { while (b.below) b = b.below; return b }
+const chainOf = (b) => { const o = []; for (let p = baseOf(b); p; p = p.above) o.push(p); return o }
+const fxOf = (b) => (b.fx ??= { hop: 0, hopV: 0, squash: 0, wobble: 0, happy: 0, waveT: 0, say: '', sayT: 0, pal: pick(PALS) })
+const grounded = (b) => b.y >= surfAt(b.x) - b.r * 0.82 - 2.5
+
+function newBall(x, y, r) {
+  if (balls.filter((b) => !b.dead).length >= MAX_BALLS) {
+    const old = balls.find((b) => !b.dead && !b.held && !linked(b))
+    if (old) popBall(old, false)
+  }
+  const b = { x, y, r, vx: 0, vy: 0, ang: 0, spin: 0, cap: 0, held: false, scooped: false, air: false, below: null, above: null, off: 0, dead: false, fx: null, head: null, say: '', sayT: 0, safe: 0 }
+  balls.push(b)
+  return b
+}
+
+// Easter egg: exactly two balls, a small head on a big body, makes Cosmin.
+const isCosmin = (base) => { const h = base.above; return !!h && !h.above && h.r <= base.r * 0.75 }
+
+// Snowmen standing near each other chat now and then: one says a line, the other answers.
+const CHATS = [
+  ['Cold today, huh?', 'Just perfect!'],
+  ['Nice scarf!', 'Aw, thanks!'],
+  ['Seen the moon?', 'So pretty~'],
+  ['Cocoa later?', 'I would melt!'],
+  ['Is that snow?', 'Yum, more me!'],
+  ['Psst, neighbour!', 'Yes?'],
+]
+let chatWait = 3, chatReply = null
+const settled = (b) => !b.dead && !b.below && !!b.above && !b.held && !b.air
+function speak(base, text) { const fx = fxOf(base); fx.say = text; fx.sayT = 2.2; fx.happy = Math.max(fx.happy, 0.8) }
+function updateChat(dt) {
+  if (chatReply) {
+    chatReply.wait -= dt
+    if (chatReply.wait > 0) return
+    if (settled(chatReply.to)) speak(chatReply.to, chatReply.text)
+    chatReply = null
+    return
+  }
+  chatWait -= dt
+  if (chatWait > 0) return
+  chatWait = rand(3, 7)
+  const men = balls.filter(settled), pairs = []
+  for (const a of men) for (const b of men) {
+    if (a !== b && Math.abs(a.x - b.x) < a.r + b.r + 22 * u && !(fxOf(a).sayT > 0) && !(fxOf(b).sayT > 0)) pairs.push([a, b])
+  }
+  if (!pairs.length) return
+  const [a, b] = pick(pairs)
+  let [line, answer] = pick(CHATS)
+  if (isCosmin(b) && Math.random() < 0.6) [line, answer] = ['Hi Cosmin!', 'Hello, friend!']
+  else if (isCosmin(a) && Math.random() < 0.6) [line, answer] = ['Like my moustache?', 'Very fancy!']
+  speak(a, line)
+  chatReply = { to: b, text: answer, wait: 1.9 }
+}
+
+function spawnSnowman(x, pal) {
+  let prev = null
+  for (const k of [8, 5.8, 4.5]) {
+    const r = k * u * rand(0.94, 1.06)
+    const b = newBall(x, surfAt(x) - r, r)
+    if (prev) { b.below = prev; prev.above = b }
+    prev = b
+  }
+  const base = baseOf(prev)
+  fxOf(base).pal = pal ?? pick(PALS)
+  layoutChain(base)
+  return base
+}
+
+function addSnowman() {
+  const base = spawnSnowman(rand(0.12, 0.88) * W)
+  base.y -= H * 0.14
+  base.air = true
+  layoutChain(base)
+  const fx = fxOf(base)
+  fx.say = pick(NEW_FRIEND); fx.sayT = 1.8
+  Sound.chirp(base.x)
+}
+
+function detach(b) {
+  if (b.below) { b.below.above = null; b.below = null }
+  if (b.above) { b.above.below = null; b.above = null }
+}
+function popBall(b, silent) {
+  if (b.dead) return
+  detach(b)
+  b.dead = true
+  if (holding === b) holding = null
+  if (!silent) { splash(b.x, b.y, 0, -1, b.r, 300, true); Sound.pop(b.x) }
+}
+const sweepDead = () => { if (balls.some((b) => b.dead)) balls = balls.filter((b) => !b.dead) }
+
+function layoutChain(base) {
+  for (let p = base; p.above; p = p.above) {
+    const c = p.above
+    c.x = p.x + c.off
+    const dx = c.x - p.x
+    const D = (p.r + c.r) * 0.88
+    c.y = p.y - Math.sqrt(Math.max(1, D * D - dx * dx))
+    c.vx = base.vx; c.vy = base.vy
+  }
+}
+
+// A cloud of flakes thrown out of an impact.
+function burst(x, y, r, nx, ny, speed) {
+  const n = Math.min(40, 8 + Math.round(r / s))
+  for (let k = 0; k < n; k++) {
+    const f = spawnFlake(2, x + rand(-3, 3), y + rand(-3, 3))
+    if (f < 0) break
+    F.kind[f] = Math.random() < 0.55 ? 1 : 0
+    const a = Math.atan2(ny, nx) + rand(-1.3, 1.3)
+    const v = rand(50, 240) * s * (0.45 + Math.min(1, speed / 1500))
+    F.vx[f] = Math.cos(a) * v
+    F.vy[f] = Math.sin(a) * v - 30 * s
+    F.g[f] = Math.random() * 0.3
+  }
+  inject(x, y, nx * speed * 0.2, ny * speed * 0.2, r * 3, 0.3)
+}
+
+// Only the ball that was hit shatters. The rest of the snowman comes apart into
+// plain loose snowballs it was built from.
+const SAFE = 0.9  // seconds a freed ball can't break, weld back or break others
+function smash(hit, dirx, diry, speed) {
+  const chain = chainOf(hit)
+  if (chain.length < 2) return
+  const base = chain[0]
+  const bvx = base.vx, k = chain.indexOf(hit), push = Math.min(speed, 1200 * s)
+  if (holding === base) { holding = null; base.held = false; setCursor() }
+  chain.forEach((p, i) => {
+    p.below = p.above = null
+    p.air = false
+    p.fx = null
+    if (p === hit) return
+    const side = i > k ? 1 : -1  // above and below the hit tumble opposite ways
+    p.vx = bvx * 0.25 + dirx * push * 0.18 + side * rand(70, 150) * s * (dirx < 0 ? -1 : 1)
+    p.vy = -rand(120, 260) * s
+    p.spin = p.vx / p.r
+    p.safe = SAFE
+  })
+  splash(hit.x, hit.y, dirx, diry || -1, hit.r, Math.max(speed, 400 * s), true)
+  hit.head = null
+  hit.dead = true
+  buzz(30)
+  Sound.smash(clamp(speed / (1000 * s), 0.3, 1.4), hit.x)
+  inject(hit.x, hit.y, dirx * speed * 0.4, diry * speed * 0.4 - 80 * s, hit.r * 4, 0.5)
+}
+
+function chunk(b, dirx, diry, speed) {
+  const pieces = b.r > 5.5 * u ? 3 : 2
+  const pr = b.r * (pieces === 3 ? 0.5 : 0.58)
+  popBall(b, false)
+  if (pr < 1.4 * u) return
+  for (let k = 0; k < pieces; k++) {
+    const a = rand(0, TAU)
+    const c = newBall(b.x + Math.cos(a) * b.r * 0.4, b.y + Math.sin(a) * b.r * 0.4, pr * rand(0.85, 1.1))
+    c.vx = dirx * speed * 0.35 + Math.cos(a) * rand(120, 320) * s
+    c.vy = diry * speed * 0.25 + Math.sin(a) * rand(120, 320) * s - 200 * s
+    c.spin = rand(-12, 12)
+  }
+}
+
+function tryWeld(B, A) {
+  if (B.safe > 0 || A.safe > 0 || B.held || linked(B) || A.held || A.above || B.dead || A.dead) return false
+  if (Math.hypot(B.vx, B.vy) > 90 * s) return false
+  let solid
+  if (A.below) { const bs = baseOf(A); solid = !bs.air && !bs.held }
+  else solid = grounded(A) && Math.hypot(A.vx, A.vy) < 45 * s
+  // any size goes on top of any size, so lopsided, top-heavy snowmen are allowed
+  if (!solid || A.r < tinyR() || B.r < tinyR()) return false
+  let depth = 1
+  for (let p = A; p.below; p = p.below) depth++
+  if (depth >= 7) return false
+  const dx = B.x - A.x, dy = A.y - B.y, dist = Math.hypot(dx, dy)
+  const big = Math.max(A.r, B.r)
+  if (dist > (A.r + B.r) * 1.08 || dy < dist * 0.6 || Math.abs(dx) > big * 0.6) return false
+  B.below = A; A.above = B
+  B.off = clamp(dx, -0.12 * big, 0.12 * big)
+  B.vx = B.vy = A.vx = A.vy = 0
+  B.ang = A.ang = 0
+  A.cap = 0
+  const base = baseOf(A)
+  const fx = fxOf(base)
+  if (A.head) { fx.pal = A.head; A.head = null }
+  fx.squash = 0.07; fx.happy = 1.4
+  if (depth >= 2) { fx.say = pick(NEW_FRIEND); fx.sayT = 1.8; fx.hopV = 160 * s }
+  if (isCosmin(base)) { fx.say = "I'm Cosmin!"; fx.sayT = 2.2 }
+  Sound.stack(depth, B.x)
+  return true
+}
+
+function addSplat(side, pos, r, impact = 800 * s) {
+  const R = clamp(r * 1.2, 12 * s, 56 * s) * (0.85 + clamp(impact / (2000 * s), 0, 0.35))
+  splats.push({
+    side, pos, R, t: 0, life: 26,
+    // walls: the splat slumps a little way down under its own weight
+    slide: 0, slideMax: side === 'top' ? 0 : rand(0.3, 1.2) * R,
+    // ceiling: a piece or two lets go and drops into the snow
+    dropAt: side === 'top' ? rand(1.2, 4.5) : 1e9, dropped: false,
+    shape: Array.from({ length: 16 }, () => rand(0.72, 1.12)),
+    rays: Array.from({ length: 6 + ((Math.random() * 4) | 0) }, () => {
+      const along = Math.random() < 0.7
+      const a = along ? (Math.random() < 0.5 ? rand(0.05, 0.45) : Math.PI - rand(0.05, 0.45)) : rand(0.55, Math.PI - 0.55)
+      return { a, len: rand(1.3, 2.7) * R * (along ? 1 : 0.7), n: 3 + ((Math.random() * 3) | 0), r0: rand(0.06, 0.11) * R }
+    }),
+    drips: Array.from({ length: 2 + ((Math.random() * 3) | 0) }, () => ({ off: rand(-0.85, 0.85) * R, max: rand(0.7, 2.2) * R, w: rand(0.2, 0.34) * R, sp: rand(0.4, 0.9) })),
+  })
+  if (splats.length > 60) splats.shift()
+}
+function edgeSplat(b, side, impact) {
+  buzz(15)
+  addSplat(side, side === 'top' ? b.x : b.y, b.r, impact)
+  const nx = side === 'left' ? 1 : side === 'right' ? -1 : 0, ny = side === 'top' ? 1 : 0
+  const x = side === 'top' ? b.x : side === 'left' ? 0 : W, y = side === 'top' ? 0 : b.y
+  splash(x + nx * 2, y + ny * 2, nx, ny, b.r, impact)
+  Sound.splat(impact / (1100 * s), x)
+}
+
+/* ---------- 7b. impact splashes: packed-snow chunks, spray and powder ---------- */
+// A snowball breaking on something throws out a crown of packed chunks that skim
+// along the surface, lobs a few more back out, sends fine spray into the air (as
+// flakes, so it drifts on the wind) and leaves a puff of powder that blooms and fades.
+const CL_CAP = MOBILE ? 240 : 420
+const CL = {
+  x: new Float32Array(CL_CAP), y: new Float32Array(CL_CAP), vx: new Float32Array(CL_CAP), vy: new Float32Array(CL_CAP),
+  r: new Float32Array(CL_CAP), age: new Float32Array(CL_CAP), life: new Float32Array(CL_CAP),
+  v: new Uint8Array(CL_CAP), st: new Uint8Array(CL_CAP),
+}
+const CL_KEYS = Object.keys(CL)
+let nCL = 0
+const puffs = []
+
+function spawnClump(x, y, vx, vy, r, life) {
+  if (nCL >= CL_CAP) return
+  const i = nCL++
+  CL.x[i] = x; CL.y[i] = y; CL.vx[i] = vx; CL.vy[i] = vy; CL.r[i] = r
+  CL.age[i] = 0; CL.life[i] = life; CL.v[i] = (Math.random() * 4) | 0; CL.st[i] = 0
+}
+function killClump(i) {
+  const j = --nCL
+  if (i !== j) for (const k of CL_KEYS) CL[k][i] = CL[k][j]
+}
+
+function splash(x, y, nx, ny, r, speed, radial = false) {
+  const e = clamp(speed / (1100 * s), 0.25, 1.6)
+  const n = Math.round(clamp(r / s, 5, 24) * (0.55 + e * 0.5) * (MOBILE ? 0.7 : 1))
+  const na = Math.atan2(ny, nx), tx = -ny, ty = nx
+  for (let k = 0; k < n; k++) {
+    let a, v, cr
+    if (radial) { a = rand(0, TAU); v = rand(90, 330); cr = rand(0.08, 0.2) }
+    else if (Math.random() < 0.62) { a = na + (Math.random() < 0.5 ? -1 : 1) * rand(0.95, 1.45); v = rand(200, 500); cr = rand(0.06, 0.16) }
+    else { a = na + rand(-0.75, 0.75); v = rand(110, 360); cr = rand(0.08, 0.22) }
+    v *= s * (0.45 + e * 0.6)
+    const off = radial ? r * 0.55 : rand(-0.35, 0.35) * r
+    const sx = radial ? x + Math.cos(a) * off : x + tx * off
+    const sy = radial ? y + Math.sin(a) * off : y + ty * off
+    spawnClump(sx, sy, Math.cos(a) * v, Math.sin(a) * v - 30 * s, Math.max(1.2 * s, r * cr), rand(1.4, 2.6))
+  }
+  burst(x, y, r * 0.55, nx, ny, speed)
+  const np = speed > 700 * s ? 3 : 2
+  for (let k = 0; k < np && puffs.length < 36; k++) {
+    puffs.push({
+      x: x + nx * r * 0.4 + tx * rand(-0.5, 0.5) * r, y: y + ny * r * 0.4 + ty * rand(-0.5, 0.5) * r,
+      r: r * 0.5, R: r * rand(1.6, 2.6) * (0.75 + e * 0.35),
+      vx: (nx * rand(40, 90) + tx * rand(-40, 40)) * s * e, vy: (ny * rand(40, 90) + ty * rand(-40, 40)) * s * e - 12 * s,
+      age: 0, life: rand(0.9, 1.7), a: rand(0.45, 0.7),
+    })
+  }
+}
+
+function updateClumps(dt) {
+  if (!dt) return
+  const g = G() * 0.85, drag = Math.exp(-dt * 0.6)
+  for (let i = nCL - 1; i >= 0; i--) {
+    CL.age[i] += dt
+    if (CL.age[i] > CL.life[i]) { killClump(i); continue }
+    const r = CL.r[i]
+    if (CL.st[i]) { CL.y[i] += r * 0.25 * dt; continue }  // settled: sinks in slowly
+    CL.vx[i] = CL.vx[i] * drag + windPx * 0.25 * dt
+    CL.vy[i] = CL.vy[i] * drag + g * dt
+    CL.x[i] += CL.vx[i] * dt
+    CL.y[i] += CL.vy[i] * dt
+    if (CL.x[i] < r) { CL.x[i] = r; CL.vx[i] = Math.abs(CL.vx[i]) * 0.15 }
+    else if (CL.x[i] > W - r) { CL.x[i] = W - r; CL.vx[i] = -Math.abs(CL.vx[i]) * 0.15 }
+    if (CL.y[i] < r) { CL.y[i] = r; CL.vy[i] = Math.abs(CL.vy[i]) * 0.1 }
+    const floor = surfAt(CL.x[i]) - r * 0.35
+    if (CL.y[i] >= floor) {
+      if (CL.vy[i] > 260 * s) Sound.plop(Math.min(0.6, r / (6 * s)), CL.x[i])
+      CL.y[i] = floor
+      CL.st[i] = 1
+      CL.life[i] = CL.age[i] + rand(1.2, 2.6)
+      depositGround(CL.x[i], r * 0.3)
+    }
+  }
+  const d = Math.exp(-dt * 3), gk = 1 - Math.exp(-dt * 6)
+  for (let k = puffs.length - 1; k >= 0; k--) {
+    const p = puffs[k]
+    p.age += dt
+    if (p.age > p.life) { puffs.splice(k, 1); continue }
+    p.vx *= d; p.vy *= d
+    p.x += (p.vx + windPx * 0.35) * dt
+    p.y += p.vy * dt
+    p.r += (p.R - p.r) * gk
+  }
+}
+
+function drawClumps() {
+  for (let i = 0; i < nCL; i++) {
+    ctx.globalAlpha = CL.st[i] ? clamp((CL.life[i] - CL.age[i]) / 0.8, 0, 1) : 1
+    const dd = CL.r[i] * 2.5
+    ctx.drawImage(SPR.chunk[CL.v[i]], CL.x[i] - dd / 2, CL.y[i] - dd / 2, dd, dd)
+  }
+  for (const p of puffs) {
+    const k = p.age / p.life
+    ctx.globalAlpha = p.a * Math.min(1, p.age * 12) * (1 - k) ** 1.6
+    ctx.drawImage(SPR.powder, p.x - p.r, p.y - p.r, p.r * 2, p.r * 2)
+  }
+  ctx.globalAlpha = 1
+}
+
+// A rolling ball picks up fresh powder, presses a track into the snowbank and grows.
+function rollPickup(b, dist) {
+  const c = colOf(b.x)
+  const span = Math.max(1, Math.round((b.r * 0.45) / COL))
+  const f = Math.min(1, dist / (b.r * 0.8))
+  let picked = 0
+  for (let i = Math.max(0, c - span); i <= Math.min(NC - 1, c + span); i++) {
+    const take = fresh[i] * f * 0.35
+    fresh[i] -= take
+    picked += take * COL
+    const comp = fresh[i] * f * 0.3
+    fresh[i] -= comp
+    packed[i] += comp * 0.6
+    marks[i] = Math.min(1, marks[i] + f * 0.9)
+  }
+  if (picked > 0 && b.r < 11 * u) b.r = Math.sqrt(b.r * b.r + (picked * 0.9) / Math.PI)
+}
+
+function stepChains(h) {
+  for (const b of balls) {
+    if (b.dead || b.below || !b.above) continue
+    if (b.air) {
+      b.vy += G() * h
+      b.vx *= Math.exp(-h * 0.15)
+      b.x += b.vx * h
+      b.y += b.vy * h
+    } else if (!b.held) {
+      b.vx = b.vy = 0
+      b.y = surfAt(b.x) - b.r * 0.82
+    }
+    layoutChain(b)
+    if (!b.air) continue
+    let smashed = false
+    for (let p = b; p && !smashed; p = p.above) {
+      let side = null, impact = 0
+      if (p.x - p.r < 0) { side = 'left'; impact = -b.vx; b.x += p.r - p.x }
+      else if (p.x + p.r > W) { side = 'right'; impact = b.vx; b.x -= p.x + p.r - W }
+      else if (p.y - p.r < 0) { side = 'top'; impact = -b.vy; b.y += p.r - p.y }
+      if (!side) continue
+      if (impact > 560 * s) {
+        edgeSplat(p, side, impact)
+        smash(p, side === 'left' ? 1 : side === 'right' ? -1 : 0, side === 'top' ? 1 : 0, impact)
+        smashed = true
+      } else if (side === 'top') b.vy = Math.abs(b.vy) * 0.3
+      else b.vx = -b.vx * 0.35
+    }
+    if (smashed) continue
+    const floor = surfAt(b.x) - b.r * 0.82
+    if (b.y >= floor) {
+      b.y = floor
+      if (b.vy > 980 * s || Math.abs(b.vx) > 1000 * s) smash(b, Math.sign(b.vx) * 0.5, -0.6, Math.hypot(b.vx, b.vy) * 0.8)
+      else {
+        b.air = false
+        b.vx = b.vy = 0
+        const fx = fxOf(b)
+        fx.squash = 0.14; fx.happy = 1
+        layoutChain(b)
+        burst(b.x, floor + b.r * 0.6, b.r * 0.5, 0, -1, 200)
+        Sound.crunch(0.6, b.x)
+      }
+    }
+  }
+}
+
+function stepBalls(h) {
+  stepChains(h)
+  for (const b of balls) {
+    if (b.held || linked(b) || b.dead) continue
+    if (b.safe > 0) b.safe -= h
+    b.vy += G() * h
+    b.x += b.vx * h
+    b.y += b.vy * h
+    b.ang += b.spin * h
+    if (b.x - b.r < 0) {
+      b.x = b.r
+      if (-b.vx > 640 * s && !(b.safe > 0)) { edgeSplat(b, 'left', -b.vx); b.dead = true; continue }
+      b.vx = -b.vx * 0.4
+    } else if (b.x + b.r > W) {
+      b.x = W - b.r
+      if (b.vx > 640 * s && !(b.safe > 0)) { edgeSplat(b, 'right', b.vx); b.dead = true; continue }
+      b.vx = -b.vx * 0.4
+    }
+    if (b.y - b.r < 0) {
+      b.y = b.r
+      if (-b.vy > 640 * s && !(b.safe > 0)) { edgeSplat(b, 'top', -b.vy); b.dead = true; continue }
+      b.vy = -b.vy * 0.35
+    }
+    const floor = surfAt(b.x) - b.r * 0.82
+    if (b.y > floor) {
+      if (b.vy > 1250 * s && !b.head && !(b.safe > 0)) {
+        splash(b.x, floor + b.r * 0.75, 0, -1, b.r, b.vy)
+        Sound.splat(b.vy / (1300 * s), b.x)
+        depositGround(b.x, b.r * 0.8)
+        b.dead = true
+        continue
+      }
+      if (b.vy > 300 * s) Sound.plop(Math.min(1, b.vy / (1200 * s)), b.x)
+      b.y = floor
+      b.vy = b.vy > 90 * s ? -b.vy * 0.2 : 0
+      b.vx *= Math.exp(-h * 2.4)
+      if (Math.abs(b.vx) < 14 * s) b.vx = 0
+      b.spin = b.vx / b.r
+      if (Math.abs(b.vx) > 20 * s) rollPickup(b, Math.abs(b.vx) * h)
+      if (b.head && b.vx === 0) b.ang += (Math.round(b.ang / TAU) * TAU - b.ang) * Math.min(1, h * 4)
+    }
+  }
+
+  for (let i = 0; i < balls.length; i++) {
+    const a = balls[i]
+    if (a.dead) continue
+    for (let j = i + 1; j < balls.length; j++) {
+      const b = balls[j]
+      if (b.dead || a.dead || (a.held && b.held)) continue
+      const dx = b.x - a.x, dy = b.y - a.y
+      const minD = (a.r + b.r) * 0.97
+      const d2 = dx * dx + dy * dy
+      if (d2 >= minD * minD) continue
+      const d = Math.sqrt(d2) || 0.001
+      const nx = dx / d, ny = dy / d
+      const aF = linked(a), bF = linked(b)
+      const relV = Math.hypot(b.vx - a.vx, b.vy - a.vy)
+
+      if (aF && bF) {
+        // two snowmen meet: a flying or swung one smashes what it hits
+        const ba = baseOf(a), bb = baseOf(b)
+        if (ba === bb) continue
+        if ((ba.air || ba.held || bb.air || bb.held) && relV > 350 * s) {
+          if (!ba.held) smash(a, -nx, -ny, relV)
+          if (!bb.held) smash(b, nx, ny, relV)
+        }
+        continue
+      }
+      if ((a.held && bF) || (b.held && aF)) {
+        if (relV > 600 * s) smash(aF ? a : b, aF ? -nx : nx, aF ? -ny : ny, relV)
+        continue
+      }
+      if (aF !== bF && !baseOf(aF ? a : b).held && !((aF ? b : a).safe > 0)) {
+        const mover = aF ? b : a, still = aF ? a : b
+        const dirx = aF ? -nx : nx, diry = aF ? -ny : ny
+        const flying = baseOf(still).air
+        if ((relV > 330 * s && Math.abs(nx) > 0.45) || (flying && relV > 620 * s) || relV > 950 * s) {
+          smash(still, dirx, diry, relV)
+          if (relV > 520 * s && !mover.head) { splash(mover.x + dirx * mover.r, mover.y + diry * mover.r, -dirx, -diry, mover.r, relV * 0.7); mover.dead = true }
+          if (mover.dead) continue
+        }
+      } else if (!aF && !bF && !a.held && !b.held && !(a.safe > 0) && !(b.safe > 0) && relV > 900 * s) {
+        const small = a.r < b.r ? a : b, big = small === a ? b : a
+        const sg = small === a ? -1 : 1
+        if (!small.head) chunk(small, nx * sg, ny * sg, relV * 0.5)
+        if (big.r < small.r * 1.8 && !big.head) chunk(big, -nx * sg, -ny * sg, relV * 0.4)
+        continue
+      }
+      const ima = a.held || linked(a) ? 0 : 1 / (a.r * a.r)
+      const imb = b.held || linked(b) ? 0 : 1 / (b.r * b.r)
+      const tot = ima + imb
+      if (!tot) continue
+      const pen = minD - d
+      a.x -= nx * pen * (ima / tot); a.y -= ny * pen * (ima / tot)
+      b.x += nx * pen * (imb / tot); b.y += ny * pen * (imb / tot)
+      const rel = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny
+      if (rel < 0) {
+        const e = -rel > 140 * s ? 0.25 : 0
+        const jn = (-(1 + e) * rel) / tot
+        a.vx -= jn * ima * nx; a.vy -= jn * ima * ny
+        b.vx += jn * imb * nx; b.vy += jn * imb * ny
+      }
+      if (!tryWeld(a, b)) tryWeld(b, a)
+    }
+  }
+}
+
+/* ---------- 8. smoke & mist ---------- */
+const smoke = []
+let smokeAcc = 0
+function updateSmoke(dt) {
+  smokeAcc += dt
+  const every = MOBILE ? 0.11 : 0.07
+  while (smokeAcc > every) {
+    smokeAcc -= every
+    if (smoke.length < 120) smoke.push({ x: house.chim.x + house.chim.w * rand(0.25, 0.75), y: house.chim.top - chimSnow, vx: 0, vy: -rand(12, 18) * u, r: u * rand(0.7, 1.1), age: 0, life: rand(5, 8), a: rand(0.7, 1) })
+  }
+  for (let i = smoke.length - 1; i >= 0; i--) {
+    const p = smoke[i]
+    p.age += dt
+    if (p.age > p.life) { smoke.splice(i, 1); continue }
+    sampleTurb(p.x, p.y)
+    sampleAir(p.x, p.y)
+    const k = p.age / p.life
+    const buoy = 12 * u * (1 - k) ** 1.6 + 1.5 * u   // warm air rises, then cools and drifts
+    const tx = windPx * 0.55 + turb.x * 1.6 + (air.x + joltX) * 0.5
+    const ty = -buoy + turb.y * 1.1 + (air.y + joltY) * 0.5
+    const kk = Math.min(1, dt * (0.6 + k * 1.4))
+    p.vx += (tx - p.vx) * kk
+    p.vy += (ty - p.vy) * kk
+    p.x += p.vx * dt
+    p.y += p.vy * dt
+    p.r += dt * u * (1 + p.age * 0.35)   // disperses as it ages
+  }
+}
+
+const mist = Array.from({ length: 8 }, (_, i) => ({ x: Math.random(), band: i % 2, w: rand(0.35, 0.6), h: rand(0.05, 0.09), a: rand(0.12, 0.22), v: rand(-0.004, 0.004) }))
+
+/* ---------- 9. rendering ---------- */
+const stars = Array.from({ length: 150 }, () => ({ x: Math.random(), y: Math.random() ** 1.4 * 0.6, r: rand(0.5, 1.6), p: rand(0, TAU), f: rand(0.8, 2.6) }))
+const glints = Array.from({ length: 40 }, () => ({ x: Math.random(), d: Math.random(), p: rand(0, TAU), f: rand(1.2, 3.2), r: rand(0.5, 1.3) }))
+
+function drawStars() {
+  ctx.fillStyle = '#fff'
+  for (const st of stars) {
+    const x = st.x * W, y = st.y * H
+    const md = Math.hypot(x - moon.x, y - moon.y) / (moon.r * 12)
+    let a = (0.45 + 0.55 * Math.sin(t * st.f + st.p)) * Math.min(1, md) * (1 - st.y * 0.9)
+    if (a < 0.03) continue
+    ctx.globalAlpha = a
+    ctx.fillRect(x - st.r / 2, y - st.r / 2, st.r, st.r)
+  }
+  ctx.globalAlpha = 1
+}
+
+// Faint shafts of moonlight scattering through the falling snow.
+function drawMoonRays() {
+  ctx.globalCompositeOperation = 'lighter'
+  const len = H * 1.15
+  for (let k = 0; k < (MOBILE ? 4 : 6); k++) {
+    const ang = 2.05 + k * 0.13 + Math.sin(t * 0.05 + k * 1.7) * 0.025
+    const half = 0.025 + 0.02 * Math.sin(k * 2.3 + 1)
+    const a = (0.028 + 0.016 * Math.sin(t * 0.21 + k * 2.1)) * (0.8 + settings.snow * 0.6)
+    const ex = moon.x + Math.cos(ang) * len, ey = moon.y + Math.sin(ang) * len
+    const g = ctx.createLinearGradient(moon.x, moon.y, ex, ey)
+    g.addColorStop(0, `rgba(190,204,255,${a})`)
+    g.addColorStop(0.5, `rgba(170,186,250,${a * 0.5})`)
+    g.addColorStop(1, 'rgba(170,186,250,0)')
+    ctx.fillStyle = g
+    ctx.beginPath()
+    ctx.moveTo(moon.x, moon.y)
+    ctx.lineTo(moon.x + Math.cos(ang - half) * len, moon.y + Math.sin(ang - half) * len)
+    ctx.lineTo(moon.x + Math.cos(ang + half) * len, moon.y + Math.sin(ang + half) * len)
+    ctx.closePath()
+    ctx.fill()
+  }
+  ctx.globalCompositeOperation = 'source-over'
+}
+
+function drawMist(band) {
+  for (const m of mist) {
+    if (m.band !== band) continue
+    const y = band ? H * 0.715 : H * 0.635
+    const w = m.w * W, hh = m.h * H
+    ctx.globalAlpha = m.a * (band ? 0.8 : 1)
+    ctx.drawImage(SPR.mist, m.x * W - w / 2, y - hh / 2, w, hh)
+  }
+  ctx.globalAlpha = 1
+}
+
+function drawCaps(layerIdx) {
+  for (const tr of trees) {
+    if (tr.layer !== layerIdx) continue
+    const shade = tr.layer ? '#b9c5ef' : '#7d8ccb'
+    const lit = tr.layer ? '#f2f5ff' : '#a3b1e6'
+    for (let k = 0; k < 3; k++) {
+      const tt = tr.tiers[k]
+      const f = 0.32 + 0.36 * tt.load
+      const sy = tt.ya + (tt.yb - tt.ya) * f
+      const sw = tt.w * f
+      const lift = capLift(tt)
+      const pad = tr.h * 0.015
+      const bump = tr.h * (0.04 + 0.05 * tt.load)
+      ctx.fillStyle = shade
+      ctx.beginPath()
+      ctx.moveTo(tt.cx, tt.ya - lift)
+      ctx.lineTo(tt.cx + sw + pad, sy)
+      const step = (sw * 2 + pad * 2) / 3
+      for (let b = 0; b < 3; b++) {
+        const x0 = tt.cx + sw + pad - b * step
+        ctx.quadraticCurveTo(x0 - step / 2, sy + bump, x0 - step, sy)
+      }
+      ctx.closePath()
+      ctx.fill()
+      // moonlit half
+      ctx.fillStyle = lit
+      ctx.beginPath()
+      ctx.moveTo(tt.cx, tt.ya - lift)
+      ctx.lineTo(tt.cx + sw + pad, sy)
+      ctx.quadraticCurveTo(tt.cx + sw + pad - step / 2, sy + bump, tt.cx + sw + pad - step, sy)
+      ctx.lineTo(tt.cx, sy - (sy - tt.ya) * 0.15)
+      ctx.closePath()
+      ctx.fill()
+      // snow resting on the bough tips
+      if (k < 2) {
+        const br = tr.h * 0.028 * (0.4 + tt.load)
+        ctx.fillStyle = shade
+        ctx.beginPath(); ctx.ellipse(tt.cx - tt.w * 0.92, tt.yb - br * 0.4, br * 1.6, br, 0, 0, TAU); ctx.fill()
+        ctx.fillStyle = lit
+        ctx.beginPath(); ctx.ellipse(tt.cx + tt.w * 0.92, tt.yb - br * 0.4, br * 1.6, br, 0, 0, TAU); ctx.fill()
+      }
+    }
+  }
+}
+
+function drawRoofSnow() {
+  const { hx, rw, hu, chim } = house
+  const base = 0.7 * hu
+  const g = ctx.createLinearGradient(hx - rw, 0, hx + rw, 0)
+  g.addColorStop(0, '#aab7e6')
+  g.addColorStop(0.5, '#dfe6fb')
+  g.addColorStop(1, '#f6f8ff')
+  ctx.fillStyle = g
+  ctx.beginPath()
+  const lx = hx - rw - 0.8 * hu
+  ctx.moveTo(lx, roofLine(hx - rw) + 0.3 * hu)
+  ctx.quadraticCurveTo(lx - 0.6 * hu, roofLine(hx - rw) - base - roofSnow[0] * 0.6, roofCellX(0), roofLine(roofCellX(0)) - base - roofSnow[0])
+  for (let i = 1; i < ROOF_N; i++) {
+    const x = roofCellX(i)
+    ctx.lineTo(x, roofLine(x) - base - roofSnow[i] - (i === ROOF_N / 2 || i === ROOF_N / 2 - 1 ? 0.3 * hu : 0))
+  }
+  const rx = hx + rw + 0.8 * hu
+  ctx.quadraticCurveTo(rx + 0.6 * hu, roofLine(hx + rw) - base - roofSnow[ROOF_N - 1] * 0.6, rx, roofLine(hx + rw) + 0.3 * hu)
+  ctx.lineTo(hx + rw, roofLine(hx + rw) + 0.5 * hu)
+  ctx.lineTo(hx, roofLine(hx) + 0.2 * hu)
+  ctx.lineTo(hx - rw, roofLine(hx - rw) + 0.5 * hu)
+  ctx.closePath()
+  ctx.fill()
+  // chimney cap
+  ctx.fillStyle = '#eef2ff'
+  roundRect(ctx, chim.x - 0.5 * hu, chim.top - chimSnow - 0.6 * hu, chim.w + hu, chimSnow + 1.2 * hu, 0.8 * hu)
+  ctx.fill()
+}
+
+function drawWindowLight() {
+  const fl = 0.88 + Math.sin(t * 7.3) * 0.04 + Math.sin(t * 3.1) * 0.05 + Math.sin(t * 13) * 0.02
+  ctx.globalCompositeOperation = 'lighter'
+  for (const w of house.windows) {
+    let g = ctx.createRadialGradient(w.x, w.y, 0, w.x, w.y, w.R)
+    g.addColorStop(0, `rgba(255,190,100,${0.32 * fl})`)
+    g.addColorStop(0.4, `rgba(255,170,90,${0.12 * fl})`)
+    g.addColorStop(1, 'rgba(255,160,80,0)')
+    ctx.fillStyle = g
+    ctx.beginPath(); ctx.arc(w.x, w.y, w.R, 0, TAU); ctx.fill()
+    // warm pool cast onto the snow below
+    const gy = house.gy + 1.2 * u
+    ctx.save()
+    ctx.translate(w.x, gy)
+    ctx.scale(1, 0.28)
+    g = ctx.createRadialGradient(0, 0, 0, 0, 0, w.R * 1.2)
+    g.addColorStop(0, `rgba(255,186,110,${0.3 * fl})`)
+    g.addColorStop(1, 'rgba(255,170,90,0)')
+    ctx.fillStyle = g
+    ctx.beginPath(); ctx.arc(0, 0, w.R * 1.2, 0, TAU); ctx.fill()
+    ctx.restore()
+  }
+  ctx.globalCompositeOperation = 'source-over'
+}
+
+function drawSmoke() {
+  for (const p of smoke) {
+    const k = p.age / p.life
+    ctx.globalAlpha = 0.32 * p.a * Math.min(1, p.age * 2) * (1 - k) ** 1.3
+    ctx.drawImage(SPR.smoke, p.x - p.r, p.y - p.r, p.r * 2, p.r * 2)
+  }
+  ctx.globalAlpha = 1
+}
+
+function drawFlakes(L) {
+  const D = dpr
+  let moved = false
+  const warmOK = L <= 1
+  const wins = house.windows
+  const fadeLen = 18 * s
+  const streak = 165 * s * PAR[L]
+  const streak2 = streak * streak
+  for (let i = 0; i < nF; i++) {
+    if (F.layer[i] !== L) continue
+    const x = F.x[i], y = F.y[i]
+    if (x < -40 || x > W + 40 || y < -40) continue
+    const kind = F.kind[i], size = F.size[i]
+    let a = F.alpha[i]
+    if (L < 3) {
+      const fade = (F.ly[i] - y) / fadeLen
+      if (fade < 1) { if (fade <= 0) continue; a *= fade }
+    }
+    // forward scattering: flakes crossing the moon's glow light up
+    const mdx = x - moon.x, mdy = y - moon.y, md2 = mdx * mdx + mdy * mdy
+    if (md2 < moon.R2) a = Math.min(1, a * (1 + 1.6 * (1 - md2 / moon.R2)))
+
+    let spr, d
+    if (kind === 3) { spr = SPR.bokeh; d = size * 2 }
+    else {
+      d = size * (kind === 0 ? 3.2 : kind === 1 ? 4.2 : 5.4)
+      const si = spriteIdx(d * D)
+      spr = kind === 0 ? SPR.micro[si] : kind === 1 ? SPR.clump[F.vari[i] & 3][si] : SPR.crystal[F.vari[i]][si]
+    }
+    const vx = F.vx[i], vy = F.vy[i]
+    const sp2 = vx * vx + vy * vy
+    if (kind !== 3 && sp2 > streak2 && !reduceMotion) {
+      // motion streak: stretch along the velocity in strong wind
+      const sp = Math.sqrt(sp2)
+      const st = Math.min(3.4, 1 + (sp / streak - 1) * 0.9)
+      const cs = (vx / sp) * D, sn = (vy / sp) * D, wq = 1 / Math.sqrt(st)
+      ctx.globalAlpha = a * wq
+      ctx.setTransform(cs * st, sn * st, -sn * wq, cs * wq, x * D + OX, y * D + OY)
+      ctx.drawImage(spr, -d / 2, -d / 2, d, d)
+      moved = true
+    } else if (kind === 2) {
+      // crystals rotate and tumble (edge-on they look thin)
+      const sx = 0.3 + 0.7 * Math.abs(Math.cos(t * F.tum[i] + F.ph[i]))
+      const r = F.rot[i], c = Math.cos(r) * D, sn = Math.sin(r) * D
+      ctx.globalAlpha = a
+      ctx.setTransform(c * sx, sn * sx, -sn, c, x * D + OX, y * D + OY)
+      ctx.drawImage(spr, -d / 2, -d / 2, d, d)
+      moved = true
+    } else {
+      if (moved) { ctx.setTransform(D, 0, 0, D, OX, OY); moved = false }
+      ctx.globalAlpha = a
+      ctx.drawImage(spr, x - d / 2, y - d / 2, d, d)
+    }
+    if (warmOK && kind !== 1) {
+      for (const w of wins) {
+        const dx = x - w.x, dy = y - w.y, dd = dx * dx + dy * dy, R2 = w.R * w.R * 1.4
+        if (dd < R2) {
+          if (moved) { ctx.setTransform(D, 0, 0, D, OX, OY); moved = false }
+          ctx.globalCompositeOperation = 'lighter'
+          ctx.globalAlpha = (1 - dd / R2) * 0.8 * Math.min(1, a * 1.5)
+          ctx.drawImage(SPR.warm, x - d * 0.7, y - d * 0.7, d * 1.4, d * 1.4)
+          ctx.globalCompositeOperation = 'source-over'
+        }
+      }
+    }
+  }
+  ctx.setTransform(D, 0, 0, D, OX, OY)
+  ctx.globalAlpha = 1
+}
+
+function drawGround() {
+  ctx.beginPath()
+  ctx.moveTo(-6, H + 6)
+  for (let i = 0; i < NC; i++) ctx.lineTo(i * COL, baseA[i] - fresh[i] - packed[i])
+  ctx.lineTo(W + 6, baseA[NC - 1] - fresh[NC - 1] - packed[NC - 1])
+  ctx.lineTo(W + 6, H + 6)
+  ctx.closePath()
+  const g = ctx.createLinearGradient(0, H * 0.76, 0, H)
+  g.addColorStop(0, '#e9eeff')
+  g.addColorStop(0.35, '#c5d0f3')
+  g.addColorStop(1, '#8796cf')
+  ctx.fillStyle = g
+  ctx.fill()
+  ctx.strokeStyle = 'rgba(255,255,255,0.9)'
+  ctx.lineWidth = 2
+  ctx.lineJoin = 'round'
+  ctx.stroke()
+
+  // compressed tracks read as a slightly bluer, glossier band
+  ctx.fillStyle = 'rgba(96,116,190,1)'
+  for (let i = 0; i < NC; i++) {
+    const m = marks[i]
+    if (m < 0.04) continue
+    ctx.globalAlpha = m * 0.32
+    ctx.fillRect(i * COL - 0.5, baseA[i] - fresh[i] - packed[i] + 1.5, COL + 1, (2 + m * 3) * s)
+  }
+  ctx.globalAlpha = 1
+
+  // glitter: crystals catching the moon at just the right angle
+  for (const gl of glints) {
+    const x = gl.x * W
+    const sy = surfAt(x)
+    const y = sy + 5 * u + gl.d * (H - sy - 8 * u)
+    const a = Math.max(0, Math.sin(t * gl.f + gl.p)) ** 3
+    if (a < 0.05) continue
+    ctx.globalAlpha = a * 0.9
+    ctx.fillStyle = '#fff'
+    const r = gl.r * u * 0.5 * a + 0.5
+    ctx.beginPath()
+    ctx.moveTo(x, y - r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.quadraticCurveTo(x, y, x, y + r)
+    ctx.quadraticCurveTo(x, y, x - r, y); ctx.quadraticCurveTo(x, y, x, y - r)
+    ctx.fill()
+  }
+  ctx.globalAlpha = 1
+}
+
+/* snowman drawing */
+function ballShape(x, y, r) {
+  const g = ctx.createRadialGradient(x + r * 0.35, y - r * 0.4, r * 0.08, x, y, r)
+  g.addColorStop(0, '#ffffff')
+  g.addColorStop(0.5, '#e8eeff')
+  g.addColorStop(1, '#93a5dc')
+  ctx.fillStyle = g
+  ctx.beginPath()
+  ctx.arc(x, y, r, 0, TAU)
+  ctx.fill()
+  ctx.strokeStyle = 'rgba(60,76,150,0.25)'
+  ctx.lineWidth = 1
+  ctx.stroke()
+}
+
+function stick(x0, y0, x1, y1, q) {
+  ctx.strokeStyle = '#4e3630'
+  ctx.lineCap = 'round'
+  ctx.lineWidth = 0.65 * q
+  ctx.beginPath()
+  ctx.moveTo(x0, y0)
+  ctx.quadraticCurveTo((x0 + x1) / 2, Math.min(y0, y1) - 0.8 * q, x1, y1)
+  ctx.stroke()
+  const dir = Math.sign(x1 - x0)
+  ctx.lineWidth = 0.4 * q
+  ctx.beginPath()
+  const mx = x0 + (x1 - x0) * 0.78, my = y0 + (y1 - y0) * 0.78 - 0.5 * q
+  ctx.moveTo(mx, my); ctx.lineTo(mx + dir * 1.3 * q, my - 1.4 * q)
+  ctx.moveTo(x1, y1); ctx.lineTo(x1 + dir * 1.1 * q, y1 - 1.3 * q)
+  ctx.moveTo(x1, y1); ctx.lineTo(x1 + dir * 1.4 * q, y1 + 0.9 * q)
+  ctx.stroke()
+}
+
+function drawHead(cx, cy, R3, q, st, look, wind, pal, moustache) {
+  ctx.save()
+  ctx.translate(cx, cy)
+  const fx = look.x * 0.55 * q, fy = look.y * 0.3 * q
+  ctx.fillStyle = 'rgba(255,110,150,0.4)'
+  for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(fx + sd * 2.95 * q, fy + 1.35 * q, 0.95 * q, 0.6 * q, 0, 0, TAU); ctx.fill() }
+  ctx.fillStyle = ctx.strokeStyle = '#231d38'
+  ctx.lineWidth = 0.38 * q
+  ctx.lineCap = 'round'
+  for (const sd of [-1, 1]) {
+    const ex = fx + sd * 1.7 * q, ey = fy + 0.15 * q
+    if (st.happy) { ctx.beginPath(); ctx.arc(ex, ey + 0.25 * q, 0.62 * q, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke() }
+    else {
+      ctx.beginPath()
+      ctx.ellipse(ex + look.x * 0.18 * q, ey + look.y * 0.15 * q, 0.62 * q, Math.max(0.06 * q, 0.62 * q * (1 - 0.92 * st.blink)), 0, 0, TAU)
+      ctx.fill()
+      if (st.blink < 0.4) {
+        ctx.fillStyle = '#fff'
+        ctx.beginPath(); ctx.arc(ex + look.x * 0.18 * q + 0.2 * q, ey + look.y * 0.15 * q - 0.22 * q, 0.2 * q, 0, TAU); ctx.fill()
+        ctx.fillStyle = '#231d38'
+      }
+    }
+  }
+  const ny = fy + 0.55 * q, tipX = fx + look.x * 2.6 * q, tipY = ny + 0.9 * q + look.y * 0.8 * q
+  ctx.fillStyle = '#f08a32'
+  ctx.beginPath(); ctx.moveTo(fx - 0.55 * q, ny); ctx.lineTo(tipX, tipY); ctx.lineTo(fx + 0.55 * q, ny); ctx.closePath(); ctx.fill()
+  if (st.happy) {
+    ctx.fillStyle = '#3a2840'
+    ctx.beginPath(); ctx.arc(fx, fy + 1.95 * q, 1.05 * q, 0, Math.PI); ctx.closePath(); ctx.fill()
+    ctx.fillStyle = '#ff7e9b'
+    ctx.beginPath(); ctx.ellipse(fx, fy + 2.65 * q, 0.55 * q, 0.32 * q, 0, 0, TAU); ctx.fill()
+  } else {
+    ctx.fillStyle = '#231d38'
+    for (let i = -2; i <= 2; i++) {
+      const mx = (i / 2) * 1.6 * q, my = 2.5 * q - (mx / (1.7 * q)) ** 2 * 0.6 * q
+      ctx.beginPath(); ctx.arc(fx + mx, fy + my, 0.19 * q, 0, TAU); ctx.fill()
+    }
+  }
+  if (moustache) {
+    const y = fy + 1.55 * q
+    ctx.fillStyle = '#4a2c1d'
+    for (const sd of [-1, 1]) {
+      ctx.beginPath()
+      ctx.moveTo(fx, y - 0.25 * q)
+      ctx.bezierCurveTo(fx + sd * 0.9 * q, y - 0.85 * q, fx + sd * 2 * q, y + 0.5 * q, fx + sd * 3 * q, y - 0.55 * q)
+      ctx.bezierCurveTo(fx + sd * 2.6 * q, y + 1.15 * q, fx + sd * 0.9 * q, y + 1.05 * q, fx, y + 0.35 * q)
+      ctx.fill()
+    }
+  }
+  // scarf
+  const n2 = R3 * 0.82
+  ctx.strokeStyle = pal.scarf; ctx.lineWidth = 1.9 * q
+  ctx.beginPath(); ctx.moveTo(-R3 * 0.9, n2 - 0.3 * q); ctx.quadraticCurveTo(0, n2 + 2.4 * q, R3 * 0.9, n2 - 0.3 * q); ctx.stroke()
+  ctx.strokeStyle = pal.light; ctx.lineWidth = 0.35 * q
+  ctx.beginPath(); ctx.moveTo(-R3 * 0.8, n2 - 0.6 * q); ctx.quadraticCurveTo(0, n2 + 1.7 * q, R3 * 0.8, n2 - 0.6 * q); ctx.stroke()
+  const sw = wind * 0.9 * q + Math.sin(t * 2.6) * 0.45 * q, sw2 = wind * 1.9 * q + Math.sin(t * 3.1 + 1) * 0.7 * q, tx = R3 * 0.55
+  ctx.strokeStyle = pal.scarf; ctx.lineWidth = 1.7 * q
+  ctx.beginPath(); ctx.moveTo(tx, n2 + 0.9 * q); ctx.bezierCurveTo(tx + sw * 0.5, n2 + 3 * q, tx + sw, n2 + 4.8 * q, tx + sw2, n2 + 7.2 * q); ctx.stroke()
+  // beanie with pom-pom
+  ctx.fillStyle = pal.hat
+  ctx.beginPath(); ctx.arc(0, 0, R3 * 1.04, Math.PI + 0.36, TAU - 0.36); ctx.closePath(); ctx.fill()
+  ctx.fillStyle = 'rgba(255,255,255,0.12)'
+  ctx.beginPath(); ctx.arc(0, 0, R3 * 1.04, Math.PI * 1.5, TAU - 0.36); ctx.lineTo(0, -R3 * 0.35); ctx.closePath(); ctx.fill()
+  ctx.fillStyle = pal.hatDark
+  roundRect(ctx, -R3, -R3 * 0.35 - 0.75 * q, R3 * 2, 1.6 * q, 0.8 * q); ctx.fill()
+  const px = wind * 0.25 * q
+  const pg = ctx.createRadialGradient(px + 0.3 * q, -R3 * 1.08 - 0.4 * q, 0.1 * q, px, -R3 * 1.08, 1.2 * q)
+  pg.addColorStop(0, '#fff'); pg.addColorStop(1, '#a9b8e6')
+  ctx.fillStyle = pg
+  ctx.beginPath(); ctx.arc(px, -R3 * 1.08, 1.2 * q, 0, TAU); ctx.fill()
+  ctx.restore()
+}
+
+function drawSnowman(chain, fx, look) {
+  const base = chain[0], top = chain[chain.length - 1]
+  const q = top.r / 4.5
+  const feet = base.y + base.r * 0.82
+  const wind = clamp(windPx / (60 * s), -2.5, 2.5)
+  ctx.save()
+  ctx.translate(base.x, feet - fx.hop)
+  ctx.rotate(wind * 0.008 + fx.wobble)
+  ctx.scale(1 + fx.squash, 1 - fx.squash)
+  ctx.translate(-base.x, -feet)
+  const a = chain.length >= 3 ? chain[chain.length - 2] : base
+  stick(a.x - a.r * 0.8, a.y - a.r * 0.15, a.x - a.r - 6.2 * q, a.y - a.r * 0.4 + Math.sin(t * 1.3) * 0.3 * q, q)
+  if (fx.waveT > 0) stick(a.x + a.r * 0.8, a.y - a.r * 0.15, a.x + a.r + 4.8 * q, a.y - a.r * 1.45 + Math.sin(t * 14) * 1.4 * q, q)
+  else stick(a.x + a.r * 0.8, a.y - a.r * 0.15, a.x + a.r + 6.2 * q, a.y - a.r * 0.4 + Math.sin(t * 1.3 + 1.7) * 0.3 * q, q)
+  for (const b of chain) ballShape(b.x, b.y, b.r)
+  const cosmin = isCosmin(base)
+  ctx.fillStyle = '#2f2a48'
+  for (const k of cosmin ? [] : [-1, 0, 1]) { ctx.beginPath(); ctx.arc(a.x + look.x * 0.4 * q, a.y + k * a.r * 0.36, Math.max(0.9, 0.55 * q), 0, TAU); ctx.fill() }
+  drawHead(top.x, top.y, top.r, q, { happy: fx.happy > 0, blink }, look, wind, top.head ?? fx.pal, cosmin)
+  if (cosmin) drawNametag(base.x, base.y + base.r * 0.08, base.r, 'Cosmin')
+  ctx.restore()
+}
+
+function drawNametag(x, y, r, name) {
+  const size = Math.max(9, r * 0.3)
+  ctx.font = `800 ${size}px Nunito, 'Trebuchet MS', sans-serif`
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  const w = ctx.measureText(name).width + size, h = size * 1.5
+  ctx.fillStyle = '#ffd98a'
+  roundRect(ctx, x - w / 2, y - h / 2, w, h, size * 0.35); ctx.fill()
+  ctx.strokeStyle = '#8a5a2b'; ctx.lineWidth = Math.max(1, size * 0.12); ctx.stroke()
+  ctx.fillStyle = '#3a2418'
+  ctx.fillText(name, x, y + size * 0.05)
+}
+
+function lookFrom(hx, hy, scale) {
+  const px = pointer.active ? pointer.x : hx + Math.sin(t * 0.4) * 60
+  const py = pointer.active ? pointer.y : hy + 20
+  const dx = px - hx, dy = py - hy, d = Math.hypot(dx, dy) || 1, m = Math.min(1, d / scale)
+  return { x: (dx / d) * m, y: (dy / d) * m }
+}
+
+function drawBubble(x, y, text, k) {
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.scale(k, k)
+  ctx.font = `800 ${Math.max(13, 2.2 * u)}px Nunito, 'Trebuchet MS', sans-serif`
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  const w = ctx.measureText(text).width + 4.5 * u, h = Math.max(22, 4.6 * u)
+  ctx.shadowColor = 'rgba(0,0,30,0.35)'
+  ctx.shadowBlur = 12
+  ctx.fillStyle = '#fbfcff'
+  roundRect(ctx, -w / 2, -h, w, h, h / 2); ctx.fill()
+  ctx.beginPath(); ctx.moveTo(-u, -0.2 * u); ctx.lineTo(0.4 * u, 1.8 * u); ctx.lineTo(1.6 * u, -0.2 * u); ctx.fill()
+  ctx.shadowBlur = 0
+  ctx.fillStyle = '#1e2752'
+  ctx.fillText(text, 0, -h / 2 + 0.1 * u)
+  ctx.restore()
+}
+
+function drawBalls() {
+  for (const b of balls) {
+    if (b.below) continue
+    const sy = surfAt(b.x), gap = sy - (b.y + b.r * 0.82), reach = b.r * 5
+    if (gap > reach) continue
+    const k = 1 - clamp(gap / reach, 0, 1)
+    ctx.fillStyle = `rgba(30,42,110,${0.26 * k})`
+    ctx.beginPath()
+    ctx.ellipse(b.x - b.r * 0.3, sy + 0.3 * u, b.r * (0.8 + 0.4 * k), b.r * 0.2 * (0.5 + k), 0, 0, TAU)
+    ctx.fill()
+  }
+  for (const b of balls) {
+    if (b.below) continue
+    if (!b.above) {
+      ballShape(b.x, b.y, b.r)
+      if (b.head) {
+        const q = b.r / 4.5
+        ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.ang)
+        drawHead(0, 0, b.r, q, { happy: false, blink }, lookFrom(b.x, b.y, 14 * q), 0, b.head)
+        ctx.restore()
+      } else if (b.cap > 0.6) {
+        ctx.fillStyle = '#f4f7ff'
+        ctx.beginPath()
+        ctx.ellipse(b.x, b.y - b.r * 0.9, b.r * (0.45 + b.cap / b.r), b.cap + b.r * 0.08, 0, Math.PI, TAU)
+        ctx.fill()
+      }
+      if (b.sayT > 0) drawBubble(b.x, b.y - b.r * 2.3 - 1.5 * u, b.say, Math.max(0.01, Math.min(1, (1.8 - b.sayT) * 8 + 0.2, b.sayT * 4)))
+      continue
+    }
+    const chain = chainOf(b), top = chain[chain.length - 1], fx = fxOf(b)
+    drawSnowman(chain, fx, lookFrom(top.x, top.y - fx.hop, 14 * (top.r / 4.5)))
+    if (fx.sayT > 0) drawBubble(top.x, top.y - fx.hop - top.r * 2.4 - 2.5 * u, fx.say, Math.max(0.01, Math.min(1, (2.2 - fx.sayT) * 8 + 0.2, fx.sayT * 4)))
+  }
+  if (holding && holding.scooped) {
+    ctx.strokeStyle = holding.r >= tinyR() ? 'rgba(255,206,130,0.95)' : 'rgba(255,255,255,0.5)'  // warm = big enough to stack
+    ctx.lineWidth = 1.5
+    ctx.setLineDash([4, 7])
+    ctx.lineDashOffset = -t * 18
+    ctx.beginPath(); ctx.arc(holding.x, holding.y, holding.r + 6, 0, TAU); ctx.stroke()
+    ctx.setLineDash([])
+  }
+}
+
+function drawSplats() {
+  ctx.lineCap = 'round'
+  for (const sp of splats) {
+    const alpha = clamp((sp.life - sp.t) / 4, 0, 1), grow = 1 - Math.exp(-sp.t * 16)
+    const side = sp.side, R = sp.R * (0.55 + 0.45 * grow)
+    const bx = side === 'top' ? sp.pos : side === 'left' ? 0 : W
+    const by0 = side === 'top' ? 0 : sp.pos, by = by0 + sp.slide
+    // the faint smear a splat leaves as it slumps down the wall
+    if (sp.slide > 1) {
+      ctx.globalAlpha = alpha * 0.4
+      ctx.fillStyle = '#dfe6fb'
+      const w = R * 0.5
+      ctx.fillRect(side === 'left' ? 0 : W - w, by0, w, sp.slide)
+    }
+    ctx.globalAlpha = alpha
+    ctx.fillStyle = '#f2f5ff'
+    ctx.strokeStyle = '#a5b4e4'
+    ctx.lineWidth = 2.6
+    ctx.save()
+    ctx.translate(bx, by)
+    ctx.rotate(side === 'top' ? 0 : side === 'left' ? -Math.PI / 2 : Math.PI / 2)
+    // an irregular packed blob (local +y points away from the wall)
+    const sh = sp.shape, n = sh.length
+    const px = (k) => Math.cos((k / n) * TAU) * R * 1.15 * sh[k % n]
+    const py = (k) => Math.sin((k / n) * TAU) * R * 0.62 * sh[k % n]
+    ctx.beginPath()
+    ctx.moveTo((px(n - 1) + px(0)) / 2, (py(n - 1) + py(0)) / 2)
+    for (let k = 0; k < n; k++) ctx.quadraticCurveTo(px(k), py(k), (px(k) + px(k + 1)) / 2, (py(k) + py(k + 1)) / 2)
+    ctx.closePath()
+    ctx.stroke(); ctx.fill()
+    // spray: trails of droplets flung out along the surface
+    ctx.beginPath()
+    for (const ray of sp.rays) {
+      const ca = Math.cos(ray.a), sa = Math.sin(ray.a)
+      for (let j = 1; j <= ray.n; j++) {
+        const dd = R * 0.9 + (ray.len - R * 0.9) * (j / ray.n) * grow
+        const rr = ray.r0 * (1 - (j / (ray.n + 1)) * 0.65)
+        const x = ca * dd, y = Math.max(sa * dd, rr * 0.6)
+        ctx.moveTo(x + rr, y)
+        ctx.arc(x, y, rr, 0, TAU)
+      }
+    }
+    ctx.stroke(); ctx.fill()
+    ctx.restore()
+    ctx.strokeStyle = '#f2f5ff'
+    for (const dr of sp.drips) {
+      const len = dr.max * (1 - Math.exp(-sp.t * dr.sp * 0.6))
+      const x = side === 'top' ? bx + dr.off : side === 'left' ? dr.w * 0.6 : W - dr.w * 0.6
+      const y0 = side === 'top' ? R * 0.2 : by + dr.off
+      ctx.lineWidth = dr.w
+      ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y0 + len); ctx.stroke()
+      ctx.beginPath(); ctx.arc(x, y0 + len, dr.w * 0.75, 0, TAU); ctx.fill()
+    }
+  }
+  ctx.globalAlpha = 1
+}
+
+function draw() {
+  // the sky is far away and stays put; everything nearer rattles while shaking
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  ctx.drawImage(layers.sky, 0, 0, W, H)
+  drawStars()
+  drawMoonRays()
+  if (shakeT > 0 && !reduceMotion) {
+    const k = (shakeT / 1.8) * shakeAmp
+    OX = (Math.random() - 0.5) * 14 * s * k * dpr
+    OY = (Math.random() - 0.5) * 10 * s * k * dpr
+  } else OX = OY = 0
+  ctx.setTransform(dpr, 0, 0, dpr, OX, OY)
+  ctx.drawImage(layers.far, 0, 0, W, H)
+  drawCaps(0)
+  drawMist(0)
+  drawFlakes(0)
+  ctx.drawImage(layers.near, 0, 0, W, H)
+  drawRoofSnow()
+  drawWindowLight()
+  ctx.drawImage(layers.front, 0, 0, W, H)
+  drawCaps(1)
+  drawSmoke()
+  drawMist(1)
+  drawFlakes(1)
+  drawGround()
+  drawBalls()
+  drawSplats()
+  drawClumps()
+  drawFlakes(2)
+  drawFlakes(3)
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  ctx.drawImage(layers.vignette, 0, 0, W, H)
+}
+
+/* ---------- simulation step ---------- */
+let prevPtr = null
+function update(dt) {
+  t += dt
+  // global wind: the slider sets the mean, slow gusts ride on top
+  if (shakeT > 0) shakeT = Math.max(0, shakeT - dt)
+  const jd = Math.exp(-dt * 2.2)
+  joltX *= jd; joltY *= jd
+  gustEnv = Math.max(0, Math.sin(t * 0.13 + 4)) ** 6
+  const base = settings.wind * 1.6
+  const w = base + Math.sin(t * 0.37) * 0.16 + Math.sin(t * 0.93 + 2) * 0.07 + gustEnv * (0.4 + Math.abs(base) * 0.6) * Math.sign(settings.wind || 1)
+  windPx = (w + (shakeT > 0 ? Math.sin(t * 13) * 2.6 * (shakeT / 1.8) * shakeAmp : 0)) * 85 * s
+
+  // keep each depth plane near its share of the snowfall
+  const tg = targets()
+  for (let L = 0; L < 4; L++) {
+    const def = tg[L] - counts[L]
+    if (def <= 0) { spawnAcc[L] = 0; continue }
+    spawnAcc[L] += Math.max(tg[L] / (L === 3 ? 5 : 10), def * 0.8) * dt
+    const spread = def > tg[L] * 0.3
+    while (spawnAcc[L] >= 1) {
+      spawnAcc[L] -= 1
+      spawnFlake(L, undefined, spread ? rand(-0.1 * H, 0.6 * H) : -20 - (L === 3 ? 40 : 0))
+    }
+  }
+
+  // stir the air with the pointer and with anything flying
+  if (dt > 0) {
+    if (pointer.active && prevPtr) {
+      const mx = pointer.x - prevPtr.x, my = pointer.y - prevPtr.y, len = Math.hypot(mx, my)
+      if (len > 0.5) {
+        const vx = clamp(mx / dt, -2500 * s, 2500 * s) * 0.8, vy = clamp(my / dt, -2500 * s, 2500 * s) * 0.8
+        const n = Math.min(12, Math.ceil(len / (cell * 0.5)))
+        for (let k = 1; k <= n; k++) inject(prevPtr.x + (mx * k) / n, prevPtr.y + (my * k) / n, vx, vy, 75 * s, 0.45)
+      }
+    }
+    prevPtr = pointer.active ? { x: pointer.x, y: pointer.y } : null
+    for (const b of balls) if (!b.dead && Math.abs(b.vx) + Math.abs(b.vy) > 160 * s) inject(b.x, b.y, b.vx * 0.55, b.vy * 0.55, b.r * 2.4, 0.3)
+    stepAir(dt)
+  }
+
+  buildBuckets()
+  updateFlakes(dt)
+  updateAccumulation(dt)
+  updateSmoke(dt)
+  for (const m of mist) {
+    m.x += (m.v + (windPx / W) * 0.12 * (m.band ? 0.55 : 0.3)) * dt
+    if (m.x > 1.4) m.x = -0.4
+    else if (m.x < -0.4) m.x = 1.4
+  }
+
+  updateHeld(dt)
+  physAcc = Math.min(physAcc + dt, 0.06)
+  while (physAcc >= STEP) { physAcc -= STEP; stepBalls(STEP) }
+  sweepDead()
+  updateFx(dt)
+  updateClumps(dt)
+  for (const sp of splats) {
+    sp.t += dt
+    if (sp.side !== 'top') sp.slide += (sp.slideMax - sp.slide) * (1 - Math.exp(-dt * 0.35))
+    else if (!sp.dropped && sp.t > sp.dropAt) {
+      sp.dropped = true
+      const n = 1 + ((Math.random() * 3) | 0)
+      for (let k = 0; k < n; k++) spawnClump(sp.pos + rand(-0.6, 0.6) * sp.R, sp.R * 0.4, rand(-20, 20) * s, rand(0, 40) * s, sp.R * rand(0.12, 0.22), 6)
+      sp.R *= 0.88
+    }
+  }
+  if (splats.length && splats[0].t > splats[0].life) splats.shift()
+  Sound.ambient(clamp(Math.abs(windPx) / (85 * s * 2.2), 0, 1) * 0.7 + gustEnv * 0.3 + (shakeT > 0 ? 0.3 * shakeAmp : 0))
+}
+
+function updateFx(dt) {
+  updateChat(dt)
+  nextBlink -= dt
+  if (nextBlink <= 0) { blink = 1; nextBlink = rand(2.2, 5) }
+  blink = Math.max(0, blink - dt * 7)
+  for (const b of balls) {
+    if (!b.dead && !b.held && !b.head && !linked(b) && b.r < tinyR() && Math.abs(b.vx) + Math.abs(b.vy) < 90 * s && grounded(b)) {
+      b.r -= u * 1.8 * dt
+      depositGround(b.x, b.r * dt * 2)
+      if (b.r < 0.8 * u) b.dead = true
+    }
+    b.sayT = Math.max(0, b.sayT - dt)
+    if (b.cap > 0 && (Math.abs(b.vx) > 60 * s || b.vy < -60 * s || b.held)) b.cap *= Math.exp(-dt * 4)
+    const fx = b.fx
+    if (!fx) continue
+    if (fx.hop > 0 || fx.hopV > 0) {
+      fx.hopV -= 1500 * s * dt
+      fx.hop += fx.hopV * dt
+      if (fx.hop <= 0) { if (fx.hopV < -120) fx.squash = 0.1; fx.hop = 0; fx.hopV = 0 }
+    }
+    fx.squash += -fx.squash * Math.min(1, dt * 9)
+    if (b.air) fx.wobble += (clamp(b.vx * 0.0003, -0.5, 0.5) - fx.wobble) * Math.min(1, dt * 5)
+    else if (!b.held) fx.wobble += (Math.sin(t * 1.1 + b.x) * 0.005 + fx.squash * 0.1 - fx.wobble) * Math.min(1, dt * 6)
+    if (hoverBase === b) fx.happy = Math.max(fx.happy, 0.15)
+    fx.happy = Math.max(0, fx.happy - dt)
+    fx.waveT = Math.max(0, fx.waveT - dt)
+    fx.sayT = Math.max(0, fx.sayT - dt)
+  }
+}
+
+/* ---------- input ---------- */
+const pointer = { x: -999, y: -999, active: false }
+let hist = []
+let holding = null
+let holdOff = { x: 0, y: 0 }
+let holdStart = { t: 0, x: 0, y: 0 }
+let hoverBase = null
+let cursor = ''
+let holdPid = -1
+let lastTap = null // for double-tap: { target, t }
+
+const localPos = (e) => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top } }
+function ballAt(x, y) {
+  for (let i = balls.length - 1; i >= 0; i--) {
+    const b = balls[i]
+    if (!b.dead && Math.hypot(x - b.x, y - b.y) < b.r * 1.08) return b
+  }
+  return null
+}
+function setCursor() {
+  const c = holding ? 'grabbing' : pointer.active && ballAt(pointer.x, pointer.y) ? 'grab' : 'default'
+  if (c !== cursor) { cursor = c; canvas.style.cursor = c }
+}
+function pushHist(p) {
+  const now = performance.now()
+  hist.push({ t: now, x: p.x, y: p.y })
+  while (hist.length > 2 && now - hist[0].t > 140) hist.shift()
+}
+function pointerVel() {
+  const now = performance.now()
+  if (hist.length < 2 || now - hist[hist.length - 1].t > 90) return { x: 0, y: 0 }
+  const a = hist[0], b = hist[hist.length - 1], dt = Math.max(0.016, (b.t - a.t) / 1000)
+  let vx = (b.x - a.x) / dt, vy = (b.y - a.y) / dt
+  const sp = Math.hypot(vx, vy), max = 2800 * s
+  if (sp > max) { vx *= max / sp; vy *= max / sp }
+  return { x: vx, y: vy }
+}
+
+function grab(b, off, scooped) {
+  b.held = true; b.scooped = scooped; b.vx = b.vy = 0; b.safe = 0
+  holding = b; holdOff = off
+  setCursor()
+}
+
+function updateHeld(dt) {
+  const b = holding
+  if (!b) return
+  const v = pointerVel()
+  let tx = pointer.x + holdOff.x, ty = pointer.y + holdOff.y
+  if (b.above) {
+    const chain = chainOf(b), top = chain[chain.length - 1]
+    const maxR = Math.max(...chain.map((c) => c.r)), tall = b.y - top.y + top.r
+    tx = clamp(tx, maxR, W - maxR)
+    ty = clamp(ty, tall, surfAt(tx) - b.r * 0.82)
+    const fx = fxOf(b)
+    fx.wobble += (clamp(v.x * 0.00025, -0.35, 0.35) - fx.wobble) * Math.min(1, dt * 8)
+  } else {
+    tx = clamp(tx, b.r, W - b.r)
+    ty = clamp(ty, b.r, surfAt(tx) - b.r * 0.8)
+  }
+  const k = 1 - Math.exp(-dt * 28), px = b.x
+  b.x += (tx - b.x) * k
+  b.y += (ty - b.y) * k
+  b.vx = v.x; b.vy = v.y
+  if (!b.above && !b.head) {
+    // sliding along the snow rolls more onto the ball
+    const onGround = pointer.y > surfAt(b.x) - b.r * 1.2
+    const slid = Math.abs(b.x - px)
+    if (onGround && slid > 0.3) {
+      if (b.r < 9.5 * u) b.r = Math.min(9.5 * u, b.r + slid * 0.045)
+      b.ang += (b.x - px) / b.r
+      if (slid > 40 * s * dt) Sound.pack(Math.min(1, slid / Math.max(dt, 0.001) / (900 * s)), b.x)
+      const c = colOf(b.x), span = Math.max(3, Math.round((b.r * 0.9) / COL))
+      for (let i = Math.max(0, c - span); i <= Math.min(NC - 1, c + span); i++) {
+        let take = slid * 0.09
+        const tf = Math.min(fresh[i], take); fresh[i] -= tf; take -= tf
+        packed[i] = Math.max(0, packed[i] - take * 0.3)
+        marks[i] = Math.min(1, marks[i] + slid / (b.r * 2))
+      }
+    }
+  }
+}
+
+canvas.addEventListener('pointermove', (e) => {
+  if (holding && e.pointerId !== holdPid) return
+  const p = localPos(e)
+  Object.assign(pointer, p, { active: true })
+  pushHist(p)
+  if (!holding) {
+    const b = ballAt(p.x, p.y)
+    const base = b && linked(b) ? baseOf(b) : null
+    if (base !== hoverBase) { hoverBase = base; if (base) fxOf(base).waveT = Math.max(fxOf(base).waveT, 1.2) }
+  }
+  setCursor()
+})
+canvas.addEventListener('pointerleave', () => {
+  if (holding) return
+  pointer.active = false
+  hoverBase = null
+  setCursor()
+})
+canvas.addEventListener('contextmenu', (e) => e.preventDefault())
+canvas.addEventListener('pointerdown', (e) => {
+  const p = localPos(e)
+  if (e.button === 2) {
+    const b = ballAt(p.x, p.y)
+    if (b) { if (linked(b)) smash(b, 0, -1, 0); popBall(b, false) }
+    return
+  }
+  if (holding) return
+  askMotion()
+  holdPid = e.pointerId
+  try { canvas.setPointerCapture(e.pointerId) } catch (_) { /* not fatal */ }
+  Object.assign(pointer, p, { active: true })
+  hist = []
+  pushHist(p)
+  holdStart = { t: performance.now(), x: p.x, y: p.y }
+  hideHint()
+  const hit = ballAt(p.x, p.y)
+  Sound.grab(p.x)
+  if (hit) {
+    if (linked(hit)) { const base = baseOf(hit); base.air = false; grab(base, { x: base.x - p.x, y: base.y - p.y }, false) }
+    else grab(hit, { x: hit.x - p.x, y: hit.y - p.y }, false)
+    return
+  }
+  grab(newBall(p.x, p.y, 1.8 * u), { x: 0, y: 0 }, true)
+})
+function release(e) {
+  const b = holding
+  if (!b || (e && e.pointerId !== undefined && e.pointerId !== holdPid)) return
+  holding = null
+  b.held = false
+  const v = pointerVel()
+  const tap = Math.hypot(pointer.x - holdStart.x, pointer.y - holdStart.y) < (MOBILE ? 14 : 8) && performance.now() - holdStart.t < 280
+  // double-tap: pop a ball, or knock a snowman over
+  if (tap && !b.scooped) {
+    const nowT = performance.now()
+    if (lastTap && lastTap.target === b && nowT - lastTap.t < 340) {
+      lastTap = null
+      b.scooped = false
+      if (b.above) {
+        const chain = chainOf(b)
+        const tapped = ballAt(pointer.x, pointer.y)
+        smash(chain.includes(tapped) ? tapped : chain[chain.length - 1], rand(-1, 1), -0.6, 700 * s)
+      } else popBall(b, false)
+      setCursor()
+      return
+    }
+    lastTap = { target: b, t: nowT }
+  }
+  if (b.above) {
+    if (tap) {
+      const fx = fxOf(b)
+      fx.hopV = 260 * s; fx.squash = -0.08; fx.happy = 2.2; fx.waveT = 1.8; fx.say = pick(SAYINGS); fx.sayT = 2.2
+      Sound.chirp(b.x)
+    } else {
+      b.vx = v.x; b.vy = v.y; b.air = true
+      if (Math.hypot(v.x, v.y) > 600 * s) Sound.whoosh(Math.min(1.3, Math.hypot(v.x, v.y) / (1500 * s)), b.x)
+      if (Math.hypot(v.x, v.y) > 700 * s) { const fx = fxOf(b); fx.say = pick(FLYING); fx.sayT = 1.4 }
+    }
+  } else if (b.scooped && b.r < 2.5 * u && tap) {
+    burst(b.x, b.y, 6 * s, 0, -1, 400)
+    popBall(b, true)
+  } else {
+    b.vx = v.x; b.vy = v.y; b.spin = v.x / b.r
+    if (Math.hypot(v.x, v.y) > 600 * s) Sound.whoosh(Math.min(1.3, Math.hypot(v.x, v.y) / (1500 * s)), b.x)
+  }
+  b.scooped = false
+  setCursor()
+}
+canvas.addEventListener('dblclick', (e) => e.preventDefault())
+addEventListener('pointerup', release)
+addEventListener('pointercancel', release)
+
+function shake(strength = 1) {
+  shakeT = 1.8
+  shakeAmp = strength
+  buzz(40)
+  Sound.shake(strength)
+  for (let i = 0; i < NC; i++) fresh[i] *= 1 - 0.5 * Math.min(1, strength)
+  for (let k = 0; k < 320 * Math.min(1.4, strength); k++) {
+    const x = rand(0, W), f = spawnFlake(2, x, surfAt(x) - rand(0, 14))
+    if (f < 0) break
+    F.vy[f] = -rand(200, 520) * s; F.vx[f] = rand(-260, 260) * s; F.g[f] = Math.random() * 0.4
+  }
+  for (const tr of trees) for (const tt of tr.tiers) tt.load *= 0.6
+  for (const b of balls) {
+    if (b.held || b.dead) continue
+    if (linked(b)) {
+      if (!b.below) { b.air = true; b.vx = rand(-260, 260) * s; b.vy = -rand(350, 650) * s; const fx = fxOf(b); fx.say = 'Whoa!!'; fx.sayT = 1.6 }
+    } else { b.vx = rand(-300, 300) * s; b.vy = -rand(300, 700) * s; b.spin = rand(-8, 8) }
+  }
+}
+
+// Shaking the phone: content lags behind the device (inertia), like a snow globe.
+// Small jolts nudge the air and loose snowballs; a hard shake shakes the whole scene.
+let motionOn = false, bigShakeAt = 0
+function onMotion(e) {
+  const a = e.acceleration
+  if (!a || a.x == null) return
+  const ang = ((screen.orientation && screen.orientation.angle) || window.orientation || 0) * Math.PI / 180
+  const ax = a.x || 0, ay = a.y || 0, az = a.z || 0
+  const sx = ax * Math.cos(ang) - ay * Math.sin(ang)       // device axes -> screen axes (y down)
+  const sy = -(ax * Math.sin(ang) + ay * Math.cos(ang))
+  const mag = Math.hypot(ax, ay, az)
+  if (mag < 2.5 || settings.paused) return
+  const dtE = clamp((e.interval > 1 ? e.interval / 1000 : e.interval) || 1 / 60, 0.004, 0.05)
+  const k = 600 * s * dtE
+  const dvx = -sx * k, dvy = -sy * k
+  joltX = clamp(joltX + dvx * 0.7, -900 * s, 900 * s)
+  joltY = clamp(joltY + dvy * 0.7, -900 * s, 900 * s)
+  for (const b of balls) {
+    if (b.dead || b.held || b.below) continue
+    if (b.above) {
+      if (mag > 12) { b.air = true; b.vx += dvx * 1.4; b.vy += Math.min(dvy * 1.4, -40 * s) }
+    } else { b.vx += dvx * 1.6; b.vy += dvy * 1.6; b.spin += dvx / b.r }
+  }
+  const now = performance.now()
+  if (mag > 15 && now - bigShakeAt > 900) { bigShakeAt = now; shake(clamp(mag / 24, 0.6, 1.6)) }
+  else if (mag > 6 && shakeT < 0.4) { shakeT = 0.4; shakeAmp = clamp(mag / 30, 0.2, 0.6) }
+}
+function listenMotion() {
+  if (motionOn || typeof DeviceMotionEvent === 'undefined') return
+  motionOn = true
+  addEventListener('devicemotion', onMotion)
+}
+let motionAsked = false
+function askMotion() {
+  // iOS asks permission from a tap; Android just works
+  if (motionAsked || typeof DeviceMotionEvent === 'undefined' || typeof DeviceMotionEvent.requestPermission !== 'function') return
+  motionAsked = true
+  DeviceMotionEvent.requestPermission().then((r) => { if (r === 'granted') listenMotion() }).catch(() => {})
+}
+
+function resetScene() {
+  Sound.whoosh(1, W / 2)
+  for (const b of balls) if (!b.held) popBall(b, false)
+  sweepDead()
+  splats.length = 0
+  seedSnow()
+  buildSkylines()
+  spawnSnowman(W * (W < 700 ? 0.68 : 0.6), PALS[0])
+}
+
+/* ---------- UI ---------- */
+const ui = $('ui'), panel = $('panel'), fab = $('fab'), hint = $('hint')
+const inputs = { wind: $('wind'), snow: $('snow'), accum: $('accum'), vol: $('vol') }
+function syncUI() {
+  inputs.wind.value = settings.wind
+  inputs.snow.value = settings.snow
+  inputs.accum.value = settings.accum
+  inputs.vol.value = settings.vol
+  $('volOut').textContent = settings.vol < 0.01 ? 'muted' : `${Math.round(settings.vol * 100)}%`
+  for (const k of ['music', 'sfx']) {
+    $(k).setAttribute('aria-pressed', String(settings[k]))
+    $(k).textContent = (k === 'music' ? 'Music ' : 'Sounds ') + (settings[k] ? 'on' : 'off')
+  }
+  Sound.set({ music: settings.music, sfx: settings.sfx, vol: settings.vol })
+  const w = settings.wind
+  $('windOut').textContent = Math.abs(w) < 0.05 ? 'calm' : `${Math.round(Math.abs(w) * 40)} km/h ${w > 0 ? 'east' : 'west'}`
+  $('snowOut').textContent = settings.snow < 0.02 ? 'none' : settings.snow < 0.3 ? 'light' : settings.snow < 0.7 ? 'steady' : 'heavy'
+  $('accumOut').textContent = `${settings.accum.toFixed(1)}×`
+  $('pause').textContent = settings.paused ? 'Play' : 'Pause'
+  $('pause').setAttribute('aria-pressed', String(settings.paused))
+}
+for (const [k, el] of Object.entries(inputs)) el.addEventListener('input', () => { settings[k] = +el.value; syncUI() })
+function setPanel(open) {
+  panel.hidden = !open
+  fab.setAttribute('aria-expanded', String(open))
+}
+fab.addEventListener('click', () => setPanel(panel.hidden))
+$('newman').addEventListener('click', addSnowman)
+$('shake').addEventListener('click', () => shake(1))
+$('pause').addEventListener('click', () => { settings.paused = !settings.paused; syncUI() })
+$('reset').addEventListener('click', resetScene)
+$('music').addEventListener('click', () => { settings.music = !settings.music; syncUI() })
+$('sfx').addEventListener('click', () => { settings.sfx = !settings.sfx; syncUI() })
+ui.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('button')) Sound.ui() })
+// browsers only allow sound after the first touch, click or key press
+for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, () => Sound.unlock(), true)
+addEventListener('visibilitychange', () => (document.hidden ? Sound.suspend() : Sound.resume()))
+addEventListener('apppause', () => Sound.suspend())   // sent by the Android app shell
+addEventListener('appresume', () => Sound.resume())
+let hintTimer = setTimeout(hideHint, 11000)
+function hideHint() { clearTimeout(hintTimer); hint.classList.add('gone') }
+addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return
+  const onCtl = e.target instanceof HTMLInputElement || e.target instanceof HTMLButtonElement
+  switch (e.key.toLowerCase()) {
+    case ' ': if (onCtl) return; e.preventDefault(); settings.paused = !settings.paused; syncUI(); break
+    case 'n': addSnowman(); break
+    case 's': shake(1); break
+    case 'h': ui.classList.toggle('off'); break
+    case 'b': settings.music = !settings.music; syncUI(); break
+    case 'm': setPanel(panel.hidden); break
+    case 'escape': setPanel(false); break
+    default:
+  }
+})
+
+/* ---------- resize & persistence ---------- */
+function resize(first) {
+  const nw = canvas.clientWidth, nh = canvas.clientHeight
+  if (!nw || !nh) return
+  const oldFresh = fresh, oldPacked = packed, oldMarks = marks, oldMax = maxDepth, oldW = W, oldH = H
+  W = nw; H = nh
+  dpr = Math.min(devicePixelRatio || 1, MOBILE ? 1.5 : 2)
+  while (dpr > 1 && W * H * dpr * dpr > (MOBILE ? 2.1e6 : 4.2e6)) dpr -= 0.25
+  canvas.width = Math.round(W * dpr)
+  canvas.height = Math.round(H * dpr)
+  u = Math.min(H / 130, W / 85)
+  s = clamp(H / 800, 0.7, 1.5)
+  maxDepth = H * 0.075
+  cmPerPx = 45 / maxDepth
+  buildWorld()
+  fresh = new Float32Array(NC); packed = new Float32Array(NC); marks = new Float32Array(NC); scratch = new Float32Array(NC)
+  if (oldFresh && !first) {
+    // carry snow depth across a resize, rescaled to the new size
+    const k = maxDepth / oldMax
+    for (let i = 0; i < NC; i++) {
+      const j = Math.min(oldFresh.length - 1, Math.floor((i / NC) * oldFresh.length))
+      fresh[i] = oldFresh[j] * k; packed[i] = oldPacked[j] * k; marks[i] = oldMarks[j]
+    }
+    for (const b of balls) { b.x = clamp((b.x / oldW) * W, b.r, W - b.r); b.y = Math.min((b.y / oldH) * H, H) }
+  }
+  initAir()
+  buildSkylines()
+}
+
+// Snapshot for live reloads: settings, snow depths and the snowmen.
+function snapshot() {
+  const live = balls.filter((b) => !b.dead)
+  return {
+    v: 1,
+    settings: { wind: settings.wind, snow: settings.snow, accum: settings.accum, music: settings.music, sfx: settings.sfx, vol: settings.vol },
+    fresh: Array.from(fresh, (v) => +(v / maxDepth).toFixed(3)),
+    packed: Array.from(packed, (v) => +(v / maxDepth).toFixed(3)),
+    roof: Array.from(roofSnow, (v) => +(v / house.hu).toFixed(2)),
+    chim: +(chimSnow / house.hu).toFixed(2),
+    loads: trees.map((tr) => tr.tiers.map((x) => +x.load.toFixed(2))),
+    balls: live.map((b) => ({
+      x: +(b.x / W).toFixed(4), y: +(b.y / H).toFixed(4), r: +(b.r / u).toFixed(2),
+      below: b.below ? live.indexOf(b.below) : -1, off: +(b.off / u).toFixed(2),
+      head: b.head ? PALS.indexOf(b.head) : -1, pal: b.fx ? PALS.indexOf(b.fx.pal) : -1,
+    })),
+  }
+}
+
+function restore(d) {
+  try {
+    if (!d || d.v !== 1) return false
+    Object.assign(settings, d.settings || {})
+    const pull = (arr, dst, k) => { if (!arr?.length) return; for (let i = 0; i < NC; i++) dst[i] = (arr[Math.min(arr.length - 1, Math.floor((i / NC) * arr.length))] || 0) * k }
+    pull(d.fresh, fresh, maxDepth)
+    pull(d.packed, packed, maxDepth)
+    if (d.roof?.length === ROOF_N) d.roof.forEach((v, i) => (roofSnow[i] = v * house.hu))
+    chimSnow = (d.chim || 0) * house.hu
+    if (d.loads?.length === trees.length) trees.forEach((tr, i) => tr.tiers.forEach((x, k) => (x.load = d.loads[i]?.[k] ?? x.load)))
+    if (Array.isArray(d.balls) && d.balls.length) {
+      const made = d.balls.map((o) => {
+        const b = newBall(o.x * W, o.y * H, o.r * u)
+        b.off = o.off * u
+        return b
+      })
+      d.balls.forEach((o, i) => {
+        if (o.below >= 0 && made[o.below]) { made[i].below = made[o.below]; made[o.below].above = made[i] }
+      })
+      d.balls.forEach((o, i) => { if (o.pal >= 0) fxOf(made[i]).pal = PALS[o.pal] })
+      for (const b of made) if (!b.below && b.above) layoutChain(b)
+    } else spawnSnowman(W * (W < 700 ? 0.68 : 0.6), PALS[0])
+    buildSkylines()
+    return true
+  } catch (_) {
+    return false
+  }
+}
+
+/* ---------- main loop ---------- */
+let last = performance.now(), sdt = 0, ema = 1 / 60, qAcc = 0, statAcc = 0, shownDepth = ''
+function frame(now) {
+  const raw = Math.min(0.1, (now - last) / 1000)
+  last = now
+  try { step(raw) } catch (err) { showError(err); return }
+  requestAnimationFrame(frame)
+}
+
+function step(raw) {
+  if (W) {
+    sdt = sdt ? sdt + (raw - sdt) * 0.35 : raw // smooth uneven frame times
+    const dt = Math.min(0.05, sdt)
+    update(settings.paused ? 0 : dt)
+    draw()
+    // adaptive budget: thin the snowfall if frames run long, restore when fast
+    ema += (raw - ema) * 0.05
+    qAcc += raw
+    if (qAcc > 1.5) {
+      qAcc = 0
+      if (ema > 0.026 && quality > 0.35) quality *= 0.85
+      else if (ema < 0.0185 && quality < 1) quality = Math.min(1, quality * 1.06)
+    }
+    statAcc += raw
+    if (statAcc > 0.4) {
+      statAcc = 0
+      let sum = 0
+      for (let i = 0; i < NC; i++) sum += fresh[i] + packed[i]
+      const txt = `${Math.round((sum / NC) * cmPerPx)} cm`
+      if (txt !== shownDepth) { shownDepth = txt; $('depth').textContent = txt }
+    }
+  }
+}
+
+// Any failure is shown on screen rather than leaving a blank page.
+let errShown = false
+function showError(err) {
+  if (errShown) return
+  errShown = true
+  const p = document.createElement('pre')
+  p.style.cssText = 'position:fixed;left:12px;right:12px;bottom:84px;z-index:9;margin:0;padding:12px;border-radius:12px;background:rgba(60,8,20,.92);color:#ffe0e6;font:12px/1.5 monospace;white-space:pre-wrap;max-height:50%;overflow:auto'
+  p.textContent = 'Cozy Snow hit an error:\n' + ((err && (err.stack || err.message)) || String(err))
+  document.body.appendChild(p)
+}
+addEventListener('error', (e) => showError(e.error || e.message))
+
+// In an app WebView the page can start before the screen has a size: wait for one.
+function boot(data) {
+  if (!canvas.clientWidth || !canvas.clientHeight) { requestAnimationFrame(() => boot(data)); return }
+  try { start(data) } catch (err) { showError(err) }
+}
+
+const SAVE_KEY = 'cozy-snow-v1'
+function saveLocal() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot())) } catch (_) { /* storage unavailable */ } }
+function loadLocal() { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || 'null') } catch (_) { return null } }
+
+function start(data) {
+  if (!data || data.v !== 1) data = loadLocal()
+  buildSprites()
+  resize(true)
+  if (!restore(data)) { seedSnow(); buildSkylines(); spawnSnowman(W * (W < 700 ? 0.68 : 0.6), PALS[0]) }
+  syncUI()
+  prefill()
+  new ResizeObserver(() => resize(false)).observe(canvas)
+  window.claude?.hot?.snapshot?.(snapshot)
+  if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission !== 'function') listenMotion()
+  addEventListener('visibilitychange', () => { if (document.hidden) saveLocal() })
+  addEventListener('pagehide', saveLocal)
+  setInterval(saveLocal, 15000)
+  last = performance.now()
+  requestAnimationFrame(frame)
+}
+
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {})
+})()
+</script>
+</body>
+</html>
