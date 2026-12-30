@@ -2,7 +2,7 @@
 
 # ❄ Cozy Snow ❄
 
-**A snowy night you can play with: roll snowballs, build snowmen and throw them.**
+**A snowy world you can play with: roll snowballs, build and dress snowmen, shovel paths and shake the trees.**
 
 [**▶ Play in your browser**](https://costidimian.github.io/Cozy-Snow/)  ·  [**📱 Download for Android**](https://github.com/CostiDimian/Cozy-Snow/raw/main/apk/CozySnow.apk)
 
@@ -12,11 +12,14 @@
 
 ## What you can do
 
-- ☃ **Build** snowmen by stacking snowballs of any size
-- ⚪ **Roll** a snowball along the ground; it grows and leaves a trench behind
-- 💥 **Throw** things: the ball that gets hit shatters and the rest tumble apart
-- 💬 **Listen** to snowmen chatting when they stand close together
-- 🌨 **Tune** the wind, snowfall and how fast the snow piles up
+- ⚪ **Roll** a snowball: it has weight, grows with the snow it picks up and ploughs a groove behind it
+- ☃ **Build** snowmen by stacking snowballs of any size, then **dress** them
+- 💥 **Throw** things: snowmen take a few knocks, then the ball that was hit shatters and the rest tumble apart
+- 💬 **Listen** to snowmen chatting; they don't repeat themselves until they have said it all
+- 👣 **Leave your mark**: footprints, snow angels and shovelled paths
+- 🌲 **Shake** a tree to bring its snow down, and click the cabin's windows to switch the lights
+- 🏔 **Visit** the cabin, a frozen lake, a sledding hill and an old forest
+- 🌗 **Choose** the time of day, the weather, the wind and how fast the snow piles up, from off to heavy
 - 🤫 **Discover** a hidden surprise
 
 ## Controls
@@ -24,14 +27,18 @@
 | Action | Mouse / touch | Key |
 | --- | --- | --- |
 | Make or grab a snowball | Press and drag | |
-| Throw | Drag and let go | |
+| Throw | Flick upward and let go | |
 | Break a ball | Double-tap or right-click | |
+| Shake a tree, switch a window light | Tap it | |
+| Pick a tool | Buttons at the bottom | `1` to `9` |
 | New snowman | | `N` |
 | Shake the scene | Shake your phone | `S` |
-| Open the menu | ❄ button | `M` |
+| Open the menu | Sliders button | `M` |
 | Music on / off | | `B` |
 | Pause | | `Space` |
 | Hide the interface | | `H` |
+
+It needs a browser with WebGL 2, which every current browser has.
 
 ## Project layout
 
