@@ -16,7 +16,7 @@ Do this without asking.
 1. `cp cozy-snow.html dist/index.html`
 2. If the game changed, rebuild the APK with a higher version than the last one:
    `powershell -ExecutionPolicy Bypass -File .\build-apk.ps1 -VersionCode <n> -VersionName <x.y>`
-   The current version is code 10, name 1.9. Update this line after each build.
+   The current version is code 11, name 1.10. Update this line after each build.
 3. `git add -A`, commit, `git push origin main`
 4. `git subtree push --prefix dist origin gh-pages` (this updates the live page)
 

@@ -388,7 +388,9 @@ let maxDepth = 1, cmPerPx = 1
 const farHillY = (x) => H * 0.6 - H * 0.05 * (Math.sin((x / W) * 5.1 + 0.6) * 0.6 + Math.sin((x / W) * 11 + 2) * 0.4)
 const nearHillY = (x) => H * 0.7 - H * 0.045 * (Math.sin((x / W) * 3.4 + 2.2) * 0.65 + Math.sin((x / W) * 8.3 + 0.4) * 0.35)
 const colOf = (x) => clamp(Math.round(x / COL), 0, NC - 1)
-const surfAt = (x) => { const c = colOf(x); return baseA[c] - fresh[c] - packed[c] }
+const surfCol = (c) => baseA[c] - fresh[c] - packed[c]
+// interpolated between columns, so rolling balls glide instead of stepping
+const surfAt = (x) => { const f = clamp(x / COL, 0, NC - 1.001), c = f | 0; return surfCol(c) + (surfCol(c + 1) - surfCol(c)) * (f - c) }
 
 const FAR_TREES = [[0.05, 10], [0.1, 12], [0.16, 9.5], [0.42, 11], [0.47, 13], [0.52, 10], [0.74, 12], [0.8, 10], [0.86, 13], [0.93, 11]]
 const NEAR_TREES = [[0.04, 24], [0.34, 30], [0.4, 19], [0.69, 18], [0.78, 31], [0.86, 24], [0.93, 33]]
@@ -397,6 +399,7 @@ let savedLoads = null  // keeps bough snow through resizes
 let house = null
 const ROOF_N = 34
 let roofSnow = new Float32Array(ROOF_N)
+const roofFlow = new Float32Array(ROOF_N)
 let chimSnow = 0
 let moon = { x: 0, y: 0, r: 1, R2: 1 }
 let layers = {}        // cached canvases: sky, far, near, vignette
@@ -931,7 +934,9 @@ function updateFlakes(dt) {
 
     // where this flake comes to rest, by depth plane
     let ly, hit = -1
-    if (x < 0 || x > W) ly = H * 2
+    // off screen the ground carries on level: a flake that lands out there is gone,
+    // instead of sliding in under the surface and piling up along the edge
+    if (x < 0 || x > W) { ly = surfCol(x < 0 ? 0 : NC - 1); if (y >= ly) { killFlake(i); continue } }
     else {
       const c = (x / COL + 0.5) | 0
       const g = F.g[i]
@@ -949,7 +954,7 @@ function updateFlakes(dt) {
         if (bk < nb) for (const b of buckets[bk]) {
           const dx = x - b.x, dy = y - b.y
           if (dx * dx + dy * dy < b.r * b.r) {
-            if (dy < -b.r * 0.35 && !b.head && !b.above && !b.held) b.cap = Math.min(b.r * 0.32, b.cap + F.size[i] * 0.07 * settings.accum * snowBoost())
+            if (dy < -b.r * 0.35 && !b.head && !b.above && !b.below && !b.held) b.cap = Math.min(b.r * 0.32, b.cap + F.size[i] * 0.07 * settings.accum * snowBoost())
             ly = -1e9
             break
           }
@@ -967,30 +972,34 @@ function updateFlakes(dt) {
 const g2 = (i) => F.y[i] < H // landed on screen
 
 /* ---------- 6. accumulation ---------- */
-const KERNEL = (() => {
-  const w = []
-  for (let k = -3; k <= 3; k++) w.push(Math.exp(-(k * k) / 3))
-  const sum = w.reduce((a, b) => a + b, 0)
-  return w.map((v) => v / sum)
-})()
-
-// Extra pull for the accumulation slider: 3x at the default, about 8x at the top.
+// Snow that lands waits in `pend` and joins the surface over about a second, so the
+// ground swells instead of jumping. The visible flakes are only a sample of the
+// snowfall, so `flakeWeight` keeps the rate the same however many are drawn.
+let pend = new Float32Array(1)
 const snowBoost = () => 3 * Math.sqrt(Math.max(1, settings.accum) ** 1.8)
 const depthLimit = () => maxDepth * (1 + 0.3 * Math.max(0, settings.accum - 1))
+const flakeWeight = () => 1 / (quality * (MOBILE ? 1100 / 1900 : 1))
+// slow, uneven drift pattern: more snow gathers in some places than others
+const driftAt = (x) => 1 + 0.34 * Math.sin(x / (170 * s) + 0.7 + t * 0.004) + 0.2 * Math.sin(x / (71 * s) + 2.1 - t * 0.006) + 0.1 * Math.sin(x / (33 * s) + 4)
 
-function depositGround(x, size) {
-  const c = Math.round(x / COL)
-  const amt = 1.7 * size * settings.accum
-  for (let k = -3; k <= 3; k++) {
+function spreadSnow(x, area, half) {
+  const c = Math.round(x / COL), n = Math.max(3, Math.round(half / COL))
+  let sum = 0
+  for (let k = -n; k <= n; k++) if (c + k >= 0 && c + k < NC) sum += 1 + Math.cos((k / (n + 1)) * Math.PI)
+  if (!sum) return
+  for (let k = -n; k <= n; k++) {
     const i = c + k
-    if (i < 0 || i >= NC) continue
-    const room = 1 - (fresh[i] + packed[i]) / depthLimit()
-    if (room <= 0) continue
-    const a = amt * KERNEL[k + 3] * room
-    fresh[i] += a
-    if (marks[i] > 0) marks[i] = Math.max(0, marks[i] - a * 0.08)
+    if (i >= 0 && i < NC) pend[i] += (area / COL) * (1 + Math.cos((k / (n + 1)) * Math.PI)) / sum
   }
 }
+function depositGround(x, size) {
+  const c = colOf(x), dr = driftAt(x)
+  const room = 1 - (fresh[c] + packed[c]) / (depthLimit() * (0.55 + 0.45 * dr))
+  if (room > 0) spreadSnow(x, 1.7 * size * settings.accum * COL * room * dr * flakeWeight(), 34 * s)
+}
+// Snow from a broken ball is real volume: it does not depend on the slider, and it
+// slumps into a mound wider than the ball it came from.
+const depositPile = (x, r, share) => spreadSnow(x, Math.PI * r * r * share, Math.max(r * 2.6, 20 * s))
 
 function depositObj(id, size) {
   const a = settings.accum
@@ -1008,7 +1017,7 @@ function depositObj(id, size) {
   if (tt) tt.load = Math.min(1, tt.load + size * (tr.layer ? 0.07 : 0.14) * a)
 }
 
-let skyAcc = 0
+let skyAcc = 0, shakeOff = 0
 function updateAccumulation(dt) {
   // fresh powder slowly compacts into a denser base (loses ~30% height)
   const tr = dt / 45
@@ -1019,36 +1028,51 @@ function updateAccumulation(dt) {
     packed[i] += m * 0.7
     if (marks[i] > 0) marks[i] = Math.max(0, marks[i] - dt * 0.004)
   }
-  // gentle settling: powder relaxes sideways, the packed base barely moves.
-  // Snow flows much less across fresh tracks, so trenches keep their shape.
-  const c1 = Math.min(0.45, dt * 9), c2 = Math.min(0.45, dt * 1.5)
-  for (const [arr, c] of [[fresh, c1], [packed, c2]]) {
-    for (let i = 0; i < n; i++) {
-      const l = arr[i > 0 ? i - 1 : 0], r = arr[i < n - 1 ? i + 1 : n - 1]
-      const ml = 1 - 0.97 * Math.max(marks[i], marks[i > 0 ? i - 1 : 0])
-      const mr = 1 - 0.97 * Math.max(marks[i], marks[i < n - 1 ? i + 1 : n - 1])
-      scratch[i] = arr[i] + ((l - arr[i]) * ml + (r - arr[i]) * mr) * c
+  // waiting snow joins the surface; shaken-off snow leaves it, both gradually
+  const join = 1 - Math.exp(-dt * 1.4), leave = Math.min(shakeOff, shakeOff * dt * 2.2 + 0.0002)
+  shakeOff -= leave
+  for (let i = 0; i < n; i++) { const a = pend[i] * join; pend[i] -= a; fresh[i] = (fresh[i] + a) * (1 - leave) }
+  // Powder only slides where it is steeper than it can hold, so drifts keep their
+  // shape and trench walls slump into slopes. A trace of smoothing rounds the crests.
+  const slip = Math.min(0.24, dt * 12), soft = Math.min(0.2, dt * 0.5)
+  for (let pass = 0; pass < 3; pass++) {
+    scratch.fill(0)
+    for (let i = 0; i < n - 1; i++) {
+      const d = surfCol(i + 1) - surfCol(i)                // > 0: left side is higher
+      const hold = COL * 0.42, over = Math.abs(d) - hold
+      const dd = fresh[i] + packed[i] - fresh[i + 1] - packed[i + 1]
+      const mv = (over > 0 ? Math.sign(d) * over * slip : 0) + dd * soft * (1 - 0.8 * Math.max(marks[i], marks[i + 1]))
+      scratch[i] -= mv; scratch[i + 1] += mv
     }
-    arr.set(scratch.subarray(0, n))
+    for (let i = 0; i < n; i++) {
+      let v = fresh[i] + scratch[i]
+      if (v < 0) { packed[i] = Math.max(0, packed[i] + v); v = 0 }
+      fresh[i] = v
+    }
   }
 
   // roof: snow creeps down the slope; overload slides off the eaves
   const max = 2.6 * house.hu
   const mid = ROOF_N / 2
+  // all moves are worked out first and applied together, so both slopes shed alike
+  const flow = roofFlow.fill(0), sm = Math.min(0.24, dt * 9)
   for (let i = 0; i < ROOF_N; i++) {
+    if (i < ROOF_N - 1) { const d = (roofSnow[i] - roofSnow[i + 1]) * sm; flow[i] -= d; flow[i + 1] += d }
     const ex = roofSnow[i] - max * (0.75 + 0.25 * (1 - Math.abs(i + 0.5 - mid) / mid))
     if (ex <= 0) continue
-    const mv = ex * Math.min(1, dt * 1.2)
-    roofSnow[i] -= mv
+    const mv = ex * Math.min(0.5, dt * 6)
+    flow[i] -= mv
     const j = i < mid ? i - 1 : i + 1
-    if (j >= 0 && j < ROOF_N) roofSnow[j] += mv
+    if (j >= 0 && j < ROOF_N) flow[j] += mv
     else shedRoof(i < mid ? -1 : 1, mv)
   }
+  for (let i = 0; i < ROOF_N; i++) roofSnow[i] += flow[i]
   // boughs shed a little when overloaded, more when the wind gusts
   for (const tr2 of trees) for (const tt of tr2.tiers) {
-    if (tt.load > 0.9 && Math.random() < dt * 0.06 * (1 + Math.abs(windPx) / (60 * s))) {
+    if (tt.drop > 0) { const d = Math.min(tt.drop, dt * 0.7); tt.drop -= d; tt.load = Math.max(0, tt.load - d) }
+    if (tt.load > 0.9 && !(tt.drop > 0) && Math.random() < dt * 0.06 * (1 + Math.abs(windPx) / (60 * s))) {
       const drop = rand(0.25, 0.45)
-      tt.load -= drop
+      tt.drop = drop
       for (let k = 0; k < 6 + drop * 20; k++) {
         const f = spawnFlake(tr2.layer ? 1 : 0, tt.cx + rand(-0.6, 0.6) * tt.w, tt.yb - (tt.yb - tt.ya) * rand(0, 0.4))
         if (f < 0) break
@@ -1621,7 +1645,7 @@ function updateClumps(dt) {
       CL.y[i] = floor
       CL.st[i] = 1
       CL.life[i] = CL.age[i] + rand(1.2, 2.6)
-      depositGround(CL.x[i], r * 0.3)
+      depositPile(CL.x[i], r, 0.5)
     }
   }
   const d = Math.exp(-dt * 3), gk = 1 - Math.exp(-dt * 6)
@@ -1747,7 +1771,7 @@ function stepBalls(h) {
       if (b.vy > 1250 * s && !b.head && !(b.safe > 0)) {
         splash(b.x, floor + b.r * 0.75, 0, -1, b.r, b.vy)
         Sound.splat(b.vy / (1300 * s), b.x)
-        depositGround(b.x, b.r * 0.8)
+        depositPile(b.x, b.r, 0.35)
         b.dead = true
         continue
       }
@@ -2106,14 +2130,19 @@ function drawGround() {
   ctx.stroke()
 
   // compressed tracks read as a slightly bluer, glossier band
-  ctx.fillStyle = 'rgba(96,116,190,1)'
+  // (drawn as one continuous shape: overlapping per-column rectangles showed as stripes)
+  ctx.fillStyle = 'rgba(96,116,190,0.3)'
   for (let i = 0; i < NC; i++) {
-    const m = marks[i]
-    if (m < 0.04) continue
-    ctx.globalAlpha = m * 0.32
-    ctx.fillRect(i * COL - 0.5, baseA[i] - fresh[i] - packed[i] + 1.5, COL + 1, (2 + m * 3) * s)
+    if (marks[i] < 0.04) continue
+    const i0 = i
+    while (i < NC && marks[i] >= 0.04) i++
+    ctx.beginPath()
+    ctx.moveTo(i0 * COL, surfCol(i0) + 1)
+    for (let k = i0; k < i; k++) ctx.lineTo(k * COL, surfCol(k) + 1)
+    for (let k = i - 1; k >= i0; k--) ctx.lineTo(k * COL, surfCol(k) + 1 + marks[k] * 5 * s)
+    ctx.closePath()
+    ctx.fill()
   }
-  ctx.globalAlpha = 1
 
   // glitter: crystals catching the moon at just the right angle
   for (const gl of glints) {
@@ -2514,7 +2543,7 @@ function updateFx(dt) {
   for (const b of balls) {
     if (!b.dead && !b.held && !b.head && !linked(b) && b.r < tinyR() && Math.abs(b.vx) + Math.abs(b.vy) < 90 * s && grounded(b)) {
       b.r -= u * 1.8 * dt
-      depositGround(b.x, b.r * dt * 2)
+      spreadSnow(b.x, TAU * b.r * u * 1.8 * dt, b.r * 2.5)
       if (b.r < 0.8 * u) b.dead = true
     }
     b.sayT = Math.max(0, b.sayT - dt)
@@ -2708,13 +2737,13 @@ function shake(strength = 1) {
   shakeAmp = strength
   buzz(40)
   Sound.shake(strength)
-  for (let i = 0; i < NC; i++) fresh[i] *= 1 - 0.5 * Math.min(1, strength)
+  shakeOff = 0.6 * Math.min(1, strength)
   for (let k = 0; k < 320 * Math.min(1.4, strength); k++) {
     const x = rand(0, W), f = spawnFlake(2, x, surfAt(x) - rand(0, 14))
     if (f < 0) break
     F.vy[f] = -rand(200, 520) * s; F.vx[f] = rand(-260, 260) * s; F.g[f] = Math.random() * 0.4
   }
-  for (const tr of trees) for (const tt of tr.tiers) tt.load *= 0.6
+  for (const tr of trees) for (const tt of tr.tiers) tt.drop = tt.load * 0.4
   for (const b of balls) {
     if (b.held || b.dead) continue
     if (linked(b)) {
@@ -2833,6 +2862,7 @@ addEventListener('keydown', (e) => {
 function resize(first) {
   const nw = canvas.clientWidth, nh = canvas.clientHeight
   if (!nw || !nh) return
+  const oldU = u, oldHu = house ? house.hu : 1
   const oldFresh = fresh, oldPacked = packed, oldMarks = marks, oldMax = maxDepth, oldW = W, oldH = H
   W = nw; H = nh
   dpr = Math.min(devicePixelRatio || 1, MOBILE ? 1.5 : 2)
@@ -2844,14 +2874,17 @@ function resize(first) {
   maxDepth = H * 0.075
   cmPerPx = 45 / maxDepth
   buildWorld()
-  fresh = new Float32Array(NC); packed = new Float32Array(NC); marks = new Float32Array(NC); scratch = new Float32Array(NC)
+  fresh = new Float32Array(NC); packed = new Float32Array(NC); marks = new Float32Array(NC); scratch = new Float32Array(NC); pend = new Float32Array(NC)
   if (oldFresh && !first) {
     // carry snow depth across a resize, rescaled to the new size
     const k = maxDepth / oldMax
     for (let i = 0; i < NC; i++) {
-      const j = Math.min(oldFresh.length - 1, Math.floor((i / NC) * oldFresh.length))
-      fresh[i] = oldFresh[j] * k; packed[i] = oldPacked[j] * k; marks[i] = oldMarks[j]
+      const f = (i / Math.max(1, NC - 1)) * (oldFresh.length - 1), j = Math.min(oldFresh.length - 2, f | 0), q = f - j
+      fresh[i] = lerp(oldFresh[j], oldFresh[j + 1], q) * k; packed[i] = lerp(oldPacked[j], oldPacked[j + 1], q) * k; marks[i] = lerp(oldMarks[j], oldMarks[j + 1], q)
     }
+    for (let i = 0; i < ROOF_N; i++) roofSnow[i] *= house.hu / oldHu
+    chimSnow *= house.hu / oldHu
+    for (const b of balls) { b.r *= u / oldU; b.off *= u / oldU; b.cap *= u / oldU }
     for (const b of balls) { b.x = clamp((b.x / oldW) * W, b.r, W - b.r); b.y = Math.min((b.y / oldH) * H, H) }
   }
   initAir()
