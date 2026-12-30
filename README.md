@@ -16,7 +16,7 @@
 - ☃ **Build** snowmen by stacking snowballs of any size, then **dress** them
 - 💥 **Throw** things: snowmen take a few knocks, then the ball that was hit shatters and the rest tumble apart
 - 💬 **Listen** to snowmen chatting; they don't repeat themselves until they have said it all
-- 👣 **Leave your mark**: footprints, snow angels and shovelled paths
+- 👣 **Leave your mark**: footprints, snow angels, shovelled paths and a swept cabin roof
 - 🌲 **Shake** a tree to bring its snow down, and click the cabin's windows to switch the lights
 - 🦊 **Feed** the animals that come by: keep still and put out what they like
 - 🛷 **Ride** the sled, send a snowman skating, throw snowballs at targets and sip cocoa
