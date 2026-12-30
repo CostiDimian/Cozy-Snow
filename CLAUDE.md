@@ -21,9 +21,18 @@ Do this without asking.
 1. `cp cozy-snow.html dist/index.html`
 2. If the game changed, rebuild the APK with a higher version than the last one:
    `powershell -ExecutionPolicy Bypass -File .\build-apk.ps1 -VersionCode <n> -VersionName <x.y>`
-   The current version is code 18, name 2.6. Update this line after each build.
-3. `git add -A`, commit, `git push origin main`
-4. `git subtree push --prefix dist origin gh-pages` (this updates the live page)
+   The current version is code 19, name 2.7. Update this line after each build.
+3. `git add` the changed files by name (private notes may lie in the folder), commit, `git push origin main`
+4. Update the live page. `gh-pages` has a `CNAME` file of its own that must stay, so do not use `git subtree push`; put the new page on top of it:
+
+   ```sh
+   git fetch origin gh-pages
+   git worktree add --detach ../cozy-pages origin/gh-pages
+   cp dist/index.html ../cozy-pages/
+   git -C ../cozy-pages commit -am "Update game"
+   git -C ../cozy-pages push origin HEAD:gh-pages
+   git worktree remove ../cozy-pages
+   ```
 
 Live page: https://costidimian.github.io/Cozy-Snow/ (takes about a minute to update). The repo is public. `gh` is not installed.
 
@@ -38,11 +47,13 @@ There is no test suite. The game runs inside an IIFE, so to reach its internals,
 - Hitting a snowman shatters only the ball that was hit; the others become plain loose snowballs.
 - The ball that shatters turns to powder and crumbs, never into new snowballs, and the snowman's clothes disappear with it.
 - Snow that hits the edge of the scene bursts and crumbles away. A thin dusting stays flat against the edge and fades where it is; nothing may hang, slide or stretch there.
-- Snowballs are plain: no lines or cracks drawn on them. Snow settles on balls, shoulders and hats (`b.cap`, `HAT_SNOW`) as more of the same snow, with no edge drawn where it begins.
+- Snowballs are plain: no lines or cracks drawn on them. Snow settles on loose balls, and on a snowman only on the head or hat, never on the balls below (`b.cap`, `HAT_SNOW`), as more of the same snow, with no edge drawn where it begins.
 - An animal hit by a snowball hops with snow on its coat, then runs away. It is never hurt.
 - A single ball never has a face.
-- Easter egg "Cosmin": exactly two balls, head at most 0.75 of the bottom one. At most two at a time. Keep it out of the README.
-- Three more hidden snowmen, by shape (`specialOf`): five or more balls, three tiny balls, and three balls growing upwards. Like Cosmin they wear their name on a sign (`SIGNS`). Keep them out of the README and the journal too. Ask the owner before adding others.
-- Rolling a snowball removes snow from the ground and leaves a trench.
+- Easter egg "Cosmin": exactly two balls, head at most 0.75 of the bottom one. At most two at a time.
+- Three more hidden snowmen, by shape (`specialOf`): five or more balls, three tiny balls, and three balls growing upwards. Like Cosmin they wear their name on a sign (`SIGNS`). Ask the owner before adding others.
+- The journal's Snowmen tab lists the four (`HOW_TO`): a hint for each, and the name only once it was met (`prog.special`). Keep their names and shapes out of the README.
+- Rolling a snowball removes snow from the ground and leaves a trench. The shovel takes a thin, soft-edged layer with each pass.
+- Night has to look like night: dark sky and dim blue snow, so that windows and lights stand out.
 - One moonlight direction (`KEY_DIR`) for every time of day. No bokeh, light rays, big halos or asterisk-shaped flakes: the crystals (`paintCrystal`) have branches or a plate.
 - Snowmen's lines go through `line()` or `draw1()`, so that nothing repeats until everything has been said.

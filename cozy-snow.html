@@ -97,7 +97,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.grid.wide{grid-template-columns:repeat(2,1fr)}
 .grid figure{margin:0;display:grid;gap:3px;align-content:start}.grid canvas,.grid img,.grid .gap{width:100%;height:auto;aspect-ratio:1;border-radius:10px;display:block}.grid.wide img{aspect-ratio:16/10;object-fit:cover}
 .grid .gap{display:grid;place-items:center;background:rgba(255,255,255,.05);color:var(--soft);font-size:20px}.grid figcaption{font-size:11.5px;line-height:1.2;text-align:center;color:var(--soft)}
-.list{display:grid;gap:8px}.list div{display:flex;justify-content:space-between;align-items:center;gap:10px}.list .none{color:var(--soft)}.list button{min-height:34px;padding:4px 12px;border-radius:10px;border:1px solid var(--edge);background:rgba(255,255,255,.07);font-size:13.5px;font-weight:700}.list button:disabled{opacity:.55;cursor:default}.list button[aria-pressed=true]{background:rgba(233,184,114,.24)}
+.men{display:grid;gap:10px}.men>div{display:flex;align-items:center;gap:12px}.men canvas{width:52px;height:52px;flex:none;border-radius:12px;background:rgba(255,255,255,.06)}.men>div>div{display:grid;gap:2px}.men small{color:var(--soft);font-size:13px}.men .none b{color:var(--soft)}.list{display:grid;gap:8px}.list div{display:flex;justify-content:space-between;align-items:center;gap:10px}.list .none{color:var(--soft)}.list button{min-height:34px;padding:4px 12px;border-radius:10px;border:1px solid var(--edge);background:rgba(255,255,255,.07);font-size:13.5px;font-weight:700}.list button:disabled{opacity:.55;cursor:default}.list button[aria-pressed=true]{background:rgba(233,184,114,.24)}
 #sub{position:fixed;left:50%;bottom:calc(84px + var(--in));transform:translateX(-50%);display:flex;gap:6px;padding:6px;border-radius:14px;max-width:calc(100vw - 20px);overflow-x:auto;scrollbar-width:none}
 #sub button{flex:0 0 auto;min-height:36px;padding:4px 13px;border-radius:10px;border:0;background:none;font-size:14px;font-weight:700}#sub button[aria-pressed=true]{background:rgba(233,184,114,.24)}
 #card{position:fixed;left:50%;top:50%;transform:translate(-50%,-54%);display:grid;justify-items:center;gap:6px;width:min(280px,80vw);padding:16px;border-radius:18px;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.5);animation:say .25s ease-out;z-index:4}
@@ -1305,7 +1305,7 @@ const PLAY = { top: 0, bottom: 0, home: 0 }            // rows where things can 
 // The moon hangs behind and to the right, so shadows always fall to the left and toward you.
 const KEY_DIR = norm3([0.58, 0.60, -0.42])
 const TIMES = {
-  night: { key: [0.60, 0.70, 0.86], up: [0.092, 0.128, 0.205], down: [0.064, 0.080, 0.112], zen: [0.0130, 0.0270, 0.0850], hor: [0.066, 0.108, 0.210], fog: [0.066, 0.096, 0.158], star: 1, lamp: 1, moon: 1, sun: 0 },
+  night: { key: [0.330, 0.420, 0.620], up: [0.046, 0.067, 0.122], down: [0.034, 0.044, 0.068], zen: [0.0060, 0.0130, 0.0480], hor: [0.030, 0.052, 0.118], fog: [0.030, 0.046, 0.088], star: 1, lamp: 1, moon: 1, sun: 0 },
   dusk: { key: [0.62, 0.50, 0.46], up: [0.140, 0.155, 0.250], down: [0.096, 0.092, 0.116], zen: [0.048, 0.060, 0.190], hor: [0.560, 0.255, 0.215], fog: [0.255, 0.180, 0.225], star: 0.22, lamp: 1, moon: 0.85, sun: 0 },
   dawn: { key: [1.00, 0.72, 0.52], up: [0.210, 0.240, 0.310], down: [0.150, 0.140, 0.150], zen: [0.120, 0.215, 0.440], hor: [0.840, 0.500, 0.360], fog: [0.460, 0.350, 0.340], star: 0.05, lamp: 0.7, moon: 0.9, sun: 0.7 },
   day: { key: [1.30, 1.16, 0.96], up: [0.260, 0.345, 0.480], down: [0.185, 0.205, 0.240], zen: [0.085, 0.270, 0.680], hor: [0.480, 0.680, 0.900], fog: [0.500, 0.600, 0.720], star: 0, lamp: 0.25, moon: 1, sun: 1 },
@@ -2937,9 +2937,10 @@ function updateBallFx(dt) {
       b.r -= u * 0.9 * dt; addSnow(b.x, b.row, ballVolume(r0 / scaleAt(b.row)) - ballVolume(b.r / scaleAt(b.row)), 12)
       if (b.r < 0.8 * u) b.dead = true
     }
-    // settling flakes give resting balls a soft cap, and snowmen snowy shoulders and hats
+    // settling flakes give resting balls a soft cap, and snowmen a snowy head or hat
     const still = !b.held && Math.abs(b.vx) < 20 * s && (linked(b) ? !baseOf(b).air : b.onG)
-    if (still) { const most = b.r * (b.above ? 0.20 : 0.34); if (b.cap < most) b.cap = Math.min(most, b.cap + ACC.rate * dt * 4.5 * (b.above ? 0.8 : 1) * (1.2 - b.cap / most)) }
+    if (b.above) b.cap = 0      // on a snowman only the head gathers snow
+    else if (still) { const most = b.r * 0.34; if (b.cap < most) b.cap = Math.min(most, b.cap + ACC.rate * dt * 4.5 * (1.2 - b.cap / most)) }
     else if (!still) b.cap *= Math.exp(-dt * 3)
     const fx = b.fx
     if (!fx) continue
@@ -2973,7 +2974,7 @@ function drawBall(b, o) {
   drawMesh(m, { k: b.r, ...o })
 }
 // snow piled on a ball in 3D: a broad mound that rises out of it. Its centre above the ball's, mesh, width, height.
-const pile = (b) => { const k = clamp(b.cap / (b.r * 0.12), 0, 1), f = lerp(0.70, b.above ? 0.56 : 0.46, k); return [b.r * f, b.r * dpr * view.z < 60 ? M.ballSmall[b.v % 4] : M.ballFar[b.v], b.r * (Math.sqrt(1 - f * f) - 0.02), b.r * (0.985 - f) + b.cap] }
+const pile = (b) => { const k = clamp(b.cap / (b.r * 0.12), 0, 1), f = lerp(0.70, 0.46, k); return [b.r * f, b.r * dpr * view.z < 60 ? M.ballSmall[b.v % 4] : M.ballFar[b.v], b.r * (Math.sqrt(1 - f * f) - 0.02), b.r * (0.985 - f) + b.cap] }
 function drawLooseBall(b) {
   const hgt = Math.max(0, floorY({ ...b, bed: bedAt(b) }) - b.y)
   drawBall(b, { x: b.x, y: b.y, row: b.row, rot: b.rot, h: b.r * 0.9 + hgt, contact: b.r * 0.75 })
@@ -3040,7 +3041,6 @@ function drawSnowman(base) {
   if (w.face === 'pipe') { dressed(M.pipe, 0); if (Math.random() < 0.02 && !settings.paused) { const p = scale3(apply3(HR, [0.46, -0.22, 1.18]), R); addPuff({ x: hx + p[0], y: hy - p[1] * COSP + p[2] * SINP, r: R * 0.05, R: R * 0.45, grow: 0.7, life: 2.6, a: 0.35, c: [0.5, 0.52, 0.55], rise: 22 * s, drag: 1.2, row: base.row + 3 }) } }
   if (cosmin) drawMesh(M.moustache, { ...hd, k: R, rot: HR })
   if (kind) { const q = signBall(base), i = chain.indexOf(q); drawMesh(M.tag, { x: P[i][0], y: P[i][1], row: base.row, off: scale3(apply3(FM, [0, kind === 'flip' ? -0.05 : 0.12, kind === 'flip' ? 1.2 : 1.0]), q.r), k: q.r * (cosmin ? 1.1 : kind === 'giant' ? 1.05 : 1.45), rot: mul3(FM, rot3(-0.12, 0, 0)), h: hg(q.y), tex: nameTag(kind) }) }
-  for (const b of chain) if (b.above && b.cap > 0.4) { const i = chain.indexOf(b), [q, m, w, h] = pile(b); drawMesh(m, { x: P[i][0], y: P[i][1], row: base.row, h: hg(b.y), off: [0, q, 0], k: 1, rot: [w, 0, 0, 0, h, 0, 0, 0, w] }) }
   const hs = HAT_SNOW[w.hat]
   if (hs && top.cap > 0.6) { const h = Math.min(top.cap * 0.8, R * 0.27, hs[1] * R * 0.45); drawMesh(M.ballSmall[1], { ...hd, off: scale3(apply3(HR, [hs[3] || 0, hs[2] - 0.02, 0]), R), k: 1, rot: mul3(HR, [R * hs[1], 0, 0, 0, h, 0, 0, 0, R * hs[1]]) }) }
   if (top.cap > 0.4 && !HAT_SNOW[w.hat]) { const k = clamp(top.cap / (R * 0.12), 0, 1); drawMesh(M.ballFar[top.v], { ...hd, off: [0, R * 0.72, -R * 0.06], k: 1, rot: [R * 0.66, 0, 0, 0, R * 0.26 + top.cap, 0, 0, 0, R * lerp(0.62, 0.58, k)] }) }      // short of the face
@@ -3370,15 +3370,16 @@ function shovelTo(x, row, dx, dz) {
   const sc = scaleAt(row), w = 5.2 * u, mx = dx / d, mz = dz / d
   let vol = 0
   brush(x, row, w, w * 0.8, (id, px, pz, q, a) => {
-    if (Math.abs(px * mz - pz * mx) > w * 0.72) return
-    vol += takeSnow(id, (F_fresh[id] + F_packed[id]) * 0.34 + 1.2, 1) * a; F_mark[id] = Math.max(F_mark[id], 0.30)
+    const e = Math.abs(px * mz - pz * mx) / (w * 0.86); if (e >= 1) return
+    const k = (1 - e * e) ** 1.5 * (1 - q * q)      // deepest in the middle, nothing at the rim: each pass takes a little more
+    vol += takeSnow(id, ((F_fresh[id] + F_packed[id]) * 0.13 + 0.35) * k, 1) * a; F_mark[id] = Math.max(F_mark[id], 0.24 * k)
   })
   if (vol <= 0) return
   const side = stroke.side, nx = -mz * side, nz = mx * side, bx = x + nx * w * 1.85 * sc, br = clamp(row + nz * w * 1.85 * sc * squashAt(row), field.top + 5, field.bottom - 8)
-  addSnow(clamp(bx, 0, W), br, vol * 0.62, w * 1.12)
+  addSnow(clamp(bx, 0, W), br, vol * 0.62, w * 1.7)
   stroke.vol = (stroke.vol || 0) + vol
   Sound.scrape(clamp(d / (18 * s), 0.2, 1), x)
-  if (Math.random() < 0.5) spawnClump(x + nx * w * 0.5, surfY(x, row) - 4 * s, (nx * rand(60, 170) + mx * 40) * s, -rand(80, 200) * s, rand(1, 3.4) * s, 5, br)
+  if (Math.random() < 0.22) spawnClump(x + nx * w * 0.5, surfY(x, row) - 4 * s, (nx * rand(60, 170) + mx * 40) * s, -rand(80, 200) * s, rand(1, 3.4) * s, 5, br)
   if (Math.random() < 0.12) addPuff({ x: x + nx * w * 0.8, y: surfY(x, row) - 6 * s, r: 5 * s, R: 24 * s, vx: nx * 60 * s, vy: -40 * s, life: 0.9, a: 0.4, row: br })
 }
 // a boot print: heel, arch and sole pressed to different depths, with a churned lip
@@ -4094,7 +4095,7 @@ function stepFood(dt) {
 }
 
 /* ---------- 12. progress: quests, unlocks, rare crystals, album, cabin ---------- */
-const prog = { stars: 0, n: {}, quests: [], round: {}, flakes: {}, animals: {}, fed: {}, photos: [], cabin: {}, best: 0, places: {}, things: {}, decor: {} }
+const prog = { stars: 0, n: {}, quests: [], round: {}, flakes: {}, animals: {}, fed: {}, photos: [], cabin: {}, best: 0, places: {}, things: {}, decor: {}, special: {} }
 // a quest: [event, how many, text, stars]
 const QUESTS = {
   man: ['snowman', 1, 'Build a snowman', 1], tall: ['tall', 1, 'Stack a snowman four balls high', 2], dress: ['dress', 3, 'Try three things from the wardrobe', 1],
@@ -4233,11 +4234,16 @@ function drawBook() {
   box.innerHTML = ''; dot(false)
   const head = el('div', 'bookhead'); el('h2', '', 'Journal', head); el('span', 'stars', `${prog.stars} star${prog.stars === 1 ? '' : 's'}`, head)
   const tabs = el('div', 'chips')
-  for (const [k, n] of [['quests', 'Quests'], ['album', 'Album'], ['cabin', 'Cabin']]) { const b = el('button', '', n, tabs); b.type = 'button'; b.setAttribute('aria-pressed', String(bookTab === k)); b.addEventListener('click', () => { bookTab = k; box.scrollTop = 0; drawBook() }) }
+  for (const [k, n] of [['quests', 'Quests'], ['men', 'Snowmen'], ['album', 'Album'], ['cabin', 'Cabin']]) { const b = el('button', '', n, tabs); b.type = 'button'; b.setAttribute('aria-pressed', String(bookTab === k)); b.addEventListener('click', () => { bookTab = k; box.scrollTop = 0; drawBook() }) }
   if (bookTab === 'quests') {
     for (const q of prog.quests) { const goal = questGoal(q.k), d = el('div', 'quest'); el('span', '', questText(q.k), d); el('small', '', `${Math.min(q.n, goal)} of ${goal} · ${QUESTS[q.k][3]} star${QUESTS[q.k][3] > 1 ? 's' : ''}`, d); const bar = el('i', '', '', d); bar.style.setProperty('--f', Math.min(1, q.n / goal)) }
     const next = [...Object.entries(WEAR_STARS).map(([k, v]) => [WEAR_NAMES[k], v]), ...Object.values(CABIN)].filter(([, v]) => v > prog.stars).sort((a, b) => a[1] - b[1])[0]
     el('p', '', next ? `Next at ${next[1]} stars: ${next[0]}.` : 'Everything is unlocked. The quests go on.')
+  } else if (bookTab === 'men') {
+    el('h3', '', `Special snowmen, ${Object.keys(HOW_TO).filter((k) => prog.special[k]).length} of ${Object.keys(HOW_TO).length}`)
+    el('p', '', 'Some shapes bring a snowman with a name of its own.')
+    const l = el('div', 'men')
+    for (const [k, [hint, balls]] of Object.entries(HOW_TO)) { const on = !!prog.special[k], d = el('div', on ? '' : 'none', undefined, l), q = el('div', '', undefined, d); d.prepend(manPicture(balls, on)); el('b', '', on ? SIGNS[k] : 'Not found yet', q); el('small', '', hint, q) }
   } else if (bookTab === 'album') {
     el('h3', '', `Crystals, ${Object.keys(prog.flakes).length} of ${Object.keys(CRYSTALS).length}`)
     const g = el('div', 'grid')
@@ -4256,6 +4262,28 @@ function drawBook() {
     for (const [k, [n, v]] of Object.entries(CABIN)) { const d = el('div', '', undefined, l), open = prog.stars >= v; el('span', '', n, d); const b = el('button', '', open ? (prog.cabin[k] ? 'Take down' : 'Put up') : `${v} stars`, d); b.type = 'button'; b.disabled = !open; b.setAttribute('aria-pressed', String(!!prog.cabin[k])); b.addEventListener('click', () => { prog.cabin[k] = !prog.cabin[k]; cabinChanged(); drawBook() }) }
   }
   box.scrollTop = keep
+}
+
+/* the special snowmen: how to make each, and its balls from the bottom up */
+const HOW_TO = {
+  cosmin: ['Two balls: a small head on a much bigger body.', [1, 0.62]], giant: ['Five balls or more, one on top of the other.', [1, 0.9, 0.8, 0.7, 0.6]],
+  baby: ['Three balls, all of them tiny.', [0.5, 0.42, 0.36]], flip: ['Three balls, the smallest at the bottom and the biggest on top.', [0.6, 0.8, 1]],
+}
+function manPicture(balls, on) {      // its shape; a dark one until you have met it
+  const c = mk(88), g = c.getContext('2d'), k = Math.min(20, 76 / balls.reduce((a, r) => a + r * 1.72, 0.28)); let y = 84
+  balls.forEach((q, i) => {
+    const r = q * k; y -= r * (i ? 0.86 : 1); g.fillStyle = on ? '#e9efff' : 'rgba(255,255,255,.16)'; g.beginPath(); g.arc(44, y, r, 0, TAU); g.fill()
+    if (on && i === balls.length - 1) { g.fillStyle = '#232a40'; for (const e of [-0.32, 0.32]) { g.beginPath(); g.arc(44 + e * r, y - r * 0.12, Math.max(1.4, r * 0.12), 0, TAU); g.fill() } g.fillStyle = '#e8842f'; g.beginPath(); g.moveTo(44, y); g.lineTo(44 + r * 0.7, y + r * 0.18); g.lineTo(44, y + r * 0.26); g.fill() }
+    y -= r * 0.86
+  })
+  c.setAttribute('aria-hidden', 'true')
+  return c
+}
+let metT = 0
+function stepMet(dt) {
+  if (quiet || (metT += dt) < 0.6) return
+  metT = 0
+  for (const b of balls) { const k = settled(b) && specialOf(b); if (k && !prog.special[k]) { prog.special[k] = 1; toast(`${SIGNS[k]}, a special snowman`, 'New in the journal'); dot(true); if (openPanel === 'book') drawBook() } }
 }
 
 /* how to play, and where stars come from */
@@ -4398,7 +4426,7 @@ let sparksToBatch = () => {}
 function trimForSeason() { if (prog.n.trim || !season() || season() === 'lanterns') return; const tr = trees.filter((q) => q.kind === 'spruce' && q.x > W * 0.05 && q.x < W * 0.95).sort((a, b) => b.tall - a.tall)[0]; if (tr && !tr.decor.length) tr.decor = [['l', 0], ['s']] }
 function buildMore() {
   buildToolModels(); buildFood(); buildCabinThings(); buildPlay(); buildSeason(); refillQuests(); buildDock()
-  stepHooks.push(stepTools, updateAnimals, showAnimals, stepFood, stepRare, stepModes, stepCabin, stepTrim, stepSled, stepTargets, stepMug, stepSkaters, stepShow, stepCount, stepLanterns)
+  stepHooks.push(stepTools, stepMet, updateAnimals, showAnimals, stepFood, stepRare, stepModes, stepCabin, stepTrim, stepSled, stepTargets, stepMug, stepSkaters, stepShow, stepCount, stepLanterns)
   lampHooks.push(cabinLamps, trimLamps, lanternLamps)
   $('bookBtn').hidden = false
   $('bookBtn').addEventListener('click', () => togglePanel('book'))
@@ -5018,7 +5046,7 @@ const flatOn = () => flatLook
 
 /* --- colours of the hour --- */
 const FLAT = {
-  night: { sky: ['#060a26', '#131c4e', '#2a3272', '#4a4b92'], far: ['#2c3679', '#37448c', '#46549c'], wood: ['#202d68', '#7d8ccb', '#a3b1e6'], a: ['#a2afe6', '#7b89cb'], b: ['#b3bff0', '#8794d3'], c: ['#eef2ff', '#c3cef3', '#8c9bd4'], shade: '#7585cb', deep: '#5563b0', lite: '#ffffff', ice: ['#7ea6e2', '#a9c8f4'], tree: ['#163650', '#1f4b66', '#35262c'], cap: ['#b4c1ee', '#f2f5ff'], shadow: '#1c245c', ball: ['#ffffff', '#e8eeff', '#93a5dc'], tint: '#2b317c', cloud: ['#39427f', '#4d5899'], haze: '#8490cf', n: [0.30, 0.10, 0.30] },
+  night: { sky: ['#03051a', '#0a1036', '#171e52', '#2b3068'], far: ['#1a2254', '#222b66', '#2d3776'], wood: ['#131b46', '#4f5d9c', '#6d7cb8'], a: ['#6775b4', '#4b5897'], b: ['#7280c0', '#53619f'], c: ['#93a2da', '#7583c1', '#515e9c'], shade: '#46539a', deep: '#333f7e', lite: '#bfccf6', ice: ['#456aa8', '#6b8cc6'], tree: ['#0d2539', '#14364d', '#261b22'], cap: ['#7887c4', '#b7c4f0'], shadow: '#0e1440', ball: ['#dfe6ff', '#b4c0ec', '#6273b4'], tint: '#1f2566', cloud: ['#232a5c', '#323b74'], haze: '#4d588f', n: [0.36, 0.18, 0.40] },
   dawn: { sky: ['#40609f', '#8590c6', '#efb4ab', '#ffdfb6'], far: ['#9296c4', '#a8a5cd', '#c0b4d4'], wood: ['#6d76a8', '#bfb8dd', '#f1d9dc'], a: ['#f6e3e4', '#c4bce0'], b: ['#fbeae6', '#cfc4e3'], c: ['#fffaf3', '#f2dfe6', '#b9afd8'], shade: '#b0a6d8', deep: '#8f88c6', lite: '#fffaf0', ice: ['#a3bfe6', '#d3def2'], tree: ['#2b5266', '#487683', '#4d3640'], cap: ['#cfc6e6', '#fff4ec'], shadow: '#4b4689', ball: ['#fffdf8', '#f8eef0', '#b3aad8'], tint: '#d98f9a', cloud: ['#d7aebf', '#f7d2c6'], haze: '#f3cfc9', n: [0.24, 0.10, 0.10] },
   day: { sky: ['#4f9be2', '#86bff1', '#bfdff8', '#e9f4fc'], far: ['#a3c3e6', '#b8d1ed', '#cddff3'], wood: ['#7199b8', '#cfe1f3', '#f1f7fd'], a: ['#f6faff', '#cfe0f5'], b: ['#fcfdff', '#d6e4f7'], c: ['#ffffff', '#eff5fd', '#c6d9f1'], shade: '#b0c9ec', deep: '#8fb0de', lite: '#ffffff', ice: ['#a5d0f1', '#d2e9fa'], tree: ['#28665c', '#3b8672', '#6b4a3a'], cap: ['#c6d9f1', '#ffffff'], shadow: '#4f74b4', ball: ['#ffffff', '#f6faff', '#adc6ea'], tint: '#ffffff', cloud: ['#dcebf8', '#ffffff'], haze: '#e4eff9', n: [0.22, 0.0, 0.0] },
   dusk: { sky: ['#252259', '#5c4082', '#bd6787', '#f7b48f'], far: ['#5f4e8b', '#755c97', '#8d6fa5'], wood: ['#463c74', '#a287bd', '#dcaec4'], a: ['#dbb7d5', '#a48ac4'], b: ['#e6c6dc', '#ae95cd'], c: ['#ffece7', '#e7cde4', '#a891cb'], shade: '#967dc0', deep: '#7863aa', lite: '#fff3e9', ice: ['#9a97d6', '#cfb8e2'], tree: ['#2b3763', '#454d80', '#45304a'], cap: ['#c3abd8', '#ffe9e3'], shadow: '#3f2c70', ball: ['#fffbf6', '#f8e8ef', '#b19bd2'], tint: '#7a3a78', cloud: ['#8d5c92', '#c9819a'], haze: '#cf93a8', n: [0.28, 0.10, 0.22] },
@@ -5757,9 +5785,9 @@ function flatBall(g, x, y, r, b, dent = 0) {
   g.restore()
 }
 // Fallen snow piled on a ball. It is the same snow, so the outline grows upward and nothing marks where it begins.
-function flCap(g, x, y, r, cap, seed = 0, wide = 0) {      // wide: shoulders, where another ball covers the middle
+function flCap(g, x, y, r, cap, seed = 0) {
   if (cap < 0.4) return
-  const k = clamp(cap / (r * 0.30), 0, 1), a = lerp(0.70, 1.22, k) + wide * k, N = 16, q = r * 1.008, P = [], low = -Math.cos(a) * r + r * 0.20
+  const k = clamp(cap / (r * 0.30), 0, 1), a = lerp(0.70, 1.22, k), N = 16, q = r * 1.008, P = [], low = -Math.cos(a) * r + r * 0.20
   for (let i = 0; i <= N; i++) { const e = (i / N * 2 - 1), h = e * a, f = (1 - e * e) ** 0.75 * (1 + 0.10 * Math.sin(h * 4.1 + seed) + 0.05 * Math.sin(h * 9.3 + seed * 2)); P.push([Math.sin(h) * q, -Math.cos(h) * q - cap * f]) }
   const top = () => { g.beginPath(); g.moveTo(P[0][0], P[0][1]); for (let i = 1; i < N; i++) g.quadraticCurveTo(P[i][0], P[i][1], (P[i][0] + P[i + 1][0]) / 2, (P[i][1] + P[i + 1][1]) / 2); g.lineTo(P[N][0], P[N][1]) }
   g.save(); g.translate(x, y)
@@ -6000,7 +6028,7 @@ function flatSnowman(g, base) {
   // the balls, with a little shade where one rests on another
   for (let i = 0; i < n; i++) {
     const b = chain[i], c = chain[i + 1]
-    flatBall(g, b.x, b.y, b.r, b, b.dent || 0); if (c) flCap(g, b.x, b.y, b.r, b.cap, b.v + i, 0.20)
+    flatBall(g, b.x, b.y, b.r, b, b.dent || 0)
     if (c) { const k = Math.min(b.r, c.r); g.save(); g.beginPath(); g.arc(b.x, b.y, b.r * 0.97, 0, TAU); g.clip(); g.fillStyle = FP.css.crease; g.beginPath(); g.ellipse(c.x - k * 0.05, c.y + c.r * 0.86, k * 0.86, k * 0.30, 0, 0, TAU); g.fill(); g.restore() }
   }
   if (kind !== 'cosmin' && kind !== 'flip') for (const k of kind === 'baby' ? [0] : [-1, 0, 1]) { const x = arm.x + (look.x * 0.09 + Math.sin(turn)) * arm.r, y = arm.y + (k * 0.34 + 0.04) * arm.r; g.fillStyle = flatInk('#2f2a48'); g.beginPath(); g.arc(x, y, Math.max(1, arm.r * 0.075), 0, TAU); g.fill(); g.fillStyle = 'rgba(255,255,255,0.35)'; g.beginPath(); g.arc(x + arm.r * 0.02, y - arm.r * 0.025, arm.r * 0.022, 0, TAU); g.fill() }

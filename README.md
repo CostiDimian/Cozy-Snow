@@ -6,7 +6,7 @@
 
 [**▶ Play in your browser**](https://costidimian.github.io/Cozy-Snow/)  ·  [**📱 Download for Android**](https://github.com/CostiDimian/Cozy-Snow/raw/main/apk/CozySnow.apk)
 
-[![Cozy Snow: snowmen chatting beside a cabin under a moonlit, snowy sky](docs/demo.png)](https://costidimian.github.io/Cozy-Snow/)
+[![Cozy Snow: snowmen, a reindeer and a hare beside a cabin under the northern lights](docs/demo.png)](https://costidimian.github.io/Cozy-Snow/)
 
 </div>
 
@@ -27,7 +27,7 @@
 - 🏔 **Visit** the cabin, a frozen lake, a sledding hill and an old forest
 - 🌗 **Choose** the time of day, the weather, the wind and how fast the snow piles up, from off to heavy
 - 🎨 **Switch** between two looks at any moment: drawn 2D or realistic 3D
-- 🤫 **Discover** a few hidden surprises
+- 🤫 **Discover** four special snowmen: the journal has a hint for each
 
 ## Controls
 
@@ -38,7 +38,9 @@
 | Break a ball | Double-tap or right-click | |
 | Shake a tree, switch a window light | Tap it | |
 | Catch a rare crystal | Tap the flake that glints | |
+| Clear a path, or the cabin roof | Pick the shovel and drag | |
 | Pick an item | Hand button at the bottom | `I`, or `1` to `9` and `0` |
+| How to play, and how to get stars | Question mark button | `?` |
 | Journal, photo mode, relax mode | Book button, menu | `J`, `P`, `R` |
 | Switch between 2D and 3D | Graphics, in the menu | `G` |
 | New snowman | | `N` |
@@ -64,8 +66,14 @@ It needs a browser with WebGL 2, which every current browser has.
 
 ```sh
 cp cozy-snow.html dist/index.html
-git add -A
-git commit -m "Update game"
+git commit -am "Update game"
 git push origin main
-git subtree push --prefix dist origin gh-pages
+
+# the live page; gh-pages keeps its own CNAME file
+git fetch origin gh-pages
+git worktree add --detach ../cozy-pages origin/gh-pages
+cp dist/index.html ../cozy-pages/
+git -C ../cozy-pages commit -am "Update game"
+git -C ../cozy-pages push origin HEAD:gh-pages
+git worktree remove ../cozy-pages
 ```
