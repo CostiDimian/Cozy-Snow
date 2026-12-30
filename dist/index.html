@@ -1141,6 +1141,13 @@ function buildModels() {
   M.pipe = build((m) => { m.tube([[0.10, -0.34, 0.92], [0.26, -0.44, 1.12], [0.38, -0.50, 1.26]], [0.035, 0.03, 0.045], 7, [0.05, 0.03, 0.02], GLAZE); m.lathe([[0.02, -0.56], [0.08, -0.55], [0.12, -0.46], [0.115, -0.30], [0.09, -0.29], [0.07, -0.34]].map(([r, y]) => [r, y]), 14, [0.16, 0.07, 0.035], WOOD); })
   M.pipe = build((m) => { m.tube([[0.12, -0.36, 0.90], [0.30, -0.46, 1.08], [0.44, -0.48, 1.18]], [0.03, 0.028, 0.05], 7, [0.05, 0.03, 0.02], GLAZE); m.at((q) => q.lathe([[0.02, -0.10], [0.09, -0.08], [0.125, 0.02], [0.115, 0.17], [0.085, 0.175], [0.07, 0.10]], 16, [0.17, 0.075, 0.04], WOOD), 0.46, -0.44, 1.18) })
   M.moustache = build((m) => { for (const sd of [-1, 1]) for (let k = 0; k < 26; k++) { const q = k / 25, r = rng(k + (sd > 0 ? 50 : 0)), j = r() * 0.05; m.tube([[sd * (0.02 + q * 0.06), -0.27 - j, 1.0], [sd * (0.20 + q * 0.10), -0.31 - q * 0.10 + j, 0.97], [sd * (0.38 + q * 0.12), -0.32 - q * 0.02 - j, 0.88], [sd * (0.54 + q * 0.05), -0.20 + j, 0.80]], [0.028, 0.034, 0.022, 0.006], 5, [0.09 + r() * 0.05, 0.045 + r() * 0.02, 0.022], FUR, { uv: 3 }) } })
+  // the penguin's coat (a dome that leaves the front open), flippers and feet; the strongman's upper arm and headband
+  { const ink = [0.030, 0.036, 0.062], dome = Array.from({ length: 19 }, (_, k) => { const a = (1 - k / 18) * 2.16, q = k ? 1.065 : 0.985; return [Math.max(0.01, Math.sin(a) * q), Math.cos(a) * q] })
+    M.coat = build((m) => m.lathe(dome, 40, ink, CLOTH, {}))
+    M.flipper = build((m) => m.blob([0.46, 0, 0], [0.54, 0.20, 0.075], 3, ink, CLOTH))
+    M.foot = build((m) => { for (const x of [-0.10, 0, 0.10]) m.blob([x, 0, 0.10 - Math.abs(x) * 0.5], [0.085, 0.055, 0.20], 2, [0.72, 0.30, 0.05], CLOTH) }) }
+  M.limb = build((m) => m.tube([[0, 0, 0], [0.5, 0.03, 0.02], [1, 0, 0.05]], [0.075, 0.066, 0.060], 8, [0.13, 0.095, 0.072], BARK, { uu: 1, uv: 1.4, bump: 0.2 }))
+  M.band = build((m) => m.lathe([[0.93, 0.44], [1.00, 0.45], [1.01, 0.52], [0.965, 0.64], [0.90, 0.66]], 40, [0.60, 0.05, 0.06], KNIT, { uu: 40, uv: 6 }))
   M.dummy = build((m) => { const ring = []; for (let k = 0; k <= 16; k++) { const a = (k / 16) * TAU; ring.push([Math.sin(a) * 0.115, -0.05 + Math.cos(a) * 0.115, 0.13]) } m.blob([0, 0, 0.03], [0.21, 0.14, 0.05], 3, [0.20, 0.42, 0.46], GLAZE); m.blob([0, 0, 0.08], [0.06, 0.06, 0.05], 2, [0.75, 0.70, 0.60], GLAZE); m.tube(ring, [0.022], 8, [0.75, 0.70, 0.60], GLAZE) })
   M.mitten = build((m) => { m.blob([0.16, 0, 0], [0.17, 0.13, 0.08], 3, [1, 1, 1], KNIT, { tint: 1 }); m.blob([0.12, 0.12, 0], [0.06, 0.10, 0.055], 2, [1, 1, 1], KNIT, { tint: 1 }); m.tube([[-0.06, 0, 0], [0.05, 0, 0]], [[0.10, 0.11]], 12, [0.78, 0.76, 0.72], KNIT, { uu: 9, uv: 9 }) })
   M.broom = build((m) => { m.tube([[0, -1.7, 0], [0.02, 0, 0], [0, 1.2, 0]], [0.035], 8, [0.26, 0.17, 0.09], WOOD, { uv: 1 }); const r = rng(3); for (let k = 0; k < 70; k++) { const a = r() * TAU, q = Math.sqrt(r()); m.tube([[Math.cos(a) * 0.05, 1.12, Math.sin(a) * 0.05], [Math.cos(a) * 0.11 * q, 1.4, Math.sin(a) * 0.09 * q], [Math.cos(a) * 0.25 * q, 1.82 + r() * 0.12, Math.sin(a) * 0.13 * q]], [0.014, 0.012, 0.006], 4, [0.30 + r() * 0.1, 0.20 + r() * 0.07, 0.085], BARK, { caps: false }) } m.tube([[0, 1.16, 0], [0, 1.26, 0]], [0.085], 10, [0.35, 0.05, 0.04], CLOTH) })
@@ -1639,7 +1646,7 @@ const cmPerUnit = () => 45 / (H * 0.075)
 
 function makeField() {
   const f = field, old = f.GX ? { GX: f.GX, GZ: f.GZ, fresh: F_fresh, packed: F_packed, mark: F_mark, k: f.H, place: f.place } : null
-  f.top = H * 0.695; f.bottom = H * (place.deep || 1.10); f.H = H; f.place = settings.place
+  f.top = H * 0.695; f.bottom = H * (place.deep || 1.21); f.H = H; f.place = settings.place
   f.GX = clamp(Math.round(W / (MOBILE ? 3.4 : 3)), 100, 720); f.CW = W / (f.GX - 1)
   f.GZ = clamp(Math.round((f.bottom - f.top) / (MOBILE ? 2.3 : 1.5)), 90, 320); f.CH = (f.bottom - f.top) / (f.GZ - 1)
   f.rest = H * 0.040
@@ -1900,8 +1907,8 @@ function uploadField() {
   }
   dirtyRow.fill(0)
 }
-// the camera keeps most of its height above the snow as it deepens
-const liftGoal = () => meanDepth() * 0.82
+// the camera stands still at the height of the first snow, so that fallen snow is seen to rise
+const liftGoal = () => field.rest * 0.80
 function meanDepth() { let q = 0, n = 0; for (let i = 0; i < F_fresh.length; i += 37) if (!F_ice[i]) { q += F_fresh[i] + F_packed[i]; n++ } return (ACC.mean = n ? q / n : 0) }
 
 /* ---------- 8. air and flakes ---------- */
@@ -2415,19 +2422,25 @@ const cosminShape = (base) => { const h = base.above; return !!h && !h.above && 
 const isCosmin = (base) => !!base.cosmin && cosminShape(base)
 function nameCosmin(base) { if (cosminShape(base) && balls.filter((b) => !b.dead && isCosmin(b)).length < MAX_COSMINS) base.cosmin = true }
 
-// Three more shapes with a mind of their own: a stack of five or more, three tiny balls, and one built upside down.
+// Two balls of one size sometimes turn out to be a penguin. The throw of the dice is kept with the snowman.
+const twinShape = (base) => { const h = base.above; return !!h && !h.above && Math.min(h.r, base.r) >= Math.max(h.r, base.r) * 0.86 }
+function namePenguin(base) { if (twinShape(base) && Math.random() < 0.35) base.penguin = true }
+
+// More shapes with a mind of their own: a stack of five or more, three tiny balls, one built upside down, and one that is all chest.
 function specialOf(base) {
   if (isCosmin(base)) return 'cosmin'
+  if (base.penguin && twinShape(base)) return 'penguin'
   const c = chainOf(base), n = c.length
   if (n >= 5) return 'giant'
   if (n !== 3) return null
   if (c[1].r > c[0].r * 1.06 && c[2].r > c[1].r * 1.06) return 'flip'
-  return Math.max(c[0].r, c[1].r, c[2].r) <= 4.7 * u ? 'baby' : null
+  if (Math.max(c[0].r, c[1].r, c[2].r) <= 4.7 * u) return 'baby'
+  return c[1].r > Math.max(c[0].r, c[2].r) * 1.1 ? 'champ' : null
 }
 // what is written on their signs, and on which ball the sign hangs
-const SIGNS = { cosmin: 'Cosmin', giant: 'Giant', baby: 'Baby', flip: 'Upside-Down' }
-const signBall = (base) => (specialOf(base) === 'flip' ? base.above : base)
-const pitchOf = (base) => ({ giant: 0.22, baby: 1.6, flip: 0.8 })[specialOf(base)] || 1
+const SIGNS = { cosmin: 'Cosmin', giant: 'Giant', baby: 'Baby', flip: 'Upside-Down', champ: 'Champ', penguin: 'Waddles' }
+const signBall = (base) => (['flip', 'champ'].includes(specialOf(base)) ? base.above : base)
+const pitchOf = (base) => ({ giant: 0.22, baby: 1.6, flip: 0.8, champ: 0.6, penguin: 1.3 })[specialOf(base)] || 1
 const settled = (b) => !b.dead && !b.below && !!b.above && !b.held && !b.air
 function say(base, text, dur = 0) { const fx = fxOf(base); fx.say = text; fx.sayT = dur || clamp(1.5 + text.length * 0.055, 2, 5.5); fx.sayAge = 0 }
 
@@ -2460,7 +2473,7 @@ function addSnowman() {
 
 function detach(b) {
   const base = baseOf(b), top = topOf(b)
-  base.cosmin = false
+  base.cosmin = base.penguin = false
   if (b.below) { b.below.above = null; b.below = null }
   if (b.above) { b.above.below = null; b.above = null }
   if (top !== b && !top.below) base.wear = null
@@ -2494,7 +2507,7 @@ function smash(hit, dirx, diry, speed) {
   const base = chain[0], bvx = base.vx, k = chain.indexOf(hit), push = Math.min(speed, 1200 * s)
   if (holding === base) { holding = null; base.held = false; setCursor() }
   chain.forEach((p, i) => {
-    p.below = p.above = null; p.cosmin = false; p.air = false; p.fx = null; p.wear = null; p.hp = 1; p.bed = bedAt(p)
+    p.below = p.above = null; p.cosmin = p.penguin = false; p.air = false; p.fx = null; p.wear = null; p.hp = 1; p.bed = bedAt(p)
     if (p === hit) return
     const side = i > k ? 1 : -1   // above and below the hit tumble opposite ways
     p.vx = bvx * 0.25 + dirx * push * 0.18 + side * rand(70, 150) * s * (dirx < 0 ? -1 : 1)
@@ -2545,7 +2558,7 @@ function tryWeld(B, A) {
   base.wear ??= randomOutfit()
   fx.squash = 0.07; fx.happy = 1.4
   if (depth >= 2) { say(base, line('hello', base)); fx.hopV = 160 * s }
-  nameCosmin(base)
+  nameCosmin(base); namePenguin(base)
   if (specialOf(base)) say(base, `I'm ${SIGNS[specialOf(base)]}!`)
   layoutChain(base)
   Sound.stack(depth, B.x)
@@ -2925,7 +2938,7 @@ function updateHeld(dt) {
 }
 
 function updateBallFx(dt) {
-  for (const b of balls) if (dt && settled(b) && Math.random() < dt * 0.35) { const k = specialOf(b), fx = fxOf(b); if (k === 'baby' && !fx.hop) { fx.hopV = rand(130, 210) * s; if (Math.random() < 0.4) fx.waveT = 0.8 } else if (k === 'flip') fx.wobbleV += rand(-1.6, 1.6) }
+  for (const b of balls) if (dt && settled(b) && Math.random() < dt * 0.35) { const k = specialOf(b), fx = fxOf(b); if (k === 'baby' && !fx.hop) { fx.hopV = rand(130, 210) * s; if (Math.random() < 0.4) fx.waveT = 0.8 } else if (k === 'flip') fx.wobbleV += rand(-1.6, 1.6); else if (k === 'penguin') { fx.wobbleV += (fx.side = -(fx.side || 1)) * 1.9; if (Math.random() < 0.3) fx.waveT = 0.9 } else if (k === 'champ' && Math.random() < 0.6) { fx.waveT = 1.4; fx.squash = -0.04 } }
   nextBlink -= dt
   if (nextBlink <= 0) { blink = 1; nextBlink = rand(2.2, 5) }
   blink = Math.max(0, blink - dt * 7)
@@ -2940,7 +2953,7 @@ function updateBallFx(dt) {
     // settling flakes give resting balls a soft cap, and snowmen a snowy head or hat
     const still = !b.held && Math.abs(b.vx) < 20 * s && (linked(b) ? !baseOf(b).air : b.onG)
     if (b.above) b.cap = 0      // on a snowman only the head gathers snow
-    else if (still) { const most = b.r * 0.34; if (b.cap < most) b.cap = Math.min(most, b.cap + ACC.rate * dt * 4.5 * (1.2 - b.cap / most)) }
+    else if (still) { const most = b.r * 0.34; if (b.cap < most) b.cap = Math.min(most, b.cap + ACC.rate * dt * 0.2 * (1.2 - b.cap / most)) }
     else if (!still) b.cap *= Math.exp(-dt * 3)
     const fx = b.fx
     if (!fx) continue
@@ -2995,34 +3008,48 @@ function drawSnowman(base) {
   const w = base.wear || {}, kind = specialOf(base), cosmin = kind === 'cosmin', arm = chain.length >= 3 ? chain[chain.length - 2] : base, ai = chain.indexOf(arm), [ax, ay] = P[ai]
   const body = { x: ax, y: ay, row: base.row, h: hg(arm.y) }, wave = fx.waveT > 0 ? Math.sin(t * 13) * 0.22 + 0.85 : 0
   // twig arms, pushed into the side
-  const al = arm.r * 1.30, br = Math.sin(t * 1.3) * 0.02
+  const penguin = kind === 'penguin', champ = kind === 'champ', al = arm.r * 1.30, br = Math.sin(t * 1.3) * 0.02
   for (const sd of [-1, 1]) {
-    const up = sd > 0 ? 0.10 + wave + br : 0.06 - br, rot = mul3(mul3(spin(a), turn), mul3(sd > 0 ? IDENT : yaw(Math.PI), rot3(0, -0.25, up)))
-    const off = apply3(turn, [sd * arm.r * 0.80, arm.r * 0.16, arm.r * 0.12])
-    drawMesh(M.arm[(fx.arms + (sd > 0 ? 0 : 1)) % 4], { ...body, off, k: al, rot })
-    const tip = add3(off, scale3(apply3(rot, [1.06, 0.16, 0]), al))
+    const side = mul3(mul3(spin(a), turn), sd > 0 ? IDENT : yaw(Math.PI)), flap = fx.waveT > 0 ? Math.sin(t * 13) : 0
+    const up = penguin ? -0.95 + (fx.waveT > 0 ? 0.75 + flap * 0.35 : br * 2) : champ ? 1.95 + flap * 0.16 + br : sd > 0 ? 0.10 + wave + br : 0.06 - br, rot = mul3(side, rot3(0, champ ? 0 : -0.25, up))
+    let off = apply3(turn, [sd * arm.r * (penguin ? 0.92 : 0.80), arm.r * (penguin ? 0.34 : champ ? 0.28 : 0.16), arm.r * 0.12]), tip
+    if (penguin) { drawMesh(M.flipper, { ...body, off, k: arm.r * 0.92, rot }); tip = add3(off, scale3(apply3(rot, [0.96, 0, 0]), arm.r * 0.92)) }
+    else if (champ) {          // both arms bent, showing off
+      const elbow = add3(off, scale3(apply3(side, [0.80, 0.02, 0.05]), arm.r)), pump = 1 + 0.10 * flap
+      drawMesh(M.limb, { ...body, off, k: arm.r * 0.82, rot: side })
+      drawMesh(M.ballSmall[sd > 0 ? 1 : 2], { ...body, off: add3(off, scale3(apply3(side, [0.47, 0.10 * pump, 0.05]), arm.r)), k: arm.r * 0.25 * pump, rot: side })
+      drawMesh(M.arm[(fx.arms + (sd > 0 ? 0 : 1)) % 4], { ...body, off: elbow, k: arm.r * 0.72, rot }); tip = add3(elbow, scale3(apply3(rot, [1.06, 0.16, 0]), arm.r * 0.72))
+    } else { drawMesh(M.arm[(fx.arms + (sd > 0 ? 0 : 1)) % 4], { ...body, off, k: al, rot }); tip = add3(off, scale3(apply3(rot, [1.06, 0.16, 0]), al)) }
     if (w.hands === 'mittens') drawMesh(M.mitten, { ...body, off: tip, k: arm.r * 0.95, rot, tint: rgb(DYES[w.neckC ?? 1]) })
     if (sd > 0 && w.hands === 'broom') drawMesh(M.broom, { ...body, off: add3(tip, [0, 0, 2]), k: arm.r * 0.95, rot: rot3(0, 0, 0.12 + a) })
     if (sd > 0 && w.hands === 'lantern') { const lo = add3(tip, [0, -arm.r * 0.72, 0]); drawMesh(M.lantern, { ...body, off: lo, k: arm.r * 1.05, rot: rot3(0, 0.4, Math.sin(t * 1.6) * 0.06) }); drawMesh(M.flame, { ...body, off: lo, k: arm.r * 1.05 * (0.95 + 0.06 * Math.sin(t * 17)) }) }
   }
   // buttons follow the curve of the belly
   const FM = mul3(mul3(spin(a), turn), IDENT)
-  if (!cosmin && kind !== 'flip') for (const k of [-1, 0, 1]) { const y = -k * 0.36 + 0.05, z = Math.sqrt(1 - y * y) * 1.0; drawMesh(M.coal[(k + 1) % 3], { ...body, off: scale3(apply3(FM, [fx.look.x * 0.05, y, z]), arm.r), k: arm.r * 0.082, rot: rot3(k, k * 2, 0) }) }
+  if (penguin) {          // a dark coat, open at the front, and two feet
+    drawMesh(M.coat, { ...body, k: arm.r, rot: mul3(FM, COAT) })
+    for (const sd of [-1, 1]) drawMesh(M.foot, { ...body, off: scale3(apply3(FM, [sd * 0.36, -0.80, 0.74]), arm.r), k: arm.r, rot: mul3(FM, yaw(sd * 0.25)) })
+  }
+  if (!cosmin && !penguin && !champ && kind !== 'flip') for (const k of [-1, 0, 1]) { const y = -k * 0.36 + 0.05, z = Math.sqrt(1 - y * y) * 1.0; drawMesh(M.coal[(k + 1) % 3], { ...body, off: scale3(apply3(FM, [fx.look.x * 0.05, y, z]), arm.r), k: arm.r * 0.082, rot: rot3(k, k * 2, 0) }) }
   // the head and everything on it turn together
   let HR = mul3(turn, headRot(fx.look, a))
   const [hx, hy] = P[P.length - 1], R = top.r, hd = { x: hx, y: hy, row: base.row, h: hg(top.y) }
   const on = (m, lon, lat, k, rot = IDENT, out = 1, extra) => { const y = Math.sin(lat), c = Math.cos(lat), p = [Math.sin(lon) * c * out, y * out, Math.cos(lon) * c * out]; drawMesh(m, { ...hd, off: scale3(apply3(HR, p), R), k: R * k, rot: mul3(HR, rot), ...extra }) }
   const sh = clamp(1 - 0.88 * blink, 0.12, 1) * (fx.hurt > 0 ? 0.45 : 1), happy = fx.happy > 0
   const HU = HR, big = kind === 'baby' ? 1.55 : kind === 'giant' ? 0.85 : 1
-  if (kind === 'flip') HR = mul3(HR, spin(Math.PI))      // the face is the wrong way up, the hat is not
+  if (kind === 'flip') HR = mul3(HR, mul3(rot3(0.24, 0, 0), spin(Math.PI)))      // the face is the wrong way up and sits low, clear of the hat, which is not
+  const HF = HR
+  if (penguin) drawMesh(M.coat, { ...hd, k: R, rot: mul3(HR, COAT) })
+  if (champ) { for (const sd of [-1, 1]) on(M.coal[1], sd * 0.34, 0.34, 0.10, mul3(spin(sd * -0.32), [2.1, 0, 0, 0, 0.62, 0, 0, 0, 0.8]), 1.02); if (!w.hat || w.hat === 'none') drawMesh(M.band, { ...hd, k: R, rot: HR }) }
   for (const sd of [-1, 1]) on(M.coal[sd > 0 ? 1 : 0], sd * (kind === 'baby' ? 0.38 : 0.33), kind === 'baby' ? 0.04 : 0.13, 0.13 * big, happy ? [1.15, 0, 0, 0, 0.55, 0, 0, 0, 0.8] : [1, 0, 0, 0, sh, 0, 0, 0, 0.8], 1.0)
-  on(M.carrot, 0, kind === 'baby' ? -0.16 : -0.10, kind === 'baby' ? 0.42 : kind === 'giant' ? 0.86 : 0.70, IDENT, 0.92)
+  if (penguin) on(M.carrot, 0, -0.12, 0.46, [1.9, 0, 0, 0, 1.15, 0, 0, 0, 1], 0.93)
+  else on(M.carrot, 0, kind === 'baby' ? -0.16 : -0.10, kind === 'baby' ? 0.42 : kind === 'giant' ? 0.86 : 0.70, IDENT, 0.92)
   if (kind === 'baby') on(M.dummy, 0, -0.38, 1, IDENT, 1.0)
   if (kind === 'giant') {
     for (const sd of [-1, 1]) for (let i = 0; i < 4; i++) on(M.ballSmall[i], sd * (0.16 + i * 0.12), 0.36 - 0.035 * i * i * 0.6 + (happy ? 0.05 : 0), 0.105 - i * 0.012, rot3(i, i * 2, sd), 1.03)
     for (let i = 0; i < 17; i++) { const row = i < 7 ? 0 : i < 13 ? 1 : 2, m = [7, 6, 4][row], q = (i - [0, 7, 13][row]) / (m - 1) * 2 - 1; on(M.coal[i % 3], q * (0.62 - row * 0.12), -0.66 - row * 0.13 + 0.10 * q * q, 0.085 + 0.02 * (i % 3), rot3(i, i * 3, i), 1.02) }
   }
-  const n = kind === 'baby' ? 0 : happy ? 7 : 5, curve = fx.hurt > 0 ? -0.10 : happy ? 0.17 : 0.09
+  const n = kind === 'baby' || penguin ? 0 : happy ? 7 : 5, curve = fx.hurt > 0 ? -0.10 : happy ? 0.17 : 0.09
   for (let i = 0; i < n; i++) { const q = i / (n - 1) * 2 - 1; on(M.coal[i % 3], q * (happy ? 0.50 : 0.40), (kind === 'flip' ? -0.36 : -0.50) + curve * q * q * 1.3 + (fx.hurt > 0 ? 0.02 : 0), 0.058, rot3(i, i * 2, 0), 1.0) }
   HR = HU
   const dressed = (m, col, extra) => drawMesh(m, { ...hd, k: R, rot: HR, tint: rgb(DYES[col ?? 0]), ...extra })
@@ -3037,14 +3064,15 @@ function drawSnowman(base) {
       dressed(M.tail[w.neck], w.neckC, { off: scale3(apply3(NR, [(rn + 0.17) * 0.46, y0, z0]), R), rot: mul3(NR, rot3(-tilt, 0, 0)), hang: -0.1, sx: wd * 0.16 + Math.sin(t * 2.6 + base.x) * 0.03 * (1 + Math.abs(wd)) - clamp((base.vx || 0) / (2600 * s), -0.35, 0.35), sz: 0.06 + 0.03 * Math.sin(t * 1.9) + Math.abs(wd) * 0.03 })
     }
   }
-  if (w.face === 'glasses') dressed(M.glasses, 0)
-  if (w.face === 'pipe') { dressed(M.pipe, 0); if (Math.random() < 0.02 && !settings.paused) { const p = scale3(apply3(HR, [0.46, -0.22, 1.18]), R); addPuff({ x: hx + p[0], y: hy - p[1] * COSP + p[2] * SINP, r: R * 0.05, R: R * 0.45, grow: 0.7, life: 2.6, a: 0.35, c: [0.5, 0.52, 0.55], rise: 22 * s, drag: 1.2, row: base.row + 3 }) } }
+  if (w.face === 'glasses') dressed(M.glasses, 0, { rot: HF })
+  if (w.face === 'pipe') { dressed(M.pipe, 0, { rot: HF }); if (Math.random() < 0.02 && !settings.paused) { const p = scale3(apply3(HF, [0.46, -0.22, 1.18]), R); addPuff({ x: hx + p[0], y: hy - p[1] * COSP + p[2] * SINP, r: R * 0.05, R: R * 0.45, grow: 0.7, life: 2.6, a: 0.35, c: [0.5, 0.52, 0.55], rise: 22 * s, drag: 1.2, row: base.row + 3 }) } }
   if (cosmin) drawMesh(M.moustache, { ...hd, k: R, rot: HR })
-  if (kind) { const q = signBall(base), i = chain.indexOf(q); drawMesh(M.tag, { x: P[i][0], y: P[i][1], row: base.row, off: scale3(apply3(FM, [0, kind === 'flip' ? -0.05 : 0.12, kind === 'flip' ? 1.2 : 1.0]), q.r), k: q.r * (cosmin ? 1.1 : kind === 'giant' ? 1.05 : 1.45), rot: mul3(FM, rot3(-0.12, 0, 0)), h: hg(q.y), tex: nameTag(kind) }) }
+  if (kind) { const q = signBall(base), i = chain.indexOf(q); drawMesh(M.tag, { x: P[i][0], y: P[i][1], row: base.row, off: scale3(apply3(FM, [0, kind === 'flip' ? -0.05 : 0.12, kind === 'flip' ? 1.2 : penguin ? 1.06 : 1.0]), q.r), k: q.r * (cosmin || champ || penguin ? 1.1 : kind === 'giant' ? 1.05 : 1.45), rot: mul3(FM, rot3(-0.12, 0, 0)), h: hg(q.y), tex: nameTag(kind) }) }
   const hs = HAT_SNOW[w.hat]
   if (hs && top.cap > 0.6) { const h = Math.min(top.cap * 0.8, R * 0.27, hs[1] * R * 0.45); drawMesh(M.ballSmall[1], { ...hd, off: scale3(apply3(HR, [hs[3] || 0, hs[2] - 0.02, 0]), R), k: 1, rot: mul3(HR, [R * hs[1], 0, 0, 0, h, 0, 0, 0, R * hs[1]]) }) }
   if (top.cap > 0.4 && !HAT_SNOW[w.hat]) { const k = clamp(top.cap / (R * 0.12), 0, 1); drawMesh(M.ballFar[top.v], { ...hd, off: [0, R * 0.72, -R * 0.06], k: 1, rot: [R * 0.66, 0, 0, 0, R * 0.26 + top.cap, 0, 0, 0, R * lerp(0.62, 0.58, k)] }) }      // short of the face
 }
+const COAT = [1, 0, 0, 0, 0.24, 0.97, 0, -0.97, 0.24]      // turns the dome of the coat to the back, a little upwards
 // where snow lies on a hat, in head radii: top in 2D, half width, top in 3D, how far to the side
 const HAT_SNOW = { beanie: [1.62, 0.20, 1.62], bobble: [1.94, 0.20, 1.62], top: [1.72, 0.74, 1.70], bowler: [1.36, 0.46, 1.32], santa: [1.62, 0.42, 1.60, 0.22], ushanka: [1.38, 0.52, 1.12], bucket: [1.53, 0.62, 1.52], straw: [1.22, 0.46, 1.17] }
 const nameTags = {}
@@ -3133,6 +3161,18 @@ const COSMIN_WITH = [   // the first speaker is the Cosmin
 ]
 // The other odd shapes: what they say alone, and with somebody (they speak first).
 const ODD = {
+  champ: {
+    hello: ['Behold! Winter, but with muscles.', 'Stand back. I am about to flex.', 'Undefeated since this afternoon.'],
+    tap: ['Feel that? Solid snow.', 'I lifted a pine cone today. Twice.', 'Chest day is every day. It is mostly chest.', 'Careful, these arms are loaded. With bark.', 'I never skip leg day. I have no legs.', 'My secret? Cold showers.', 'I once arm-wrestled an icicle. It broke down.', 'Go on, squeeze the left one.'],
+    ouch: ['Ha! Was that a snowflake?', 'Good. Now hit the other side, for balance.', 'I felt nothing. Almost nothing. A little.', 'That one goes on the training plan.'],
+    with: [['How much can you lift?', 'My eyebrows.', 'It is a start.'], ['Do you even roll?', 'Only downhill.', 'Respect.'], ['Look at this arm.', 'It is a stick.', 'It is a STRONG stick.'], ['I could carry you to the lake.', 'Could you carry me back?', 'Let us not get carried away.'], ['Want to see me hold my breath?', 'You do not breathe.', 'Unbeaten!'], ['One more push-up!', 'You have not done one yet.', 'That is why it is one more.']],
+  },
+  penguin: {
+    hello: ['Hello! Is this the South Pole?', 'I followed the snow and here I am.', 'Do you have any fish? Just asking.'],
+    tap: ['I am not fat. I am streamlined.', 'Waddle first, think later.', 'I can fly. I choose not to.', 'This is my formal coat. It is my only coat.', 'Is that lake taken?', 'Do snowmen eat carrots or wear them? Nobody will tell me.', 'I had a fish joke, but it got away.', 'Left foot, right foot. Easy. Left foot...'],
+    ouch: ['Hey! Mind the coat!', 'That was not a fish.', 'I am telling the whole colony.', 'Honk! I mean, ouch.'],
+    with: [['Have you seen my egg?', 'What does it look like?', 'Like a snowball. Oh dear.'], ['Why are you wearing a carrot?', 'It is my nose.', 'Mine is a nose too. I think.'], ['Shall we huddle?', 'I would melt.', 'A small huddle, then.'], ['Which way is south?', 'That way.', 'Far?', 'Very.', 'I will stay for a bit.'], ['Are you going to a party?', 'No, why?', 'No reason. I am just overdressed.'], ['Can you swim?', 'Once. In spring.', 'And?', 'I do not like to talk about it.']],
+  },
   giant: {
     hello: ['Mmmm. The air is thinner up here.', 'Good evening, small ones.', 'Five balls. I counted. Slowly.'],
     tap: ['I can see next Tuesday from here.', 'Speak up, little one. It is a long way.', 'I was young once. I was one ball.', 'A bird asked me for directions.', 'My feet? I have not heard from them lately.', 'I do not hurry. The snow comes to me.', 'There is a cloud in my ear. Leave it.', 'The moon and I are on first-name terms.', 'When I sneeze, they call it weather.', 'I will tell you a story. It takes all winter.'],
@@ -4268,6 +4308,7 @@ function drawBook() {
 const HOW_TO = {
   cosmin: ['Two balls: a small head on a much bigger body.', [1, 0.62]], giant: ['Five balls or more, one on top of the other.', [1, 0.9, 0.8, 0.7, 0.6]],
   baby: ['Three balls, all of them tiny.', [0.5, 0.42, 0.36]], flip: ['Three balls, the smallest at the bottom and the biggest on top.', [0.6, 0.8, 1]],
+  champ: ['Three balls, the biggest in the middle.', [0.72, 1, 0.62]], penguin: ['Two balls of the same size. It only works sometimes, so keep trying.', [0.9, 0.9]],
 }
 function manPicture(balls, on) {      // its shape; a dark one until you have met it
   const c = mk(88), g = c.getContext('2d'), k = Math.min(20, 76 / balls.reduce((a, r) => a + r * 1.72, 0.28)); let y = 84
@@ -5031,7 +5072,7 @@ function update(dt) {
   extras.length = 0; glows.length = 0
   for (const f of stepHooks) f(dt)
   updateField(dt)
-  field.lift += (liftGoal() - field.lift) * (1 - Math.exp(-dt * 0.5))
+  meanDepth(); field.lift = liftGoal()
   const w = clamp(Math.abs(windPx) / (85 * s * 2.2), 0, 1), storm = smooth(1.3, 3, sky.gust)
   Sound.ambient(w * 0.7 + gustEnv * 0.3 * sky.gust + (shakeT > 0 ? 0.3 * shakeAmp : 0), storm, relax ? 1 : 0)
 }
@@ -5046,7 +5087,7 @@ const flatOn = () => flatLook
 
 /* --- colours of the hour --- */
 const FLAT = {
-  night: { sky: ['#03051a', '#0a1036', '#171e52', '#2b3068'], far: ['#1a2254', '#222b66', '#2d3776'], wood: ['#131b46', '#4f5d9c', '#6d7cb8'], a: ['#6775b4', '#4b5897'], b: ['#7280c0', '#53619f'], c: ['#93a2da', '#7583c1', '#515e9c'], shade: '#46539a', deep: '#333f7e', lite: '#bfccf6', ice: ['#456aa8', '#6b8cc6'], tree: ['#0d2539', '#14364d', '#261b22'], cap: ['#7887c4', '#b7c4f0'], shadow: '#0e1440', ball: ['#dfe6ff', '#b4c0ec', '#6273b4'], tint: '#1f2566', cloud: ['#232a5c', '#323b74'], haze: '#4d588f', n: [0.36, 0.18, 0.40] },
+  night: { sky: ['#060a26', '#131c4e', '#2a3272', '#4a4b92'], far: ['#2c3679', '#37448c', '#46549c'], wood: ['#202d68', '#7d8ccb', '#a3b1e6'], a: ['#a2afe6', '#7b89cb'], b: ['#b3bff0', '#8794d3'], c: ['#eef2ff', '#c3cef3', '#8c9bd4'], shade: '#7585cb', deep: '#5563b0', lite: '#ffffff', ice: ['#7ea6e2', '#a9c8f4'], tree: ['#163650', '#1f4b66', '#35262c'], cap: ['#b4c1ee', '#f2f5ff'], shadow: '#1c245c', ball: ['#ffffff', '#e8eeff', '#93a5dc'], tint: '#2b317c', cloud: ['#39427f', '#4d5899'], haze: '#8490cf', n: [0.30, 0.10, 0.30] },
   dawn: { sky: ['#40609f', '#8590c6', '#efb4ab', '#ffdfb6'], far: ['#9296c4', '#a8a5cd', '#c0b4d4'], wood: ['#6d76a8', '#bfb8dd', '#f1d9dc'], a: ['#f6e3e4', '#c4bce0'], b: ['#fbeae6', '#cfc4e3'], c: ['#fffaf3', '#f2dfe6', '#b9afd8'], shade: '#b0a6d8', deep: '#8f88c6', lite: '#fffaf0', ice: ['#a3bfe6', '#d3def2'], tree: ['#2b5266', '#487683', '#4d3640'], cap: ['#cfc6e6', '#fff4ec'], shadow: '#4b4689', ball: ['#fffdf8', '#f8eef0', '#b3aad8'], tint: '#d98f9a', cloud: ['#d7aebf', '#f7d2c6'], haze: '#f3cfc9', n: [0.24, 0.10, 0.10] },
   day: { sky: ['#4f9be2', '#86bff1', '#bfdff8', '#e9f4fc'], far: ['#a3c3e6', '#b8d1ed', '#cddff3'], wood: ['#7199b8', '#cfe1f3', '#f1f7fd'], a: ['#f6faff', '#cfe0f5'], b: ['#fcfdff', '#d6e4f7'], c: ['#ffffff', '#eff5fd', '#c6d9f1'], shade: '#b0c9ec', deep: '#8fb0de', lite: '#ffffff', ice: ['#a5d0f1', '#d2e9fa'], tree: ['#28665c', '#3b8672', '#6b4a3a'], cap: ['#c6d9f1', '#ffffff'], shadow: '#4f74b4', ball: ['#ffffff', '#f6faff', '#adc6ea'], tint: '#ffffff', cloud: ['#dcebf8', '#ffffff'], haze: '#e4eff9', n: [0.22, 0.0, 0.0] },
   dusk: { sky: ['#252259', '#5c4082', '#bd6787', '#f7b48f'], far: ['#5f4e8b', '#755c97', '#8d6fa5'], wood: ['#463c74', '#a287bd', '#dcaec4'], a: ['#dbb7d5', '#a48ac4'], b: ['#e6c6dc', '#ae95cd'], c: ['#ffece7', '#e7cde4', '#a891cb'], shade: '#967dc0', deep: '#7863aa', lite: '#fff3e9', ice: ['#9a97d6', '#cfb8e2'], tree: ['#2b3763', '#454d80', '#45304a'], cap: ['#c3abd8', '#ffe9e3'], shadow: '#3f2c70', ball: ['#fffbf6', '#f8e8ef', '#b19bd2'], tint: '#7a3a78', cloud: ['#8d5c92', '#c9819a'], haze: '#cf93a8', n: [0.28, 0.10, 0.22] },
@@ -5960,7 +6001,7 @@ function flatWear(g, slot, id, color, x, y, r, angle = 0) {
 }
 
 /* --- snowmen --- */
-const FL_INK = '#231d38'
+const FL_INK = '#231d38', FL_COAT = '#2b3358'
 function flStick(g, x0, y0, x1, y1, w, style) {
   const dx = x1 - x0, dy = y1 - y0, sd = Math.sign(dx) || 1, l = Math.hypot(dx, dy), a = Math.atan2(dy, dx * sd), bow = [0.10, -0.07, 0.15, 0.03][style]
   const mx = (x0 + x1) / 2, my = (y0 + y1) / 2 - l * bow
@@ -5976,8 +6017,8 @@ function flatFace(g, R, look, o) {      // R: head radius; the origin is the hea
   // a spot on the face, given as it looks from straight ahead: it moves round the head with the look
   const at = (x, y, fn) => { const z = Math.sqrt(Math.max(0.05, 1 - x * x - y * y)), q = apply3(M3, [x, -y, z]); if (q[2] < 0.08) return; g.save(); g.translate(q[0], -q[1]); g.scale(clamp(q[2] / z, 0.35, 1.12), 1); fn(); g.restore() }
   const oval = (x, y, a, b) => { g.beginPath(); g.ellipse(x, y, a, b, 0, 0, TAU); g.fill() }
-  const baby = kind === 'baby', giant = kind === 'giant', flip = kind === 'flip', ex = baby ? 0.42 : 0.37, ey = baby ? 0.10 : giant ? -0.02 : 0.03
-  g.save(); g.scale(R, R); if (flip) g.rotate(Math.PI)
+  const baby = kind === 'baby', giant = kind === 'giant', flip = kind === 'flip', penguin = kind === 'penguin', ex = baby ? 0.42 : 0.37, ey = baby ? 0.10 : giant ? -0.02 : 0.03
+  g.save(); g.scale(R, R); if (flip) { g.rotate(Math.PI); g.translate(0, -0.27) }      // low on the head, so that the mouth stays clear of a hat
   g.fillStyle = 'rgba(255,110,150,0.38)'
   for (const sd of [-1, 1]) at(sd * (baby ? 0.70 : 0.63), baby ? 0.44 : 0.31, () => oval(0, 0, 0.19, 0.12))
   g.lineCap = 'round'
@@ -6000,10 +6041,15 @@ function flatFace(g, R, look, o) {      // R: head radius; the origin is the hea
   else if (giant) {        // a beard of small stones
     for (const [x, y, r] of [[-0.52, 0.34, 0.085], [-0.40, 0.50, 0.10], [-0.22, 0.60, 0.11], [0, 0.65, 0.12], [0.22, 0.60, 0.11], [0.40, 0.50, 0.10], [0.52, 0.34, 0.085], [-0.30, 0.71, 0.085], [-0.10, 0.80, 0.095], [0.12, 0.80, 0.095], [0.31, 0.71, 0.085], [0.01, 0.92, 0.08]]) at(x, y, () => { g.fillStyle = flatInk('#4a4a66'); oval(0, 0, r * 1.1, r); g.fillStyle = flatInk('#77789a'); oval(r * 0.22, -r * 0.28, r * 0.55, r * 0.42) })
     g.strokeStyle = FL_INK; g.lineWidth = 0.05; at(0, 0.42, () => { g.beginPath(); g.arc(0, -0.12, 0.20, 0.55, Math.PI - 0.55); g.stroke() })
-  } else if (happy) at(0, 0.42, () => { g.fillStyle = '#3a2840'; g.beginPath(); g.arc(0, 0, 0.235, 0, Math.PI); g.closePath(); g.fill(); g.save(); g.clip(); g.fillStyle = '#ff7e9b'; oval(0, 0.20, 0.14, 0.10); g.restore() })
-  else { g.fillStyle = FL_INK; const c = hurt ? -0.13 : 0.14, w = flip ? 0.30 : 0.36; for (let i = -2; i <= 2; i++) { const q = i / 2; at(q * w, (hurt ? 0.46 : 0.58) - c * q * q, () => oval(0, 0, 0.046, 0.046)) } }
+  } else if (penguin) { if (happy || hurt) at(0, 0.36, () => { g.fillStyle = flatInk('#c9591c', 0.4); oval(0, 0, 0.13, 0.11) }) }
+  else if (happy) at(0, flip ? 0.36 : 0.42, () => { g.fillStyle = '#3a2840'; g.beginPath(); g.arc(0, 0, 0.235, 0, Math.PI); g.closePath(); g.fill(); g.save(); g.clip(); g.fillStyle = '#ff7e9b'; oval(0, 0.20, 0.14, 0.10); g.restore() })
+  else { g.fillStyle = FL_INK; const c = hurt ? -0.13 : 0.14, w = flip ? 0.30 : 0.36, my = flip ? 0.50 : 0.58; for (let i = -2; i <= 2; i++) { const q = i / 2; at(q * w, (hurt ? 0.46 : my) - c * q * q, () => oval(0, 0, 0.046, 0.046)) } }
+  if (kind === 'champ') for (const sd of [-1, 1]) at(sd * 0.37, -0.20, () => { g.strokeStyle = FL_INK; g.lineWidth = 0.10; g.beginPath(); g.moveTo(-sd * 0.15, 0.05); g.lineTo(sd * 0.15, -0.06); g.stroke() })
+  if (penguin) at(0, 0.22, () => {        // a beak
+    g.fillStyle = flatInk('#f39a2e', 0.4); g.beginPath(); g.moveTo(-0.21, -0.01); g.quadraticCurveTo(0, -0.17, 0.21, -0.01); g.quadraticCurveTo(0.12 + look.x * 0.10, 0.10, look.x * 0.16, 0.20 + look.y * 0.08); g.quadraticCurveTo(-0.12 + look.x * 0.10, 0.10, -0.21, -0.01); g.fill()
+    g.fillStyle = 'rgba(255,226,160,0.5)'; oval(0.02, -0.04, 0.08, 0.03) })
   // carrot
-  at(0, baby ? 0.20 : 0.13, () => {
+  else at(0, baby ? 0.20 : 0.13, () => {
     const k = baby ? 0.6 : 1, tx = (look.x * 0.50 + Math.sin(o.turn || 0) * 0.6) * k, ty = (0.20 + look.y * 0.18) * k, l = Math.hypot(tx, ty) || 1, nx = -ty / l * 0.125 * k, ny = tx / l * 0.125 * k
     g.fillStyle = flatInk('#f08a32', 0.4); g.beginPath(); g.moveTo(nx, ny); g.quadraticCurveTo(tx * 0.6 + nx * 0.7, ty * 0.6 + ny * 0.7, tx * 1.12, ty * 1.12); g.quadraticCurveTo(tx * 0.6 - nx * 0.7, ty * 0.6 - ny * 0.7, -nx, -ny); g.fill(); oval(0, 0, 0.125 * k, 0.125 * k)
     g.fillStyle = 'rgba(255,214,150,0.45)'; oval(0.03 * k, -0.035 * k, 0.055 * k, 0.04 * k) })
@@ -6021,6 +6067,17 @@ function flatSnowman(g, base) {
   const br = Math.sin(t * 1.3) * 0.02 * arm.r, len = arm.r * 0.72 + R * 0.62, hw = Math.max(1.4, R * 0.13), tips = []
   g.strokeStyle = twig; g.lineCap = g.lineJoin = 'round'
   for (const sd of [-1, 1]) {
+    if (kind === 'penguin') {        // flippers
+      const x0 = arm.x + sd * arm.r * 0.86, y0 = arm.y - arm.r * 0.40, an = fx.waveT > 0 ? 0.15 + Math.sin(t * 13) * 0.35 : 1.02 + br / arm.r * 2, l = arm.r * 0.92, x1 = x0 + sd * Math.cos(an) * l, y1 = y0 + Math.sin(an) * l, nx = -Math.sin(an) * sd * arm.r * 0.17, ny = Math.cos(an) * arm.r * 0.17
+      g.fillStyle = flatInk(FL_COAT); g.beginPath(); g.moveTo(x0 - nx, y0 - ny); g.quadraticCurveTo((x0 + x1) / 2 - nx * 1.7, (y0 + y1) / 2 - ny * 1.7, x1, y1); g.quadraticCurveTo((x0 + x1) / 2 + nx * 1.5, (y0 + y1) / 2 + ny * 1.5, x0 + nx, y0 + ny); g.fill()
+      tips.push([x1, y1, Math.atan2(y1 - y0, x1 - x0)]); continue
+    }
+    if (kind === 'champ') {          // both arms bent, showing off
+      const pump = 1 + (fx.waveT > 0 ? Math.sin(t * 13) * 0.10 : br / arm.r), x0 = arm.x + sd * arm.r * 0.80, y0 = arm.y - arm.r * 0.26, xe = arm.x + sd * arm.r * 1.58, ye = arm.y - arm.r * 0.24, x1 = arm.x + sd * arm.r * (1.40 - 0.10 * (pump - 1)), y1 = arm.y - arm.r * 1.02 * pump, q = arm.r * 0.25 * pump
+      g.strokeStyle = twig; g.lineWidth = hw * 1.15; g.beginPath(); g.moveTo(x0, y0); g.lineTo(xe, ye); g.stroke(); flStick(g, xe, ye, x1, y1, hw, (fx.arms + (sd > 0 ? 0 : 1)) % 4)
+      g.save(); g.translate(arm.x + sd * arm.r * 1.24, ye - q * 0.55); g.scale(q, q); g.fillStyle = FLS.ball; g.beginPath(); g.arc(0, 0, 1, 0, TAU); g.fill(); g.strokeStyle = FP.css.edge; g.lineWidth = Math.min(0.12, 1.1 / q); g.stroke(); g.restore()
+      tips.push([x1, y1, Math.atan2(y1 - ye, x1 - xe)]); continue
+    }
     const up = sd > 0 && fx.waveT > 0, x0 = arm.x + sd * arm.r * 0.80, y0 = arm.y - arm.r * 0.16, st = (fx.arms + (sd > 0 ? 0 : 1)) % 4
     const x1 = arm.x + sd * (arm.r * 0.95 + len * (up ? 0.62 : 0.86)), y1 = up ? arm.y - arm.r * 0.45 - len * 0.86 + Math.sin(t * 13) * R * 0.22 : arm.y - arm.r * [0.40, 0.55, 0.25, 0.48][st] + br * sd
     flStick(g, x0, y0, x1, y1, hw, st); tips.push([x1, y1, Math.atan2(y1 - y0, x1 - x0)])
@@ -6028,10 +6085,12 @@ function flatSnowman(g, base) {
   // the balls, with a little shade where one rests on another
   for (let i = 0; i < n; i++) {
     const b = chain[i], c = chain[i + 1]
+    if (kind === 'penguin' && !i) for (const sd of [-1, 1]) { g.fillStyle = flatInk('#f39a2e', 0.4); g.beginPath(); g.ellipse(b.x + sd * b.r * 0.36, b.y + b.r * 0.93, b.r * 0.25, b.r * 0.11, 0, 0, TAU); g.fill() }
     flatBall(g, b.x, b.y, b.r, b, b.dent || 0)
+    if (kind === 'penguin') { const lx = (i ? look.x * 0.26 : look.x * 0.08) + Math.sin(turn) * 0.5; g.save(); g.translate(b.x, b.y); g.scale(b.r, b.r); g.fillStyle = flatInk(FL_COAT); g.beginPath(); g.arc(0, 0, 1.03, 0, TAU); g.ellipse(lx, i ? 0.20 : 0.14, 0.72, i ? 0.66 : 0.80, 0, 0, TAU); g.fill('evenodd'); g.restore() }      // a dark coat, open at the front
     if (c) { const k = Math.min(b.r, c.r); g.save(); g.beginPath(); g.arc(b.x, b.y, b.r * 0.97, 0, TAU); g.clip(); g.fillStyle = FP.css.crease; g.beginPath(); g.ellipse(c.x - k * 0.05, c.y + c.r * 0.86, k * 0.86, k * 0.30, 0, 0, TAU); g.fill(); g.restore() }
   }
-  if (kind !== 'cosmin' && kind !== 'flip') for (const k of kind === 'baby' ? [0] : [-1, 0, 1]) { const x = arm.x + (look.x * 0.09 + Math.sin(turn)) * arm.r, y = arm.y + (k * 0.34 + 0.04) * arm.r; g.fillStyle = flatInk('#2f2a48'); g.beginPath(); g.arc(x, y, Math.max(1, arm.r * 0.075), 0, TAU); g.fill(); g.fillStyle = 'rgba(255,255,255,0.35)'; g.beginPath(); g.arc(x + arm.r * 0.02, y - arm.r * 0.025, arm.r * 0.022, 0, TAU); g.fill() }
+  if (!['cosmin', 'flip', 'champ', 'penguin'].includes(kind)) for (const k of kind === 'baby' ? [0] : [-1, 0, 1]) { const x = arm.x + (look.x * 0.09 + Math.sin(turn)) * arm.r, y = arm.y + (k * 0.34 + 0.04) * arm.r; g.fillStyle = flatInk('#2f2a48'); g.beginPath(); g.arc(x, y, Math.max(1, arm.r * 0.075), 0, TAU); g.fill(); g.fillStyle = 'rgba(255,255,255,0.35)'; g.beginPath(); g.arc(x + arm.r * 0.02, y - arm.r * 0.025, arm.r * 0.022, 0, TAU); g.fill() }
   // head, then what it wears
   const hx = top.x, hy = top.y, tilt = look.x * 0.05, hatted = wear.hat && wear.hat !== 'none'
   if (wear.neck && wear.neck !== 'none' && top.below) {
@@ -6045,6 +6104,7 @@ function flatSnowman(g, base) {
   if (!hatted || !HAT_SNOW[wear.hat]) flCap(g, 0, 0, R, top.cap, top.v)
   flatFace(g, R, look, { blink: clamp(blink, 0, 1), happy: fx.happy > 0 && !(fx.hurt > 0), hurt: fx.hurt > 0, kind, turn, face: wear.face })
   if (hatted) flatWear(g, 'hat', wear.hat, DYES[wear.hatC ?? 0], look.x * R * 0.05, look.y * R * 0.03, R, tilt)
+  else if (kind === 'champ') { const lx = look.x * 0.05 * R; g.fillStyle = flatInk('#d8364a'); g.beginPath(); g.moveTo(-R * 0.90, -R * 0.45); g.quadraticCurveTo(lx, -R * 0.33, R * 0.90, -R * 0.45); g.quadraticCurveTo(R * 0.86, -R * 0.60, R * 0.74, -R * 0.69); g.quadraticCurveTo(lx, -R * 0.57, -R * 0.74, -R * 0.69); g.quadraticCurveTo(-R * 0.86, -R * 0.60, -R * 0.90, -R * 0.45); g.fill() }
   else if (kind === 'baby') { g.lineCap = 'round'; for (const [c, w] of [[2, 0.20], [0, 0.12]]) { g.strokeStyle = FP.css.ball[c]; g.lineWidth = R * w; g.beginPath(); g.moveTo(-R * 0.08, -R * 0.94); g.bezierCurveTo(-R * 0.16, -R * 1.42, R * 0.46, -R * 1.52, R * 0.40, -R * 1.20); g.bezierCurveTo(R * 0.36, -R * 1.02, R * 0.12, -R * 1.10, R * 0.20, -R * 1.24); g.stroke() } }
   if (hatted) flHatSnow(g, wear.hat, R, top.cap)
   g.restore()
@@ -6055,7 +6115,7 @@ function flatSnowman(g, base) {
   else if (wear.hands === 'broom') { flatWear(g, 'hands', 'broom', '', tx, ty, arm.r * 0.90, 0.12); g.strokeStyle = twig; g.lineWidth = hw * 0.8; g.beginPath(); g.moveTo(tx - arm.r * 0.14, ty + arm.r * 0.03); g.lineTo(tx + arm.r * 0.13, ty - arm.r * 0.06); g.stroke() }
   g.restore()
   if (cut) g.restore()
-  if (wear.face === 'pipe' && !settings.paused && Math.random() < 0.02) addPuff({ x: hx + R * 0.72, y: hy + R * 0.28 - fx.hop, r: R * 0.05, R: R * 0.45, grow: 0.7, life: 2.6, a: 0.35, c: [0.5, 0.52, 0.55], rise: 22 * s, drag: 1.2, row: row + 3 })
+  if (wear.face === 'pipe' && !settings.paused && Math.random() < 0.02) addPuff({ x: hx + R * (kind === 'flip' ? -0.72 : 0.72), y: hy + R * (kind === 'flip' ? -0.01 : 0.28) - fx.hop, r: R * 0.05, R: R * 0.45, grow: 0.7, life: 2.6, a: 0.35, c: [0.5, 0.52, 0.55], rise: 22 * s, drag: 1.2, row: row + 3 })
 }
 function flatTag(g, b, name) {
   const wide = 0.58 * name.length + 0.9, z = Math.min(Math.max(9, b.r * 0.30), b.r * 1.9 / wide), w = wide * z, h = z * 1.46
@@ -7031,19 +7091,25 @@ function resize() {
 }
 const SW = 224, SH = 64
 const pack8 = (arr, max) => { const { GX, GZ } = field; let q = ''; for (let j = 0; j < SH; j++) for (let i = 0; i < SW; i++) q += String.fromCharCode(clamp(Math.round((arr[Math.round((j / (SH - 1)) * (GZ - 1)) * GX + Math.round((i / (SW - 1)) * (GX - 1))] / max) * 255), 0, 255)); return btoa(q) }
-const unpack8 = (str, out, max) => { const q = atob(str), a = new Float32Array(SW * SH); if (q.length !== a.length) return; for (let i = 0; i < a.length; i++) a[i] = (q.charCodeAt(i) / 255) * max; resample(a, SW, SH, out, 1) }
+// deep: how far down the snow reached when it was saved (1.10 before saves said so)
+const unpack8 = (str, out, max, deep) => {
+  const q = atob(str), a = new Float32Array(SW * SH); if (q.length !== a.length) return
+  const k = (field.bottom - field.top) / (deep * H - field.top)
+  for (let j = 0; j < SH; j++) { const y = Math.min(SH - 1, j * k), j0 = Math.min(SH - 2, y | 0), f = y - j0; for (let i = 0; i < SW; i++) a[j * SW + i] = lerp(q.charCodeAt(j0 * SW + i), q.charCodeAt((j0 + 1) * SW + i), f) / 255 * max }
+  resample(a, SW, SH, out, 1)
+}
 function snapPlace() {
   const live = balls.filter((b) => !b.dead)
   return {
-    fresh: pack8(F_fresh, H * 0.25), packed: pack8(F_packed, H * 0.25), mark: pack8(F_mark, 1), roof: Array.from(roofSnow, (v) => +v.toFixed(2)),
+    deep: +(field.bottom / H).toFixed(3), fresh: pack8(F_fresh, H * 0.25), packed: pack8(F_packed, H * 0.25), mark: pack8(F_mark, 1), roof: Array.from(roofSnow, (v) => +v.toFixed(2)),
     loads: trees.map((tr) => tr.load.map((v) => +v.toFixed(2))),
-    balls: live.map((b) => ({ x: +(b.x / W).toFixed(4), w: +(b.row / H).toFixed(4), r: +(b.r / u).toFixed(2), below: b.below ? live.indexOf(b.below) : -1, off: +(b.off / u).toFixed(2), wear: b.below ? undefined : b.wear || undefined, cosmin: b.cosmin ? 1 : 0, v: b.v, cap: b.cap > 1 ? +(b.cap / u).toFixed(2) : undefined })),
+    balls: live.map((b) => ({ x: +(b.x / W).toFixed(4), w: +(b.row / H).toFixed(4), r: +(b.r / u).toFixed(2), below: b.below ? live.indexOf(b.below) : -1, off: +(b.off / u).toFixed(2), wear: b.below ? undefined : b.wear || undefined, cosmin: b.cosmin ? 1 : 0, penguin: b.penguin ? 1 : undefined, v: b.v, cap: b.cap > 1 ? +(b.cap / u).toFixed(2) : undefined })),
   }
 }
 function restorePlace(d) {
   balls = []
   if (!d) { firstScene(); return }
-  if (d.fresh) { unpack8(d.fresh, F_fresh, H * 0.25); unpack8(d.packed, F_packed, H * 0.25); unpack8(d.mark, F_mark, 1); dirtyRow.fill(1)
+  if (d.fresh) { const deep = d.deep || place.deep || 1.10; unpack8(d.fresh, F_fresh, H * 0.25, deep); unpack8(d.packed, F_packed, H * 0.25, deep); unpack8(d.mark, F_mark, 1, deep); dirtyRow.fill(1)
     if (place.ice) for (let id = 0; id < F_T.length; id++) if (F_shore[id] > 0 && F_shore[id] < 0.99 && F_mark[id] < 0.1) F_packed[id] = Math.max(F_packed[id], F_shore[id] * field.rest * 0.6)      // older saves had bare ground round the ice
   }
   if (d.roof?.length === ROOF_N) roofSnow.set(d.roof)
@@ -7051,7 +7117,7 @@ function restorePlace(d) {
   const made = (d.balls || []).map((o) => { const b = newBall(o.x * W, 0, o.r * u, clamp((o.w || 0.87) * H, PLAY.top, PLAY.bottom)); b.off = (o.off || 0) * u; if (o.v !== undefined) b.v = o.v; b.cap = (o.cap || 0) * u; b.wear = o.wear || null; return b })
   ;(d.balls || []).forEach((o, i) => { if (o.below >= 0 && made[o.below]) { made[i].below = made[o.below]; made[o.below].above = made[i] } })
   for (const b of made) if (!b.below) { b.bed = bedAt(b); b.y = floorY(b); b.onG = true; if (b.above) { b.wear ??= randomOutfit(); layoutChain(b) } }
-  ;(d.balls || []).forEach((o, i) => { if (o.cosmin) made[i].cosmin = true })
+  ;(d.balls || []).forEach((o, i) => { if (o.cosmin) made[i].cosmin = true; if (o.penguin) made[i].penguin = true })
   if (!made.length) firstScene()
 }
 function snapshot() {
