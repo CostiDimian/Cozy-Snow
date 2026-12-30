@@ -26,9 +26,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pill i{font-style:normal;font-weight:600;color:var(--soft);margin-right:6px}
 .hint{position:fixed;top:calc(60px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:min(92vw,620px);margin:0;padding:8px 14px;border-radius:12px;font-size:14px;text-align:center;color:#d5dce4;pointer-events:none;transition:opacity 1s ease}
 .hint.gone{opacity:0}
-.dock{position:fixed;left:50%;bottom:calc(14px + var(--in));transform:translateX(-50%);display:flex;gap:2px;padding:4px;border-radius:16px;max-width:calc(100vw - 150px);overflow-x:auto;scrollbar-width:none}
-.dock::-webkit-scrollbar{display:none}
-.dock button{flex:0 0 auto;width:58px;height:52px;padding:5px 2px 3px;border:0;border-radius:12px;background:none;display:grid;justify-items:center;align-content:center;gap:1px;font-size:11px;line-height:1.1;color:#c3ccd6;transition:background .15s}
+.dock{position:fixed;left:calc(14px + env(safe-area-inset-left));bottom:calc(76px + var(--in));display:grid;grid-template-columns:repeat(5,minmax(0,58px));gap:4px;padding:8px;border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.4);animation:say .16s ease-out;z-index:3}
+.dock button{height:54px;padding:5px 2px 3px;border:0;border-radius:12px;background:none;display:grid;justify-items:center;align-content:center;gap:1px;font-size:11px;line-height:1.1;color:#c3ccd6;transition:background .15s}
 .dock button:hover{background:rgba(255,255,255,.08)}
 .dock button[aria-pressed=true]{background:rgba(233,184,114,.20);color:#fff}
 .dock svg,.fab svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -36,6 +35,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .fab:hover,.fab[aria-expanded=true]{background:rgba(60,72,88,.8)}
 #fab{right:calc(14px + env(safe-area-inset-right))}
 #bookBtn{left:calc(14px + env(safe-area-inset-left))}
+#itemBtn{left:calc(74px + env(safe-area-inset-left))}
+#itemBtn.busy{color:#fff;background:rgba(120,88,40,.86);border-color:rgba(233,184,114,.6)}
+#ask{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,calc(100vw - 32px));padding:18px;border-radius:18px;display:grid;gap:12px;box-shadow:0 0 0 100vmax rgba(6,9,14,.55),0 18px 60px rgba(0,0,0,.5);background:var(--solid);z-index:6}
+#ask b{font-size:17px}#ask p{margin:0;color:#c8d0d9;font-size:14.5px}
 .panel{position:fixed;bottom:calc(80px + var(--in));width:min(calc(100vw - 28px),330px);max-height:calc(100% - 140px - var(--in));overflow-y:auto;display:flex;flex-direction:column;gap:13px;padding:16px;border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.4);scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}
 #panel{right:calc(14px + env(safe-area-inset-right))}
 #book{left:calc(14px + env(safe-area-inset-left));width:min(calc(100vw - 28px),390px)}
@@ -59,7 +62,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .btns button{min-height:42px}
 .chips button:hover,.btns button:hover{background:rgba(255,255,255,.13)}
 .chips button[aria-pressed=true],.btns button[aria-pressed=true]{background:rgba(233,184,114,.24);border-color:rgba(233,184,114,.55)}
-.chips button:disabled{opacity:.5;cursor:default}
+.chips button:disabled,.chips button.locked{opacity:.5}
 .btns button.warm{background:#e9b872;border-color:#e9b872;color:#231a0e}
 .btns button.warm:hover{background:#f2c88a}
 .swatches{display:flex;gap:7px;flex-wrap:wrap}
@@ -80,7 +83,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 #toast div{padding:9px 14px;border-radius:12px;background:var(--solid);border:1px solid var(--edge);font-size:14px;max-width:min(300px,80vw);animation:say .25s ease-out;transition:opacity .5s}
 #toast b{display:block;color:var(--accent);font-weight:800}
 .touch{display:none}
-@media (max-width:700px){#wardrobe{max-height:34%}.dock{max-width:none;left:calc(74px + env(safe-area-inset-left));right:calc(74px + env(safe-area-inset-right));transform:none}.dock button{width:52px}.title b{font-size:18px}.hint{font-size:13px}}
+@media (max-width:700px){#wardrobe,#wardrobe.right{left:calc(14px + env(safe-area-inset-left));right:auto;top:calc(62px + env(safe-area-inset-top));bottom:auto;max-height:36%}#wardrobe:not([hidden])~#toast{top:auto;bottom:calc(80px + var(--in))}.title b{font-size:18px}.hint{font-size:13px}}
 @media (pointer:coarse){.desk{display:none}.touch{display:block}.glass{background:var(--solid)}}
 @media (prefers-reduced-motion:reduce){.hint,.ui,#veil{transition:none}.say,#toast div{animation:none}}
 .panel{z-index:2}
@@ -118,7 +121,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 
   <section class="panel glass" id="panel" hidden aria-label="Settings">
     <h3>Graphics</h3>
-    <div class="btns looks"><button id="look3" aria-pressed="true">3D<small>realistic</small></button><button id="look2" aria-pressed="false">2D<small>drawn</small></button></div>
+    <div class="btns looks"><button id="look2" aria-pressed="true">2D<small>drawn</small></button><button id="look3" aria-pressed="false">3D<small>realistic, slower</small></button></div>
     <label for="accum"><span>Accumulation <output id="accumOut"></output></span>
       <input type="range" id="accum" min="0" max="1" step="0.01"></label>
     <div class="ends"><span>off</span><span>heavy</span></div>
@@ -143,7 +146,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
       <button id="pause" aria-pressed="false">Pause</button>
       <button id="reset">Reset scene</button>
     </div>
-    <p class="keys desk"><kbd>N</kbd> snowman · <kbd>S</kbd> shake · <kbd>Space</kbd> pause · <kbd>H</kbd> hide · <kbd>B</kbd> music · <kbd>J</kbd> journal · <kbd>P</kbd> photo · <kbd>R</kbd> relax · <kbd>G</kbd> 2D or 3D · <kbd>1</kbd>–<kbd>9</kbd> tools<br>Right-click or double-click breaks a ball. Click a tree to shake it, a window to switch its light.</p>
+    <p class="keys desk"><kbd>N</kbd> snowman · <kbd>S</kbd> shake · <kbd>Space</kbd> pause · <kbd>H</kbd> hide · <kbd>B</kbd> music · <kbd>J</kbd> journal · <kbd>P</kbd> photo · <kbd>R</kbd> relax · <kbd>G</kbd> 2D or 3D · <kbd>I</kbd> or <kbd>1</kbd>–<kbd>9</kbd> items<br>Right-click or double-click breaks a ball. Click a tree to shake it, a window to switch its light.</p>
     <p class="keys touch">Double-tap a ball to break it. Tap a tree to shake it, or a window to switch its light. Shake the phone to shake the scene.</p>
   </section>
 
@@ -151,12 +154,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
   <section class="panel glass" id="book" hidden aria-label="Journal"></section>
   <div id="toast" aria-live="polite"></div>
   <div class="glass" id="sub" hidden role="toolbar" aria-label="Choices"></div>
-  <div class="dock glass" id="dock" role="toolbar" aria-label="Tools"></div>
+  <div class="dock glass" id="dock" hidden role="toolbar" aria-label="Items"></div>
+  <button class="fab glass" id="itemBtn" aria-expanded="false" aria-controls="dock" aria-label="Items" title="Items (I)"></button>
   <button class="fab glass" id="bookBtn" hidden aria-expanded="false" aria-controls="book" aria-label="Journal" title="Journal (J)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h10.5a2.5 2.5 0 0 1 2.5 2.5v13H7.5A2.5 2.5 0 0 1 5 17.500zM5 17.500A2.500 2.500 0 0 1 7.500 15H18M9 8.500h5"/></svg></button>
   <button class="fab glass" id="fab" aria-expanded="false" aria-controls="panel" aria-label="Settings" title="Settings (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M18 7h2M4 12h3M12 12h8M4 17h10M19 17h1"/><circle cx="15.500" cy="7" r="2"/><circle cx="9.500" cy="12" r="2"/><circle cx="16.500" cy="17" r="2"/></svg></button>
 </div>
 <div class="bars" id="frameTop"></div><div class="bars" id="frameBot"></div><div id="relaxNote">Tap anywhere to return</div>
 <div id="photoBar" class="glass" hidden><button id="photoEnd">Close</button><button id="shoot" aria-label="Take the photo" title="Take the photo"></button><button id="freeze" aria-pressed="false">Freeze</button><input type="range" id="zoom" min="1" max="4" step="0.01" value="1" aria-label="Zoom"></div>
+<div id="ask" class="glass" hidden role="alertdialog" aria-labelledby="askHead" aria-describedby="askText"><b id="askHead">Switch to 3D?</b><p id="askText">3D looks more realistic, but it asks more of your device. It may run slower, warm it up and use more battery. You can go back to 2D at any time.</p><div class="btns"><button id="askNo">Stay in 2D</button><button id="askYes" class="warm">Switch to 3D</button></div></div>
 <div id="card" class="glass" hidden></div><div id="shutterFx"></div><div id="count" hidden aria-live="polite"></div><div id="pill" class="glass" hidden></div>
 <div id="veil" class="on">Letting it snow…</div>
 
@@ -230,7 +235,7 @@ function noise3(x, y, z) {
 const fbm2 = (x, y, seed = 0, oct = 4) => { let a = 0.5, s = 0; for (let o = 0; o < oct; o++) { s += a * noise2(x, y, seed + o * 17); x *= 2.03; y *= 2.03; a *= 0.5 } return s }
 
 const DEFAULTS = { wind: 0.25, snow: 0.55, accum: 0.35 }
-const settings = { ...DEFAULTS, paused: false, music: true, sfx: true, vol: 0.7, time: 'night', weather: 'auto', place: 'cabin', aurora: 'auto', look: '3d' }
+const settings = { ...DEFAULTS, paused: false, music: true, sfx: true, vol: 0.7, time: 'night', weather: 'auto', place: 'cabin', aurora: 'auto', look: '2d' }
 
 let W = 0, H = 0, dpr = 1, u = 1, s = 1  // u: scene unit, s: speed/size scale
 let t = 0                                // simulation time (s)
@@ -2386,6 +2391,9 @@ function specialOf(base) {
   if (c[1].r > c[0].r * 1.06 && c[2].r > c[1].r * 1.06) return 'flip'
   return Math.max(c[0].r, c[1].r, c[2].r) <= 4.7 * u ? 'baby' : null
 }
+// what is written on their signs, and on which ball the sign hangs
+const SIGNS = { cosmin: 'Cosmin', giant: 'Giant', baby: 'Baby', flip: 'Upside-Down' }
+const signBall = (base) => (specialOf(base) === 'flip' ? base.above : base)
 const pitchOf = (base) => ({ giant: 0.22, baby: 1.6, flip: 0.8 })[specialOf(base)] || 1
 const settled = (b) => !b.dead && !b.below && !!b.above && !b.held && !b.air
 function say(base, text, dur = 0) { const fx = fxOf(base); fx.say = text; fx.sayT = dur || clamp(1.5 + text.length * 0.055, 2, 5.5); fx.sayAge = 0 }
@@ -2474,6 +2482,7 @@ function hurt(p, power, dirx, diry, speed) {
   fx.wobbleV += dirx * power * 2.2
   if (p.hp <= 0) { smash(p, dirx, diry, speed); return true }
   p.dent = Math.min(0.12, (p.dent || 0) + 0.04 * power)
+  for (const q of chainOf(p)) if (q.cap > 1.5) { burst(q.x, q.y - q.r, q.r * 0.3, 0, -1, 200 * s, q.row); q.cap *= 0.3 }      // the snow on it is knocked off
   if (power > 0.25) { say(base, line(p.hp < 0.4 ? 'cracking' : 'ouch', base)); fx.happy = 0; fx.hurt = 1.2 }
   return false
 }
@@ -2504,8 +2513,7 @@ function tryWeld(B, A) {
   fx.squash = 0.07; fx.happy = 1.4
   if (depth >= 2) { say(base, line('hello', base)); fx.hopV = 160 * s }
   nameCosmin(base)
-  if (isCosmin(base)) say(base, "I'm Cosmin!")
-  else if (specialOf(base)) say(base, line('hello', base))
+  if (specialOf(base)) say(base, `I'm ${SIGNS[specialOf(base)]}!`)
   layoutChain(base)
   Sound.stack(depth, B.x)
   burst(B.x, A.y - A.r * 0.8, B.r * 0.4, 0, -1, 160 * s, A.row)
@@ -2518,7 +2526,7 @@ const CL_CAP = MOBILE ? 260 : 520, CL = {}
 for (const k of ['x', 'y', 'vx', 'vy', 'r', 'age', 'life', 'row', 'rot', 'rv', 'hold']) CL[k] = new Float32Array(CL_CAP)
 CL.st = new Uint8Array(CL_CAP)
 const CL_KEYS = Object.keys(CL)
-let nCL = 0
+let nCL = 0       // CL.st: 0 in the air, 1 on the ground, 2 letting go of the edge, 3 left on the edge
 function spawnClump(x, y, vx, vy, r, life, row = PLAY.home) {
   if (nCL >= CL_CAP) return
   const i = nCL++
@@ -2559,7 +2567,7 @@ function updateClumps(dt) {
     CL.age[i] += dt
     if (CL.age[i] > CL.life[i]) { killClump(i); continue }
     const r = CL.r[i]
-    if (CL.st[i] === 1) continue
+    if (CL.st[i] === 1 || CL.st[i] === 3) continue
     if (CL.st[i] === 2) {      // clinging to the glass: creeps a little, then lets go
       CL.y[i] += CL.rv[i] * dt
       if (CL.age[i] > CL.hold[i]) { CL.st[i] = 0; CL.life[i] = CL.age[i] + 3; CL.vx[i] = CL.x[i] < W / 2 ? rand(4, 46) * s : -rand(4, 46) * s; CL.vy[i] = 0; CL.rv[i] = rand(-5, 5) }
@@ -2586,7 +2594,7 @@ function drawClumps() {
 }
 
 // Snow that hits the edge of the scene bursts like the loose stuff it is: a cloud of powder, crumbs flying
-// back, and a thin dusting that clings for a moment, then crumbles away and trickles down.
+// back, and a dusting. Most of it crumbles away at once; a little stays where it is and slowly fades.
 function edgeSplat(b, side, impact) {
   buzz(15)
   const top = side === 'top', dir = side === 'left' ? 1 : side === 'right' ? -1 : 0, e = clamp(impact / (1500 * s), 0.4, 1.3), R = b.r * (0.8 + 0.5 * e)
@@ -2598,6 +2606,11 @@ function edgeSplat(b, side, impact) {
     spawnClump(top ? x + Math.cos(a) * q * 1.2 : x + dir * Math.random() ** 2 * R * 0.34 * (0.3 + edge), top ? Math.random() ** 2 * R * 0.3 * (0.3 + edge) : y + Math.sin(a) * q * 1.1, 0, 0, (0.8 + 2.4 * Math.random() ** 2 * (0.4 + edge)) * s, 9, b.row)
   }
   for (let i = nc; i < nCL; i++) { CL.st[i] = 2; CL.hold[i] = 0.06 + 1.5 * Math.random() ** 1.7; CL.rv[i] = rand(2, 14) * s }
+  const keep = Math.min(CL_CAP - nCL, Math.round(clamp(R / s, 12, 40) * (MOBILE ? 0.6 : 0.9)))
+  for (let k = 0, i = nCL; k < keep; k++, i++) {      // flat against the edge, thick in the middle and thin at the rim
+    const q = (Math.random() + Math.random() - 1) * R * 1.05, w = 1 - Math.abs(q) / (R * 1.05), g = (1.2 + 3.4 * w * rand(0.5, 1)) * s * clamp(R / (45 * s), 0.6, 1.3), d = Math.random() ** 1.6 * w * g * 1.9
+    spawnClump(top ? x + q : x + dir * d, top ? d : y + q, 0, 0, g, rand(7, 11) + 9 * w * Math.random(), b.row); if (nCL > i) CL.st[i] = 3
+  }
   for (let k = 0; k < 3; k++) addPuff({ x: x + dir * R * 0.2 + (top ? rand(-0.5, 0.5) * R : 0), y: y + (top ? R * 0.2 : rand(-0.5, 0.5) * R), r: R * 0.45, R: R * rand(1.4, 2.0), vx: dir * rand(10, 40) * s, vy: rand(20, 60) * s, life: rand(0.9, 1.6), a: 0.5, row: b.row + 6 })
   if (!top) addSnow(clamp(x + dir * R * 0.5, 0, W), b.row, ballVolume(radiusW(b)) * 0.4, radiusW(b) * 1.8)
   Sound.splat(impact / (1100 * s), x)
@@ -2891,9 +2904,9 @@ function updateBallFx(dt) {
       b.r -= u * 0.9 * dt; addSnow(b.x, b.row, ballVolume(r0 / scaleAt(b.row)) - ballVolume(b.r / scaleAt(b.row)), 12)
       if (b.r < 0.8 * u) b.dead = true
     }
-    // settling flakes give resting balls a soft cap
+    // settling flakes give resting balls a soft cap, and snowmen snowy shoulders and hats
     const still = !b.held && Math.abs(b.vx) < 20 * s && (linked(b) ? !baseOf(b).air : b.onG)
-    if (still && !b.above) b.cap = Math.min(b.r * 0.20, b.cap + ACC.rate * dt * 0.35)
+    if (still) { const most = b.r * (b.above ? 0.12 : 0.17); if (b.cap < most) b.cap = Math.min(most, b.cap + ACC.rate * dt * 0.9 * (b.above ? 0.6 : 1)) }
     else if (!still) b.cap *= Math.exp(-dt * 3)
     const fx = b.fx
     if (!fx) continue
@@ -2958,7 +2971,7 @@ function drawSnowman(base) {
   }
   // buttons follow the curve of the belly
   const FM = mul3(mul3(spin(a), turn), IDENT)
-  if (!cosmin) for (const k of [-1, 0, 1]) { const y = -k * 0.36 + 0.05, z = Math.sqrt(1 - y * y) * 1.0; drawMesh(M.coal[(k + 1) % 3], { ...body, off: scale3(apply3(FM, [fx.look.x * 0.05, y, z]), arm.r), k: arm.r * 0.082, rot: rot3(k, k * 2, 0) }) }
+  if (!cosmin && kind !== 'flip') for (const k of [-1, 0, 1]) { const y = -k * 0.36 + 0.05, z = Math.sqrt(1 - y * y) * 1.0; drawMesh(M.coal[(k + 1) % 3], { ...body, off: scale3(apply3(FM, [fx.look.x * 0.05, y, z]), arm.r), k: arm.r * 0.082, rot: rot3(k, k * 2, 0) }) }
   // the head and everything on it turn together
   let HR = mul3(turn, headRot(fx.look, a))
   const [hx, hy] = P[P.length - 1], R = top.r, hd = { x: hx, y: hy, row: base.row, h: hg(top.y) }
@@ -2990,19 +3003,26 @@ function drawSnowman(base) {
   }
   if (w.face === 'glasses') dressed(M.glasses, 0)
   if (w.face === 'pipe') { dressed(M.pipe, 0); if (Math.random() < 0.02 && !settings.paused) { const p = scale3(apply3(HR, [0.46, -0.22, 1.18]), R); addPuff({ x: hx + p[0], y: hy - p[1] * COSP + p[2] * SINP, r: R * 0.05, R: R * 0.45, grow: 0.7, life: 2.6, a: 0.35, c: [0.5, 0.52, 0.55], rise: 22 * s, drag: 1.2, row: base.row + 3 }) } }
-  if (cosmin) { drawMesh(M.moustache, { ...hd, k: R, rot: HR }); if (nameTag) drawMesh(M.tag, { x: P[0][0], y: P[0][1], row: base.row, off: scale3(apply3(FM, [0, 0.12, 0.99]), base.r), k: base.r, rot: mul3(FM, rot3(-0.12, 0, 0)), h: base.r, tex: nameTag }) }
-  if (top.cap > 0.6 && (!w.hat || w.hat === 'none' || w.hat === 'muffs')) drawMesh(M.ballSmall[1], { ...hd, off: [0, R * 0.70, 0], k: 1, rot: [R * 0.67, 0, 0, 0, R * 0.28 + top.cap, 0, 0, 0, R * 0.66] })
+  if (cosmin) drawMesh(M.moustache, { ...hd, k: R, rot: HR })
+  if (kind) { const q = signBall(base), i = chain.indexOf(q); drawMesh(M.tag, { x: P[i][0], y: P[i][1], row: base.row, off: scale3(apply3(FM, [0, kind === 'flip' ? -0.05 : 0.12, kind === 'flip' ? 1.2 : 1.0]), q.r), k: q.r * (cosmin ? 1.1 : kind === 'giant' ? 1.05 : 1.45), rot: mul3(FM, rot3(-0.12, 0, 0)), h: hg(q.y), tex: nameTag(kind) }) }
+  for (const b of chain) if (b.above && b.cap > 0.6) { const i = chain.indexOf(b); drawMesh(M.ballSmall[b.v % 4], { x: P[i][0], y: P[i][1], row: base.row, h: hg(b.y), off: [0, b.r * 0.70, 0], k: 1, rot: [b.r * 0.69, 0, 0, 0, b.r * 0.27 + b.cap, 0, 0, 0, b.r * 0.68] }) }
+  const hs = HAT_SNOW[w.hat]
+  if (hs && top.cap > 0.6) { const h = Math.min(top.cap * 0.8, R * 0.17); drawMesh(M.ballSmall[1], { ...hd, off: scale3(apply3(HR, [hs[3] || 0, hs[2] - 0.02, 0]), R), k: 1, rot: mul3(HR, [R * hs[1], 0, 0, 0, h, 0, 0, 0, R * hs[1]]) }) }
+  if (top.cap > 0.6 && !HAT_SNOW[w.hat]) drawMesh(M.ballSmall[1], { ...hd, off: [0, R * 0.70, 0], k: 1, rot: [R * 0.67, 0, 0, 0, R * 0.28 + top.cap, 0, 0, 0, R * 0.66] })
 }
-let nameTag = null
-function makeNameTag() {
+// where snow lies on a hat, in head radii: top in 2D, half width, top in 3D, how far to the side
+const HAT_SNOW = { beanie: [1.62, 0.20, 1.62], bobble: [1.94, 0.20, 1.62], top: [1.72, 0.74, 1.70], bowler: [1.36, 0.46, 1.32], santa: [1.62, 0.42, 1.60, 0.22], ushanka: [1.38, 0.52, 1.12], bucket: [1.53, 0.62, 1.52], straw: [1.22, 0.46, 1.17] }
+const nameTags = {}
+const nameTag = (kind) => (nameTags[kind] ??= makeNameTag(SIGNS[kind]))
+function makeNameTag(name) {
   const c = mk(256, 96), g = c.getContext('2d'), r = rng(6)
-  g.fillStyle = '#b48a58'; g.fillRect(0, 0, 256, 96)
-  for (let k = 0; k < 60; k++) { g.strokeStyle = `rgba(${80 + r() * 40},${50 + r() * 30},25,${0.10 + r() * 0.22})`; g.lineWidth = 0.6 + r() * 2; const y = r() * 96; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(80, y + r() * 14 - 7, 170, y + r() * 14 - 7, 256, y + r() * 6 - 3); g.stroke() }
+  g.fillStyle = '#ecc88f'; g.fillRect(0, 0, 256, 96)
+  for (let k = 0; k < 60; k++) { g.strokeStyle = `rgba(${80 + r() * 40},${50 + r() * 30},25,${0.06 + r() * 0.12})`; g.lineWidth = 0.6 + r() * 2; const y = r() * 96; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(80, y + r() * 14 - 7, 170, y + r() * 14 - 7, 256, y + r() * 6 - 3); g.stroke() }
   g.strokeStyle = 'rgba(50,28,12,.75)'; g.lineWidth = 7; g.strokeRect(3, 3, 250, 90)
   g.font = "800 54px Nunito, 'Trebuchet MS', sans-serif"; g.textAlign = 'center'; g.textBaseline = 'middle'
-  g.fillStyle = 'rgba(255,225,180,.35)'; g.fillText('Cosmin', 128, 52); g.fillStyle = '#2c170a'; g.fillText('Cosmin', 128, 50)
-  nameTag = canvasTexture(c)
-  M.tag = build((m) => { const w = 0.46, h = 0.172; m.quad([[-w, -h, 0.03], [w, -h, 0.03], [w, h, 0.03], [-w, h, 0.03]], [0, 0, 1], [[0, 1], [1, 1], [1, 0], [0, 0]], [1, 1, 1], PICTURE); m.box(0, 0, 0, w * 2.02, h * 2.05, 0.055, [0.15, 0.09, 0.045], WOOD) })
+  g.fillStyle = 'rgba(255,225,180,.35)'; g.fillText(name, 128, 52, 226); g.fillStyle = '#1c0d04'; g.fillText(name, 128, 50, 226)
+  M.tag ??= build((m) => { const w = 0.46, h = 0.172; m.quad([[-w, -h, 0.03], [w, -h, 0.03], [w, h, 0.03], [-w, h, 0.03]], [0, 0, 1], [[0, 1], [1, 1], [1, 0], [0, 0]], [1, 1, 1], PICTURE); m.box(0, 0, 0, w * 2.02, h * 2.05, 0.055, [0.15, 0.09, 0.045], WOOD) })
+  return canvasTexture(c)
 }
 function canvasTexture(c) { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height); return texture(c.width, c.height, gl.RGBA8, { data: new Uint8Array(d.data.buffer), mip: true }) }
 
@@ -3348,7 +3368,7 @@ function buildDock() {
     const b = document.createElement('button')
     b.type = 'button'; b.dataset.k = k; b.title = `${name} (${i + 1})`
     b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${name}`
-    b.addEventListener('click', () => setTool(k))
+    b.addEventListener('click', () => { setTool(k); setPanel(null) })
     box.append(b)
   })
   setTool('hand')
@@ -3358,8 +3378,11 @@ let hinted = {}
 function setTool(k) {
   tool = k
   for (const b of $('dock').children) b.setAttribute('aria-pressed', String(b.dataset.k === k))
+  // the button shows what is in hand
+  $('itemBtn').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${TOOLS[k][1]}"/></svg>`
+  $('itemBtn').classList.toggle('busy', k !== 'hand'); $('itemBtn').setAttribute('aria-label', `Items. In hand: ${TOOLS[k][0]}`)
   setSub()
-  if (k !== 'dress' && openPanel === 'dress') setPanel(null)
+  if (openPanel === 'items' || k !== 'dress' && openPanel === 'dress') setPanel(null)
   if (TOOL_HINT[k] && !hinted[k]) { hinted[k] = 1; toast(TOOL_HINT[k]) }
   setCursor()
 }
@@ -3376,7 +3399,7 @@ const groundRow = (p) => clamp(planeRow(clamp(p.x, 0, W), p.y), field.top + 8, H
 function startStroke(p) {
   const row = groundRow(p), onSnow = p.y > surfY(clamp(p.x, 0, W), field.top + 10)
   if (tool === 'dress') {
-    const b = ballAt(p.x, p.y), base = b && linked(b) ? baseOf(b) : null
+    const base = manAt(p.x, p.y)
     if (base) openWardrobe(base); else setPanel(null)
     return
   }
@@ -3426,6 +3449,17 @@ const SLOT_NAMES = { hat: 'Hat', neck: 'Neck', face: 'Face', hands: 'Hands' }
 const WEAR_NAMES = { none: 'None', beanie: 'Beanie', bobble: 'Bobble hat', top: 'Top hat', bowler: 'Bowler', santa: 'Santa hat', ushanka: 'Ushanka', bucket: 'Bucket', muffs: 'Ear muffs', straw: 'Straw hat', wreath: 'Wreath', crown: 'Crown', scarf: 'Scarf', striped: 'Striped scarf', bow: 'Bow tie', bell: 'Bell', lei: 'Garland', glasses: 'Glasses', pipe: 'Pipe', mittens: 'Mittens', broom: 'Broom', lantern: 'Lantern' }
 const DYE_NAMES = ['Teal', 'Brick', 'Ochre', 'Slate blue', 'Moss', 'Plum', 'Rust', 'Oat', 'Charcoal', 'Rose']
 let dressing = null
+const PLAIN = new Set(['none', 'bucket', 'wreath', 'crown', 'bell', 'lei'])      // these have a colour of their own
+// the snowman under a point, with its hat and arms
+function manAt(x, y) {
+  let best = null
+  for (const b of balls) {
+    if (b.dead || !linked(b)) continue
+    const top = !b.above, reach = b.r * (top ? 1.25 : 1.15), dy = y - b.y
+    if (Math.hypot(x - b.x, dy) < reach || (top && dy < 0 && dy > -b.r * 2.1 && Math.abs(x - b.x) < b.r * 1.25)) { const q = baseOf(b); if (!best || q.row >= best.row) best = q }
+  }
+  return best
+}
 function openWardrobe(base) {
   dressing = base; base.wear ??= randomOutfit()
   $('wardrobe').className = 'panel glass' + (base.x < W / 2 ? ' right' : '')   // never over the one being dressed
@@ -3441,12 +3475,12 @@ function drawWardrobe() {
     const row = add('div', 'chips')
     for (const id of WEAR[slot]) {
       const b = document.createElement('button'), need = lockedWear(id)
-      b.type = 'button'; b.textContent = need ? `${WEAR_NAMES[id]} · ${need}` : WEAR_NAMES[id]; b.disabled = !!need
+      b.type = 'button'; b.textContent = need ? `${WEAR_NAMES[id]} · ${need}` : WEAR_NAMES[id]; b.classList.toggle('locked', !!need)
       b.setAttribute('aria-pressed', String((w[slot] || 'none') === id))
-      b.addEventListener('click', () => change(() => { w[slot] = id }))
+      b.addEventListener('click', () => { if (need) toast(`Collect ${need} in the journal to unlock it.`, WEAR_NAMES[id]); else change(() => { if (id === 'santa' && w.hat !== 'santa') w.hatC = 1; w[slot] = id }) })
       row.append(b)
     }
-    if (slot === 'hat' || slot === 'neck') {
+    if ((slot === 'hat' || slot === 'neck') && !PLAIN.has(w[slot] || 'none')) {
       const sw = add('div', 'swatches')
       DYES.forEach((c, i) => { const b = document.createElement('button'); b.type = 'button'; b.style.background = c; b.setAttribute('aria-label', `${SLOT_NAMES[slot]} colour: ${DYE_NAMES[i]}`); b.setAttribute('aria-pressed', String((w[slot + 'C'] ?? 0) === i)); b.addEventListener('click', () => change(() => { w[slot + 'C'] = i })); sw.append(b) })
     }
@@ -3815,8 +3849,11 @@ function updateAnimals(dt) {
     // a swing of the hand, a ball or a crash nearby frightens them; a still hand does not
     const pv = pointer.active ? Math.hypot(pointerVel().x, pointerVel().y) : 0, sy = (a.by ?? surfY(clamp(a.x, 0, W), a.row)) - 10 * s
     const near = pointer.active && Math.hypot(pointer.x - a.x, pointer.y - sy) < 110 * s && pv > 620 * s
-    const ball = balls.some((b) => !b.dead && Math.hypot(b.vx, b.vy) > 330 * s && Math.hypot(b.x - a.x, b.y - sy) < 150 * s), crash = scareAt && Math.abs(scareAt - a.x) < 260 * s
-    if ((near || ball || crash || shakeT > 1) && a.state !== 'flee') flee(a, near ? pointer.x : scareAt || a.x - 1)
+    const ball = balls.find((b) => !b.dead && Math.hypot(b.vx, b.vy) > 330 * s && Math.hypot(b.x - a.x, b.y - sy) < 150 * s), crash = scareAt && Math.abs(scareAt - a.x) < 260 * s
+    if ((near || ball || crash || shakeT > 1) && a.state !== 'flee') flee(a, near ? pointer.x : ball ? ball.x : scareAt || a.x - 1)
+    hitAnimal(a, S)
+    a.snowy = Math.max(0, (a.snowy || 0) - dt); a.stun = Math.max(0, (a.stun || 0) - dt)
+    if (a.jump > 0 || a.jumpV > 0) { a.jumpV -= 1500 * s * dt; a.jump = Math.max(0, (a.jump || 0) + a.jumpV * dt); a.x += a.push * dt; if (!a.jump) { a.jumpV = 0; if (!S.bird) addPuff({ x: a.x, y: surfY(clamp(a.x, 0, W), a.row), r: 5 * s, R: 22 * s, sq: 0.4, life: 0.7, a: 0.45, row: a.row + 3 }) } }
     a.mood = Math.max(0, (a.mood || 0) - dt)
     if (S.bird) stepBird(a, dt)
     else stepBeast(a, S, dt)
@@ -3825,6 +3862,29 @@ function updateAnimals(dt) {
     if (a.gone) { a.wings?.free(); animals.splice(i, 1) }
   }
   scareAt = null
+}
+// A snowball bursts on it: it is knocked into a hop with snow on its coat, and then it runs for it.
+function hitAnimal(a, S) {
+  if (a.hitT > t || a.x < 0 || a.x > W) return
+  const L = animalScale(a), cx = a.x, cy = (a.by ?? surfY(a.x, a.row)) - (a.jump || 0) - L * (S.bird ? 0.5 : 0.8), R = L * (S.bird ? 0.75 : 0.85)
+  for (const b of balls) {
+    const v = Math.hypot(b.vx, b.vy)
+    if (b.dead || b.held || linked(b) || v < 240 * s || Math.hypot((b.x - cx) * 0.8, b.y - cy) > R + b.r * 0.85) continue
+    if (b.onG && Math.abs(b.row - a.row) > 26 * s) continue
+    const dir = Math.sign(b.vx) || (cx < b.x ? -1 : 1), x = lerp(b.x, cx, 0.5), y = lerp(b.y, cy, 0.5)
+    splash(x, y, -dir * 0.8, -0.6, Math.min(b.r, 6 * u), Math.max(v, 500 * s), false, a.row + 4)
+    for (let k = 0; k < 3; k++) addPuff({ x: x + rand(-0.3, 0.3) * L, y: y + rand(-0.3, 0.3) * L, r: L * 0.25, R: L * rand(0.7, 1.1), vx: dir * rand(20, 80) * s, vy: -rand(10, 40) * s, life: rand(0.6, 1.1), a: 0.75, row: a.row + 5 })
+    addSnow(b.x, a.row, ballVolume(radiusW(b)) * 0.35, radiusW(b) * 2)
+    if (b.r < 6 * u) b.dead = true; else { b.vx *= 0.4; b.vy *= 0.5 }
+    a.hitT = t + 0.6; a.snowy = 5; a.stun = S.bird ? 0 : 0.34; a.boost = 1.45; a.push = dir * clamp(v * 0.16, 60 * s, 190 * s); a.jumpV = (S.bird ? 120 : 270) * s; a.jump = 0.01; a.lean = dir
+    a.dabs = Array.from({ length: 6 }, () => [rand(-0.42, 0.42), rand(S.bird ? 0.35 : 0.72, S.bird ? 0.75 : 1.02), rand(0.05, 0.11)])
+    Sound.splat(clamp(v / (1300 * s), 0.3, 0.9), a.x); buzz(15)
+    flee(a, a.x - dir)
+    a.sp = 0
+    const m = balls.filter(settled).sort((p, q) => Math.abs(p.x - a.x) - Math.abs(q.x - a.x))[0]
+    if (m && Math.abs(m.x - a.x) < W * 0.5) { const fx = fxOf(m); fx.gaze = () => ({ x: a.x, y: a.by ?? a.row }); fx.gazeT = t + 3 }
+    return
+  }
 }
 function flee(a, from) {
   a.state = 'flee'; a.T = 0; a.wantSit = 0; a.wantHY = 0; a.wantHT = 0; a.food = null; a.stay = 0
@@ -3841,7 +3901,7 @@ function stepBeast(a, S, dt) {
   if (moving && a.to) {
     const dx = a.to.x - a.x, dr = a.to.row - a.row, d = Math.hypot(dx, dr / squashAt(a.row))
     if (d > 5 * s) {
-      want = run ? 3.6 : Math.min(1, 0.25 + d / (40 * s))
+      want = a.stun > 0 ? 0 : run ? 3.6 * (a.boost || 1) : Math.min(1, 0.25 + d / (40 * s))
       const pace = S.walk * a.sp * s * scaleAt(a.row), burst2 = S.hop ? 0.35 + 1.3 * Math.max(0, Math.sin(a.phase * TAU)) : 1
       a.x += (dx / d) * pace * burst2 * dt; a.row = clamp(a.row + (dr / d) * pace * burst2 * dt, H * 0.75, H * 0.95)
       a.want = dx > 0 ? 0 : Math.PI
@@ -3871,7 +3931,7 @@ function stepBeast(a, S, dt) {
       }
     }
   }
-  a.sp += (want - a.sp) * (1 - Math.exp(-dt * (want > a.sp ? 3.2 : 5)))
+  a.sp += (want - a.sp) * (1 - Math.exp(-dt * (want > a.sp ? (a.boost ? 6 : 3.2) : 5)))
   if (a.want !== undefined) a.face += (a.want - a.face) * (1 - Math.exp(-dt * 5))
   a.slant = (a.slant || 0) * Math.exp(-dt * (moving ? 0.4 : 3))
   // steps: the phase turns with the ground covered, and each footfall presses the snow
@@ -3918,16 +3978,18 @@ function stepBird(a, dt) {
   }
   if (a.want !== undefined) a.face += (a.want - a.face) * (1 - Math.exp(-dt * 8))
 }
-const animalScratch = {}
+const animalScratch = {}, scale3x = (q) => [q, 0, 0, 0, q, 0, 0, 0, q * 0.6]
 function showAnimals() {
   for (const a of animals) {
     if (a.x < -0.12 * W || a.x > 1.12 * W) continue
     poseAnimal(a)
     if (a.fly) { const m = new Mesh(); openWings(m, a); if (a.wings) a.wings.set(m); else a.wings = m.build() }
-    const k = animalScale(a), gy = surfY(clamp(a.x, 0, W), a.row), hgt = a.by === undefined ? 0 : Math.max(0, gy - a.by), y = a.by ?? gy + 1.2 * s * scaleAt(a.row)
-    const o = { x: a.x, y, row: a.row, k, rot: rot3(0, a.face - Math.sin(a.face) * 0.4 - (a.slant || 0) * 0.5 * Math.cos(a.face), 0), h: hgt, contact: hgt > 4 ? 0 : k * 0.4 }
+    const k = animalScale(a), gy = surfY(clamp(a.x, 0, W), a.row), up = a.jump || 0, hgt = (a.by === undefined ? 0 : Math.max(0, gy - a.by)) + up, y = (a.by ?? gy + 1.2 * s * scaleAt(a.row)) - up, tip = up ? a.lean * Math.min(0.42, up / (26 * s) * 0.42) : 0
+    a.tip = tip
+    const o = { x: a.x, y, row: a.row, k, rot: mul3(spin(tip), rot3(0, a.face - Math.sin(a.face) * 0.4 - (a.slant || 0) * 0.5 * Math.cos(a.face), 0)), h: hgt, contact: hgt > 4 ? 0 : k * 0.4 }
     extras.push({ row: a.row, draw() {
       rigDraw(a, o); if (a.fly) drawMesh(a.wings, { ...o, twoSided: true })
+      if (a.snowy > 0) for (const [dx, dy, r] of a.dabs) drawMesh(M.ballSmall[0], { ...o, k: 1, off: scale3(apply3(o.rot, [dx, dy - 0.05, (Math.cos(a.face) < 0 ? -1 : 1) * 0.17]), k), rot: scale3x(k * r * Math.min(1, a.snowy)) })
       const f = RIGS[a.kind].fur
       if (!shadowPass && k * dpr * view.z > 14) for (let q = 1; q <= 5; q++) rigDraw(a, { ...o, shell: q * f / 5 * 1.6, fur: 0.26 + q * 0.09, furScale: 2.2 }, true)
     }, flat: (g) => flatAnimal(g, a, o) })
@@ -4227,7 +4289,8 @@ const tapThing = (p) => { if (catchRare(p)) return true; if (overSled(p.x, p.y))
 function moreKeys(k) {
   const i = k === '0' ? 9 : +k - 1, all = Object.keys(TOOLS)
   if (i >= 0 && i < all.length) setTool(all[i])
-  else if (k === 'g') setLook(flatLook ? '3d' : '2d')
+  else if (k === 'i') togglePanel('items')
+  else if (k === 'g') { if (flatLook) askLook(); else setLook('2d') }
   else if (k === 'j') { togglePanel('book'); if (openPanel === 'book') drawBook() } else if (k === 'p') setPhoto(!photo.on)
   else if (k === 'r') setRelax(!relax)
 }
@@ -5537,13 +5600,9 @@ function flatHouse(g) {
 }
 
 /* --- snowballs --- */
-// Marks on a ball turn with it, so that rolling shows.
+// The slightly uneven outline turns with the ball; its face is plain, soft snow.
 const FL_BUMPS = Array.from({ length: 6 }, (_, v) => { const r = rng(60 + v); return Array.from({ length: 18 }, () => 1 + (r() - 0.5) * 0.055) })
-const FL_MARKS = Array.from({ length: 6 }, (_, v) => {
-  const r = rng(80 + v)
-  return Array.from({ length: 13 }, (_, i) => { const y = 1 - 2 * (i + 0.5) / 13, a = i * 2.4 + r(), q = Math.sqrt(1 - y * y), p = [Math.cos(a) * q, y, Math.sin(a) * q], e = r() * TAU, l = 0.10 + 0.13 * r(), tx = norm3(cross3(Math.abs(y) > 0.9 ? [1, 0, 0] : [0, 1, 0], p)), d = add3(scale3(tx, Math.cos(e) * l), scale3(cross3(p, tx), Math.sin(e) * l)); return [norm3(sub3(p, d)), norm3(add3(p, scale3(cross3(p, d), 0.35))), norm3(add3(p, d))] })
-})
-function flatBall(g, x, y, r, b, dent = 0, face = false) {      // face: keep the front clear
+function flatBall(g, x, y, r, b, dent = 0) {
   const m = b.rot, B = FL_BUMPS[b.v % 6], n = B.length, a0 = Math.atan2(-m[3], m[0]), k = clamp(Math.hypot(m[0], m[3]), 0, 1)
   g.save(); g.translate(x, y); g.scale(r * (1 + dent), r * (1 - dent))
   g.fillStyle = FLS.ball; g.beginPath()
@@ -5555,23 +5614,26 @@ function flatBall(g, x, y, r, b, dent = 0, face = false) {      // face: keep th
   }
   g.closePath(); g.fill()
   g.strokeStyle = FP.css.edge; g.lineWidth = Math.min(0.09, 1.1 * Math.max(0.8, s) / r); g.stroke()
-  if (r > 7 * s) {
-    const X = (p) => m[0] * p[0] + m[1] * p[1] + m[2] * p[2], Y = (p) => -(m[3] * p[0] + m[4] * p[1] + m[5] * p[2])
-    g.strokeStyle = FP.css.mark; g.lineWidth = 0.045; g.lineCap = 'round'; g.beginPath()
-    for (const q of FL_MARKS[b.v % 6]) if (m[6] * q[1][0] + m[7] * q[1][1] + m[8] * q[1][2] > 0.22 && !(face && X(q[1]) ** 2 + Y(q[1]) ** 2 < 0.62)) { g.moveTo(X(q[0]), Y(q[0])); g.quadraticCurveTo(X(q[1]), Y(q[1]), X(q[2]), Y(q[2])) }
-    g.stroke()
-  }
   g.restore()
 }
 // fallen snow on top: a soft dome that hugs the ball
-function flCap(g, x, y, r, cap) {
+function flCap(g, x, y, r, cap, wide = 0) {      // wide: shoulders, where another ball covers the middle
   if (cap < 0.6) return
-  const k = clamp(cap / (r * 0.20), 0, 1), a = lerp(0.45, 0.95, k), q = r * 1.01, x1 = Math.sin(a) * q, y1 = -Math.cos(a) * q, top = -r - cap * 0.9
+  const k = clamp(cap / (r * 0.20), 0, 1), a = lerp(0.45, 0.95, k) + wide * k, q = r * 1.01, x1 = Math.sin(a) * q, y1 = -Math.cos(a) * q, top = -r - cap * 0.9
   g.save(); g.translate(x, y)
   const dome = () => { g.beginPath(); g.moveTo(-x1, y1); g.bezierCurveTo(-x1 * 0.80, y1 + (top - y1) * 0.85, -x1 * 0.45, top, 0, top); g.bezierCurveTo(x1 * 0.45, top, x1 * 0.80, y1 + (top - y1) * 0.85, x1, y1); g.quadraticCurveTo(x1 * 0.72, y1 + r * 0.10 * k, x1 * 0.42, y1 - r * 0.02); g.quadraticCurveTo(x1 * 0.10, y1 + r * 0.09 * k, -x1 * 0.22, y1 - r * 0.02); g.quadraticCurveTo(-x1 * 0.62, y1 + r * 0.11 * k, -x1, y1) }
   g.translate(-r * 0.015, r * 0.035); g.fillStyle = FP.css.crease; dome(); g.fill()
   g.translate(r * 0.015, -r * 0.035); g.fillStyle = FP.css.lite; dome(); g.fill()
   g.restore()
+}
+// snow on a hat: w and y in head radii, h in pixels
+function flHatSnow(g, id, R, cap) {
+  const q = HAT_SNOW[id]
+  if (!q || cap < 0.6) return
+  const h = Math.min(cap * 0.8, R * 0.17), k = Math.min(1, h / (R * 0.10)), heap = (x, y, w, t) => { for (const [d, c] of [[R * 0.035, FP.css.crease], [0, FP.css.lite]]) { g.fillStyle = c; g.beginPath(); g.moveTo(x - w, y + d); g.bezierCurveTo(x - w * 0.95, y - t + d, x - w * 0.45, y - t * 1.25 + d, x, y - t * 1.2 + d); g.bezierCurveTo(x + w * 0.5, y - t * 1.3 + d, x + w * 0.98, y - t * 0.9 + d, x + w, y + d); g.quadraticCurveTo(x, y + R * 0.07 + d, x - w, y + d); g.fill() } }
+  heap((q[3] || 0) * R, -q[0] * R + R * 0.03, q[1] * R * (0.6 + 0.4 * k), h)
+  if (id === 'top' || id === 'bowler') for (const sd of [-1, 1]) heap(sd * R * 1.0, -R * 0.63, R * 0.19 * k, h * 0.6)
+  if (id === 'straw') for (const sd of [-1, 1]) heap(sd * R * 1.12, -R * 0.52, R * 0.27 * k, h * 0.6)
 }
 function flatLoose(g, b) {
   const q = squashAt(b.row), cut = !b.air && !b.lifted && flatBury(g, b.x - b.r, b.x + b.r, b.row + b.r * 0.2 * q, b.y + b.r, b.r * 1.9 * q)
@@ -5796,24 +5858,25 @@ function flatSnowman(g, base) {
   // the balls, with a little shade where one rests on another
   for (let i = 0; i < n; i++) {
     const b = chain[i], c = chain[i + 1]
-    flatBall(g, b.x, b.y, b.r, b, b.dent || 0, !c)
+    flatBall(g, b.x, b.y, b.r, b, b.dent || 0); if (c) flCap(g, b.x, b.y, b.r, b.cap, 0.28)
     if (c) { const k = Math.min(b.r, c.r); g.save(); g.beginPath(); g.arc(b.x, b.y, b.r * 0.97, 0, TAU); g.clip(); g.fillStyle = FP.css.crease; g.beginPath(); g.ellipse(c.x - k * 0.05, c.y + c.r * 0.86, k * 0.86, k * 0.30, 0, 0, TAU); g.fill(); g.restore() }
   }
-  if (kind === 'cosmin') flatTag(g, base)
-  else for (const k of kind === 'baby' ? [0] : [-1, 0, 1]) { const x = arm.x + (look.x * 0.09 + Math.sin(turn)) * arm.r, y = arm.y + (k * 0.34 + 0.04) * arm.r; g.fillStyle = flatInk('#2f2a48'); g.beginPath(); g.arc(x, y, Math.max(1, arm.r * 0.075), 0, TAU); g.fill(); g.fillStyle = 'rgba(255,255,255,0.35)'; g.beginPath(); g.arc(x + arm.r * 0.02, y - arm.r * 0.025, arm.r * 0.022, 0, TAU); g.fill() }
+  if (kind !== 'cosmin' && kind !== 'flip') for (const k of kind === 'baby' ? [0] : [-1, 0, 1]) { const x = arm.x + (look.x * 0.09 + Math.sin(turn)) * arm.r, y = arm.y + (k * 0.34 + 0.04) * arm.r; g.fillStyle = flatInk('#2f2a48'); g.beginPath(); g.arc(x, y, Math.max(1, arm.r * 0.075), 0, TAU); g.fill(); g.fillStyle = 'rgba(255,255,255,0.35)'; g.beginPath(); g.arc(x + arm.r * 0.02, y - arm.r * 0.025, arm.r * 0.022, 0, TAU); g.fill() }
   // head, then what it wears
-  const hx = top.x, hy = top.y, tilt = look.x * 0.05, hatted = wear.hat && wear.hat !== 'none' && kind !== 'cosmin'
+  const hx = top.x, hy = top.y, tilt = look.x * 0.05, hatted = wear.hat && wear.hat !== 'none'
   if (wear.neck && wear.neck !== 'none' && top.below) {
     // laid where this head meets this chest, whatever their sizes
     const p = top.below, B = p.r / R, D = Math.hypot(hx - p.x, hy - p.y) / R, yn = clamp((1 + D * D - B * B) / (2 * D), 0.15, 0.96), k = clamp((Math.sqrt(1 - yn * yn) + 0.24) / 0.82, 0.62, 1.7), kv = Math.min(k, 1.25), v = (base.vx || 0) / s
     flTail = [wd * 0.16 + Math.sin(t * 2.6 + base.x) * 0.06 - clamp(v / 2600, -0.3, 0.3), wd * 0.34 + Math.sin(t * 3.1 + 1 + base.x) * 0.09 - clamp(v / 1500, -0.6, 0.6)]
     g.save(); g.translate(hx, hy + (yn - 0.80 * kv) * R); g.scale(k, kv); flatWear(g, 'neck', wear.neck, DYES[wear.neckC ?? 0], look.x * R * 0.04, 0, R); g.restore()
   }
+  if (kind) flatTag(g, signBall(base), SIGNS[kind])        // over the end of the scarf
   g.save(); g.translate(hx, hy); g.rotate(tilt * 0.6)
+  if (!hatted || !HAT_SNOW[wear.hat]) flCap(g, 0, 0, R, top.cap)
   flatFace(g, R, look, { blink: clamp(blink, 0, 1), happy: fx.happy > 0 && !(fx.hurt > 0), hurt: fx.hurt > 0, kind, turn, face: wear.face })
   if (hatted) flatWear(g, 'hat', wear.hat, DYES[wear.hatC ?? 0], look.x * R * 0.05, look.y * R * 0.03, R, tilt)
   else if (kind === 'baby') { g.lineCap = 'round'; for (const [c, w] of [[2, 0.20], [0, 0.12]]) { g.strokeStyle = FP.css.ball[c]; g.lineWidth = R * w; g.beginPath(); g.moveTo(-R * 0.08, -R * 0.94); g.bezierCurveTo(-R * 0.16, -R * 1.42, R * 0.46, -R * 1.52, R * 0.40, -R * 1.20); g.bezierCurveTo(R * 0.36, -R * 1.02, R * 0.12, -R * 1.10, R * 0.20, -R * 1.24); g.stroke() } }
-  if (!hatted || wear.hat === 'muffs') flCap(g, 0, 0, R, top.cap)
+  if (hatted) flHatSnow(g, wear.hat, R, top.cap)
   g.restore()
   // in the hands
   const [tx, ty] = tips[1]
@@ -5824,11 +5887,11 @@ function flatSnowman(g, base) {
   if (cut) g.restore()
   if (wear.face === 'pipe' && !settings.paused && Math.random() < 0.02) addPuff({ x: hx + R * 0.72, y: hy + R * 0.28 - fx.hop, r: R * 0.05, R: R * 0.45, grow: 0.7, life: 2.6, a: 0.35, c: [0.5, 0.52, 0.55], rise: 22 * s, drag: 1.2, row: row + 3 })
 }
-function flatTag(g, b) {
-  const z = Math.max(8, b.r * 0.30), w = 4.35 * z, h = z * 1.46
+function flatTag(g, b, name) {
+  const wide = 0.58 * name.length + 0.9, z = Math.min(Math.max(9, b.r * 0.30), b.r * 1.9 / wide), w = wide * z, h = z * 1.46
   g.save(); g.translate(b.x, b.y - b.r * 0.02); g.rotate(-0.03)
   g.fillStyle = flatInk('#ffd98a', 0.6); flBox(g, -w / 2, -h / 2, w, h, z * 0.35); g.fill(); g.strokeStyle = flatInk('#8a5a2b', 0.6); g.lineWidth = Math.max(1, z * 0.12); g.stroke()
-  g.font = `800 ${z}px Nunito, 'Trebuchet MS', sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#3a2418'; g.fillText('Cosmin', 0, z * 0.06); g.restore()
+  g.font = `800 ${z}px Nunito, 'Trebuchet MS', sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#3a2418'; g.fillText(name, 0, z * 0.06, w - z * 0.5); g.restore()
 }
 
 /* --- small lights, warm pools, flakes and powder --- */
@@ -6208,13 +6271,16 @@ const FP_BIRDK = { robin: 1.12, owl: 1 }
 function flatAnimal(g, a, o) {
   const x = a.x, c = Math.cos(a.face), dir = c >= 0 ? 1 : -1, L = o.k
   if (o.h < 40 * s) flatShadow(g, x, a.row, L * (a.kind === 'robin' ? 0.55 : a.kind === 'owl' ? 0.5 : 0.75), 0.30 * (1 - o.h / (40 * s)))
+  if (a.tip) { g.save(); g.translate(x, o.y); g.rotate(a.tip); g.translate(-x, -o.y) }
   if (a.kind === 'owl') { fpAt(g, x, o.y, L); fpOwl(g, a, dir) }
   else {
     fpAt(g, x, o.y, L * (FP_BIRDK[a.kind] || 1), dir * Math.max(0.5, Math.abs(c)))      // thinner while it turns round
     if (a.kind === 'robin') fpRobin(g, a)
     else if (a.Q) fpBeast(g, a, dir)
   }
+  if (a.snowy > 0) for (const [dx, dy, r] of a.dabs) { const q = r * Math.min(1, a.snowy); fpOval(g, dx + 0.02, dy - 0.03, q * 1.25, q, FP.css.ball[2]); fpOval(g, dx, dy, q * 1.25, q, FP.css.ball[0]) }
   g.restore()
+  if (a.tip) g.restore()
 }
 
 /* --- food --- */
@@ -6701,7 +6767,7 @@ function syncUI() {
   syncMore()
 }
 for (const [k, el] of Object.entries(inputs)) el.addEventListener('input', () => { settings[k] = +el.value; syncUI() })
-const PANELS = { menu: ['panel', 'fab'], book: ['book', 'bookBtn'], dress: ['wardrobe', null] }
+const PANELS = { menu: ['panel', 'fab'], book: ['book', 'bookBtn'], dress: ['wardrobe', null], items: ['dock', 'itemBtn'] }
 let openPanel = null
 function setPanel(id) {
   openPanel = id
@@ -6709,6 +6775,7 @@ function setPanel(id) {
 }
 const togglePanel = (id) => setPanel(openPanel === id ? null : id)
 $('fab').addEventListener('click', () => togglePanel('menu'))
+$('itemBtn').addEventListener('click', () => togglePanel('items'))
 $('newman').addEventListener('click', addSnowman)
 $('shake').addEventListener('click', () => shake(1))
 $('pause').addEventListener('click', () => { settings.paused = !settings.paused; syncUI() })
@@ -6732,7 +6799,7 @@ addEventListener('keydown', (e) => {
   else if (k === 'h') ui.classList.toggle('off')
   else if (k === 'b') { settings.music = !settings.music; syncUI() }
   else if (k === 'm') togglePanel('menu')
-  else if (k === 'escape') { if (!leaveModes()) setPanel(null) }
+  else if (k === 'escape') { if (!$('ask').hidden) $('ask').hidden = true; else if (!leaveModes()) setPanel(null) }
   else moreKeys(k)
 })
 
@@ -6749,7 +6816,11 @@ function setLook(id) {
   if (on) flatResize(); else { snowStale = 2; hillsDirty = true; for (const tr of trees) tr.dirty = true }
   if (F_h) { dirtyRow.fill(1); uploadField() }
 }
-$('look3').addEventListener('click', () => setLook('3d'))
+// 3D is the heavier look: say so before switching
+function askLook() { if (!flatLook) return; $('ask').hidden = false; $('askNo').focus() }
+$('askNo').addEventListener('click', () => { $('ask').hidden = true })
+$('askYes').addEventListener('click', () => { $('ask').hidden = true; setLook('3d') })
+$('look3').addEventListener('click', askLook)
 $('look2').addEventListener('click', () => setLook('2d'))
 const MINSCALE = MOBILE ? 0.5 : 0.62
 const scaleNow = () => renderScale
@@ -6785,7 +6856,7 @@ function snapPlace() {
   return {
     fresh: pack8(F_fresh, H * 0.25), packed: pack8(F_packed, H * 0.25), mark: pack8(F_mark, 1), roof: Array.from(roofSnow, (v) => +v.toFixed(2)),
     loads: trees.map((tr) => tr.load.map((v) => +v.toFixed(2))),
-    balls: live.map((b) => ({ x: +(b.x / W).toFixed(4), w: +(b.row / H).toFixed(4), r: +(b.r / u).toFixed(2), below: b.below ? live.indexOf(b.below) : -1, off: +(b.off / u).toFixed(2), wear: b.below ? undefined : b.wear || undefined, cosmin: b.cosmin ? 1 : 0, v: b.v })),
+    balls: live.map((b) => ({ x: +(b.x / W).toFixed(4), w: +(b.row / H).toFixed(4), r: +(b.r / u).toFixed(2), below: b.below ? live.indexOf(b.below) : -1, off: +(b.off / u).toFixed(2), wear: b.below ? undefined : b.wear || undefined, cosmin: b.cosmin ? 1 : 0, v: b.v, cap: b.cap > 1 ? +(b.cap / u).toFixed(2) : undefined })),
   }
 }
 function restorePlace(d) {
@@ -6794,7 +6865,7 @@ function restorePlace(d) {
   if (d.fresh) { unpack8(d.fresh, F_fresh, H * 0.25); unpack8(d.packed, F_packed, H * 0.25); unpack8(d.mark, F_mark, 1); dirtyRow.fill(1) }
   if (d.roof?.length === ROOF_N) roofSnow.set(d.roof)
   if (d.loads?.length === trees.length) trees.forEach((tr, i) => { if (d.loads[i]?.length === 4) tr.load = d.loads[i].slice(); tr.dirty = true })
-  const made = (d.balls || []).map((o) => { const b = newBall(o.x * W, 0, o.r * u, clamp((o.w || 0.87) * H, PLAY.top, PLAY.bottom)); b.off = (o.off || 0) * u; if (o.v !== undefined) b.v = o.v; b.wear = o.wear || null; return b })
+  const made = (d.balls || []).map((o) => { const b = newBall(o.x * W, 0, o.r * u, clamp((o.w || 0.87) * H, PLAY.top, PLAY.bottom)); b.off = (o.off || 0) * u; if (o.v !== undefined) b.v = o.v; b.cap = (o.cap || 0) * u; b.wear = o.wear || null; return b })
   ;(d.balls || []).forEach((o, i) => { if (o.below >= 0 && made[o.below]) { made[i].below = made[o.below]; made[o.below].above = made[i] } })
   for (const b of made) if (!b.below) { b.bed = bedAt(b); b.y = floorY(b); b.onG = true; if (b.above) { b.wear ??= randomOutfit(); layoutChain(b) } }
   ;(d.balls || []).forEach((o, i) => { if (o.cosmin) made[i].cosmin = true })
@@ -6803,7 +6874,7 @@ function restorePlace(d) {
 function snapshot() {
   stash[settings.place] = snapPlace()
   const { paused, ...keep } = settings
-  return { v: 2, settings: keep, places: stash, windows: windowsOn, dayT, talk: talkUsed, ...saveMore() }
+  return { v: 2, look: 1, settings: keep, places: stash, windows: windowsOn, dayT, talk: talkUsed, ...saveMore() }
 }
 function restore(d) {
   try {
@@ -6816,6 +6887,7 @@ function restore(d) {
     }
     if (d.v !== 2) return false
     for (const k of Object.keys(settings)) if (d.settings && k in d.settings && typeof d.settings[k] === typeof settings[k]) settings[k] = d.settings[k]
+    if (!d.look) settings.look = '2d'        // saved before 2D became the usual look
     if (!PLACES[settings.place]) settings.place = 'cabin'
     if (!TIME_NAMES[settings.time]) settings.time = 'night'
     if (!WEATHER_NAMES[settings.weather]) settings.weather = 'auto'
@@ -6907,7 +6979,7 @@ function boot(data) {
   requestAnimationFrame(() => setTimeout(() => { try { start(data) } catch (err) { showError(err); $('veil').classList.remove('on') } }, 30))
 }
 function start(data) {
-  finishPrograms(); buildModels(); makeNameTag(); makeFlakeTex(); buildMore()
+  finishPrograms(); buildModels(); nameTag('cosmin'); makeFlakeTex(); buildMore()
   if (!data || !data.v) data = loadLocal()
   restore(data)
   chips('times', TIME_NAMES, 'time'); chips('weathers', WEATHER_NAMES, 'weather', () => { weatherT = 20 })

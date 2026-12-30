@@ -26,7 +26,7 @@
 - 📷 **Relax** or take photos under the northern lights
 - 🏔 **Visit** the cabin, a frozen lake, a sledding hill and an old forest
 - 🌗 **Choose** the time of day, the weather, the wind and how fast the snow piles up, from off to heavy
-- 🎨 **Switch** between two looks at any moment: realistic 3D or drawn 2D
+- 🎨 **Switch** between two looks at any moment: drawn 2D or realistic 3D
 - 🤫 **Discover** a few hidden surprises
 
 ## Controls
@@ -38,7 +38,7 @@
 | Break a ball | Double-tap or right-click | |
 | Shake a tree, switch a window light | Tap it | |
 | Catch a rare crystal | Tap the flake that glints | |
-| Pick a tool | Buttons at the bottom | `1` to `9`, `0` |
+| Pick an item | Hand button at the bottom | `I`, or `1` to `9` and `0` |
 | Journal, photo mode, relax mode | Book button, menu | `J`, `P`, `R` |
 | Switch between 2D and 3D | Graphics, in the menu | `G` |
 | New snowman | | `N` |
