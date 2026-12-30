@@ -5561,11 +5561,14 @@ function flatShine(g) {
 // Things sunk in the snow are hidden by whatever lies in front of them. Clips to what still shows;
 // returns whether a g.restore() is owed. reach: how far in front to look, in rows.
 const flLip = new Float32Array(33)
+// On the sledding hill the crest hides what stands behind it: the highest snow on screen in front of a row.
+const flCrest = (x, row) => { let m = 1e9; if (place.hill) for (let k = 1; k <= 5; k++) { const y = flSurf(x, row + H * 0.022 * k); if (y < m) m = y } return m }
 function flatBury(g, x0, x1, row, yb, reach) {
   const n = clamp(Math.ceil((x1 - x0) / (field.CW * 2.5)), 4, 32); let any = false
   for (let i = 0; i <= n; i++) {
     const x = lerp(x0, x1, i / n); let m = 1e9
     for (let k = 1; k <= 5; k++) { const y = flSurf(x, Math.min(field.bottom, row + reach * k * 0.2)); if (y < m) m = y }
+    if (row < H * 0.80) m = Math.min(m, flCrest(x, row))
     flLip[i] = m; if (m < yb - 0.6) any = true
   }
   if (!any) return false
@@ -5696,7 +5699,7 @@ function flatTree(g, tr) {
   }
   const { c } = tr.flat, h = tr.tall, y = treeY(tr) - tr.foot, sway = tr.sway + windPx * 0.012 * (tr.h / (60 * u)) + Math.sin(t * 0.9 + tr.ph) * tr.h * 0.0022 * (1 + Math.abs(windPx) / (50 * s))
   tr.lean = sway
-  const cut = flatBury(g, tr.x - h * 0.10, tr.x + h * 0.10, tr.row, y + h * 0.05, 9 * s)
+  const wide = place.hill ? 0.44 : 0.10, cut = flatBury(g, tr.x - h * wide, tr.x + h * wide, tr.row, y + h * 0.05, 9 * s)
   g.save(); g.transform(1, 0, -sway / h, 1, tr.x, y); g.drawImage(c, -c.cw / 2, -h * 1.06, c.cw, c.ch); g.restore()
   if (cut) g.restore()
 }
@@ -6185,7 +6188,7 @@ const flPush = (row, kind, o) => { const it = flPool[flItems.length] ??= { row: 
 const flByRow = (a, b) => a.row - b.row, flByGlow = (a, b) => a[6] - b[6]
 function flatGlows(g, row, from) {
   let i = from
-  for (; i < flGlowList.length && flGlowList[i][6] <= row; i++) { const q = flGlowList[i], halo = (q[7] ?? 1) >= 0.8; flLight(g, q[0], q[1], q[2], q[3], q[4], q[5] * (halo ? 0.42 : 0.95), halo ? 0.55 : 1) }
+  for (; i < flGlowList.length && flGlowList[i][6] <= row; i++) { const q = flGlowList[i], halo = (q[7] ?? 1) >= 0.8; if (place.hill && q[6] < H * 0.80 && q[1] > flCrest(q[0], q[6])) continue; flLight(g, q[0], q[1], q[2], q[3], q[4], q[5] * (halo ? 0.42 : 0.95), halo ? 0.55 : 1) }
   g.globalAlpha = 1
   return i
 }
@@ -6216,7 +6219,7 @@ function drawFlat() {
   bindTex(1, FLG.tex); flGl.tex(-field.CW / 4, FLG.y0, field.GX * field.CW, FLG.h)
   if (fog > 1.05) flHazeBand(flGl, H * 0.60, H * 0.86, 0.75 * smooth(1.05, 2.4, fog))
   // shadows lie on the snow before anything stands on it
-  for (const tr of trees) flatShadow(flGl, tr.x - tr.tall * 0.12, tr.row, tr.tall * (tr.kind === 'birch' ? 0.15 : 0.24), tr.kind === 'birch' ? 0.7 : 0.95)
+  for (const tr of trees) if (flCrest(tr.x, tr.row) > flSurf(tr.x, tr.row) - 4 * s) flatShadow(flGl, tr.x - tr.tall * 0.12, tr.row, tr.tall * (tr.kind === 'birch' ? 0.15 : 0.24), tr.kind === 'birch' ? 0.7 : 0.95)
   if (house) flatShadow(flGl, FLH.x - 2.5 * house.kk, FLH.row - 2, 15 * house.kk, 1)
   for (const b of balls) {
     if (b.dead || b.below) continue
@@ -6507,7 +6510,7 @@ function fpOwl(g, a, dir) {
 }
 const FP_BIRDK = { robin: 1.12, owl: 1 }
 function flatAnimal(g, a, o) {
-  const x = a.x, c = Math.cos(a.face), dir = c >= 0 ? 1 : -1, L = o.k
+  const x = a.x, c = Math.cos(a.face), dir = c >= 0 ? 1 : -1, L = o.k, cut = place.hill && o.h < 4 && a.row < H * 0.80 && flatBury(g, x - L * 1.2, x + L * 1.2, a.row, o.y, 2 * s)
   if (o.h < 40 * s) flatShadow(g, x, a.row, L * (a.kind === 'robin' ? 0.55 : a.kind === 'owl' ? 0.5 : 0.75), 0.30 * (1 - o.h / (40 * s)))
   if (a.tip) { g.save(); g.translate(x, o.y); g.rotate(a.tip); g.translate(-x, -o.y) }
   if (a.kind === 'owl') { fpAt(g, x, o.y, L); fpOwl(g, a, dir) }
@@ -6519,6 +6522,7 @@ function flatAnimal(g, a, o) {
   if (a.snowy > 0) for (const [dx, dy, r] of a.dabs) { const q = r * Math.min(1, a.snowy); fpOval(g, dx + 0.02, dy - 0.03, q * 1.25, q, FP.css.ball[2]); fpOval(g, dx, dy, q * 1.25, q, FP.css.ball[0]) }
   g.restore()
   if (a.tip) g.restore()
+  if (cut) g.restore()
 }
 
 /* --- food --- */

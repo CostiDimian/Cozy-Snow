@@ -7,6 +7,7 @@ A canvas snow simulator with snowballs and snowmen, published to GitHub Pages an
 - **`cozy-snow.html` is the game.** Make all changes here. It is one self-contained file (HTML, CSS, JS) with numbered section comments; the header comment of the script lists the sections. It is one game with two looks, chosen by `settings.look`; 2D is the default, and switching to 3D asks first (`askLook`). `'3d'` draws with WebGL 2, `'2d'` draws the same scene as an illustration (`drawFlat`). In 2D, WebGL puts the picture together (sky, hills, snow, shadows, puffs and flakes, through `flGl`, a small stand-in for a 2D context), and characters and things are drawn on a hidden 2D canvas laid over the snow. Everything stands on a "row" (the screen y of its ground patch), which is also its depth. Snow is a 2D height map (`F_fresh`, `F_packed`, `F_mark`): change it with `brush`, `carve`, `addSnow` and `takeSnow`.
 - Objects join the scene through hooks: push `{ row, draw(), flat(g) }` to `extras` every frame (`draw` for 3D, `flat` for 2D: anything new needs both), per-frame logic to `stepHooks`, lights to `lampHooks` and `glows`. Anything worth counting calls `event(name)`, which drives the quests.
 - Snow work is limited to what was touched: `brush` wakes a stretch of a row (`wake`), the rest is swept slowly. `depthCap` is where snow stops building up; `F_room` keeps the cabin front and the lake ice clear. The camera stands still (`liftGoal` is constant), so that snow is seen to rise; `field.bottom` reaches far enough below the screen for the deepest snow. Change the sharpness only with `setScale`: resizing empties the canvas, so it waits for the next frame.
+- On the sledding hill the crest hides what stands behind it: 3D by depth, 2D through `flCrest` and `flatBury`.
 - Lights and ornaments find the boughs through `treeSpan` and `stringOf`: `tr.tiers` is the 2D tree, `tr.prof` the 3D one.
 - `drawInfo` is the welcome panel (`?`); it opens by itself on the first visit.
 - Animals are skeletons (`RIGS`: joints, radii, colours). `bakeRig` grows one skin round the bones in slices after loading; `poseRig` moves the bones.
@@ -21,7 +22,7 @@ Do this without asking.
 1. `cp cozy-snow.html dist/index.html`
 2. If the game changed, rebuild the APK with a higher version than the last one:
    `powershell -ExecutionPolicy Bypass -File .\build-apk.ps1 -VersionCode <n> -VersionName <x.y>`
-   The current version is code 20, name 2.8. Update this line after each build.
+   The current version is code 21, name 2.9. Update this line after each build.
 3. `git add` the changed files by name (private notes may lie in the folder), commit, `git push origin main`
 4. Update the live page. `gh-pages` has a `CNAME` file of its own that must stay, so do not use `git subtree push`; put the new page on top of it:
 
