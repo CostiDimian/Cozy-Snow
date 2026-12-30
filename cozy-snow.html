@@ -83,7 +83,23 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 @media (max-width:700px){#wardrobe{max-height:34%}.dock{max-width:none;left:calc(74px + env(safe-area-inset-left));right:calc(74px + env(safe-area-inset-right));transform:none}.dock button{width:52px}.title b{font-size:18px}.hint{font-size:13px}}
 @media (pointer:coarse){.desk{display:none}.touch{display:block}.glass{background:var(--solid)}}
 @media (prefers-reduced-motion:reduce){.hint,.ui,#veil{transition:none}.say,#toast div{animation:none}}
-/*MORE-CSS*/
+#bookBtn.dot::after{content:'';position:absolute;top:9px;right:9px;width:9px;height:9px;border-radius:50%;background:var(--accent)}
+.bookhead{display:flex;justify-content:space-between;align-items:baseline}.stars{color:var(--accent);font-weight:800}
+.quest{display:grid;gap:3px;padding-bottom:2px}.quest small,.list small{color:var(--soft);font-size:13px}.quest i{height:4px;border-radius:4px;background:linear-gradient(var(--accent),var(--accent)) 0/calc(var(--f)*100%) no-repeat rgba(255,255,255,.14)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.grid.wide{grid-template-columns:repeat(2,1fr)}
+.grid figure{margin:0;display:grid;gap:3px;align-content:start}.grid canvas,.grid img,.grid .gap{width:100%;height:auto;aspect-ratio:1;border-radius:10px;display:block}.grid.wide img{aspect-ratio:16/10;object-fit:cover}
+.grid .gap{display:grid;place-items:center;background:rgba(255,255,255,.05);color:var(--soft);font-size:20px}.grid figcaption{font-size:11.5px;line-height:1.2;text-align:center;color:var(--soft)}
+.list{display:grid;gap:8px}.list div{display:flex;justify-content:space-between;align-items:center;gap:10px}.list .none{color:var(--soft)}.list button{min-height:34px;padding:4px 12px;border-radius:10px;border:1px solid var(--edge);background:rgba(255,255,255,.07);font-size:13.5px;font-weight:700}.list button:disabled{opacity:.55;cursor:default}.list button[aria-pressed=true]{background:rgba(233,184,114,.24)}
+#sub{position:fixed;left:50%;bottom:calc(84px + var(--in));transform:translateX(-50%);display:flex;gap:6px;padding:6px;border-radius:14px;max-width:calc(100vw - 20px);overflow-x:auto;scrollbar-width:none}
+#sub button{flex:0 0 auto;min-height:36px;padding:4px 13px;border-radius:10px;border:0;background:none;font-size:14px;font-weight:700}#sub button[aria-pressed=true]{background:rgba(233,184,114,.24)}
+#card{position:fixed;left:50%;top:50%;transform:translate(-50%,-54%);display:grid;justify-items:center;gap:6px;width:min(280px,80vw);padding:16px;border-radius:18px;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.5);animation:say .25s ease-out;z-index:4}
+#card canvas{width:100%;height:auto;border-radius:12px}#card b{font-size:17px}#card p{margin:0;color:var(--soft);font-size:14px}
+#photoBar{position:fixed;left:50%;bottom:calc(16px + var(--in));transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:18px;max-width:calc(100vw - 20px)}
+#photoBar button{min-height:40px;padding:4px 13px;border-radius:11px;border:1px solid var(--edge);background:rgba(255,255,255,.07);font-weight:700;font-size:14px}#photoBar button[aria-pressed=true]{background:rgba(233,184,114,.24)}#photoBar #zoom{width:min(150px,26vw)}
+#photoBar #shoot{width:54px;height:54px;padding:0;border-radius:50%;background:#f3f1ec;border:4px solid #59636e;flex:0 0 auto}
+#shutterFx{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none}#shutterFx.go{animation:shut .22s}@keyframes shut{30%{opacity:.85}}
+.bars{position:fixed;left:0;right:0;height:0;background:#000;transition:height 1.6s ease;pointer-events:none}.bars.on{height:7.5vh}#frameTop{top:0}#frameBot{bottom:0}
+#relaxNote{position:fixed;left:0;right:0;bottom:calc(9vh + 8px);text-align:center;color:#d5dce4;opacity:0;transition:opacity 1.2s;pointer-events:none;text-shadow:0 1px 8px #000}#relaxNote.on{opacity:.85}
 </style>
 </head>
 <body>
@@ -105,7 +121,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
     <h3>Place</h3><div class="chips" id="places"></div>
     <h3>Time of day</h3><div class="chips" id="times"></div>
     <h3>Weather</h3><div class="chips" id="weathers"></div>
-    <!--MORE-MENU-->
+    <h3>Northern lights</h3><div class="chips" id="auroras"></div>
+    <div class="btns"><button id="photoBtn">Photo mode</button><button id="relaxBtn">Relax mode</button></div>
     <label for="vol"><span>Volume <output id="volOut"></output></span>
       <input type="range" id="vol" min="0" max="1" step="0.01"></label>
     <div class="btns">
@@ -116,18 +133,21 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
       <button id="pause" aria-pressed="false">Pause</button>
       <button id="reset">Reset scene</button>
     </div>
-    <p class="keys desk"><kbd>N</kbd> snowman · <kbd>S</kbd> shake · <kbd>Space</kbd> pause · <kbd>H</kbd> hide · <kbd>B</kbd> music · <kbd>1</kbd>–<kbd>9</kbd> tools<br>Right-click or double-click breaks a ball. Click a tree to shake it, a window to switch its light.</p>
+    <p class="keys desk"><kbd>N</kbd> snowman · <kbd>S</kbd> shake · <kbd>Space</kbd> pause · <kbd>H</kbd> hide · <kbd>B</kbd> music · <kbd>J</kbd> journal · <kbd>P</kbd> photo · <kbd>R</kbd> relax · <kbd>1</kbd>–<kbd>9</kbd> tools<br>Right-click or double-click breaks a ball. Click a tree to shake it, a window to switch its light.</p>
     <p class="keys touch">Double-tap a ball to break it. Tap a tree to shake it, or a window to switch its light. Shake the phone to shake the scene.</p>
   </section>
 
   <section class="panel glass" id="wardrobe" hidden aria-label="Dress the snowman"></section>
   <section class="panel glass" id="book" hidden aria-label="Journal"></section>
   <div id="toast" aria-live="polite"></div>
+  <div class="glass" id="sub" hidden role="toolbar" aria-label="Choices"></div>
   <div class="dock glass" id="dock" role="toolbar" aria-label="Tools"></div>
   <button class="fab glass" id="bookBtn" hidden aria-expanded="false" aria-controls="book" aria-label="Journal" title="Journal (J)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h10.5a2.5 2.5 0 0 1 2.5 2.5v13H7.5A2.5 2.5 0 0 1 5 17.500zM5 17.500A2.500 2.500 0 0 1 7.500 15H18M9 8.500h5"/></svg></button>
   <button class="fab glass" id="fab" aria-expanded="false" aria-controls="panel" aria-label="Settings" title="Settings (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M18 7h2M4 12h3M12 12h8M4 17h10M19 17h1"/><circle cx="15.500" cy="7" r="2"/><circle cx="9.500" cy="12" r="2"/><circle cx="16.500" cy="17" r="2"/></svg></button>
 </div>
-<!--MORE-HTML-->
+<div class="bars" id="frameTop"></div><div class="bars" id="frameBot"></div><div id="relaxNote">Tap anywhere to return</div>
+<div id="photoBar" class="glass" hidden><button id="photoEnd">Close</button><button id="shoot" aria-label="Take the photo" title="Take the photo"></button><button id="freeze" aria-pressed="false">Freeze</button><input type="range" id="zoom" min="1" max="4" step="0.01" value="1" aria-label="Zoom"></div>
+<div id="card" class="glass" hidden></div><div id="shutterFx"></div>
 <div id="veil" class="on">Letting it snow…</div>
 
 <script>
@@ -197,7 +217,7 @@ function noise3(x, y, z) {
 const fbm2 = (x, y, seed = 0, oct = 4) => { let a = 0.5, s = 0; for (let o = 0; o < oct; o++) { s += a * noise2(x, y, seed + o * 17); x *= 2.03; y *= 2.03; a *= 0.5 } return s }
 
 const DEFAULTS = { wind: 0.25, snow: 0.55, accum: 0.35 }
-const settings = { ...DEFAULTS, paused: false, music: true, sfx: true, vol: 0.7, time: 'night', weather: 'auto', place: 'cabin' }
+const settings = { ...DEFAULTS, paused: false, music: true, sfx: true, vol: 0.7, time: 'night', weather: 'auto', place: 'cabin', aurora: 'auto' }
 
 let W = 0, H = 0, dpr = 1, u = 1, s = 1  // u: scene unit, s: speed/size scale
 let t = 0                                // simulation time (s)
@@ -1554,6 +1574,10 @@ function drawHouse() {
   drawMesh(HOUSE.mesh, o)
   if (h.roofDirty && !shadowPass) { HOUSE.snow.set(roofMesh()); h.roofDirty = false }
   if (HOUSE.snow.n) drawMesh(HOUSE.snow, { ...o, contact: 0 })
+  if (!shadowPass && h.look) {
+    if (h.look.includes('door')) drawMesh(M.doorWreath, { ...o, contact: 0, k: h.kk * 0.95, off: apply3(h.rot, scale3([1.2, 5.9, CAB.d / 2 + 0.55], h.kk)) })
+    if (h.look.includes('eaves')) drawMesh(M.eaves, { ...o, contact: 0 })
+  }
   if (!shadowPass) {
     drawMesh(HOUSE.bars, { ...o, glow: 0.05 * winNow[0] })
     HOUSE.pane.forEach((p, i) => drawMesh(p, { ...o, win: winNow[i] * flicker(i) * lerp(0.75, 1, light.lamp), seed: 0.37 + i * 0.41 }, P_WINDOW))
@@ -2368,7 +2392,7 @@ function smash(hit, dirx, diry, speed) {
   buzz(30)
   Sound.smash(clamp(speed / (1000 * s), 0.3, 1.4), hit.x)
   inject(hit.x, hit.y, dirx * speed * 0.4, diry * speed * 0.4 - 80 * s, hit.r * 4, 0.5)
-  event('smash')
+  scareAt = hit.x; event('smash')
 }
 // A knock dents and rocks a snowman; it takes a really hard hit, or several, to break one.
 function hurt(p, power, dirx, diry, speed) {
@@ -3261,6 +3285,7 @@ let hinted = {}
 function setTool(k) {
   tool = k
   for (const b of $('dock').children) b.setAttribute('aria-pressed', String(b.dataset.k === k))
+  setSub()
   if (k !== 'dress' && openPanel === 'dress') setPanel(null)
   if (TOOL_HINT[k] && !hinted[k]) { hinted[k] = 1; toast(TOOL_HINT[k]) }
   setCursor()
@@ -3365,17 +3390,599 @@ function stepTools(dt) {
   extras.push({ row: row + 1, draw: () => drawMesh(M.shovel, { x, y: surfY(x, row) - 1.0 * u * scaleAt(row), row: row + 1, k: 4.6 * u * scaleAt(row), rot: rot3(-0.45, 0.3, lean), h: 2 * u, contact: 2 * u }) })
 }
 
-/* ---------- 12. progress ---------- */
-const MORE_TOOLS = {}
-const lockedWear = () => ''
-function event() {}
-const season = () => { const d = new Date(), m = d.getMonth() + 1, q = d.getDate(); return (m === 12 && q >= 30) || (m === 1 && q <= 2) ? 'newyear' : m === 12 ? 'christmas' : '' }
-const photo = { on: false, freeze: false }
-const photoMove = () => {}, photoDown = () => {}, leaveModes = () => false
-const thingAt = () => null, tapThing = () => false
-function moreKeys(k) { const i = +k - 1, all = Object.keys(TOOLS); if (i >= 0 && i < all.length) setTool(all[i]) }
-const saveMore = () => ({}), loadMore = () => {}, worldChanged = () => {}, leavePlace = () => {}, arrive = () => {}, syncMore = () => {}, sparksToBatch = () => {}
-function buildMore() { buildToolModels(); buildDock(); stepHooks.push(stepTools) }
+/* --- animals: one skin over a moving skeleton, rebuilt each frame --- */
+// Lengths are in shoulder heights. The animal faces +x and is turned with `face`.
+const HIDE = {
+  orange: rgb('#a9602f'), rust: rgb('#7d4424'), white: [0.74, 0.74, 0.74], cream: rgb('#cdbfa8'), black: [0.022, 0.02, 0.02],
+  hare: rgb('#cfccc6'), hareD: rgb('#a59d92'), deer: rgb('#77604a'), deerD: rgb('#54422f'), deerL: rgb('#b6a58c'), horn: rgb('#8f7a5c'),
+  robin: rgb('#6d5f4b'), breast: rgb('#c2592a'), owl: rgb('#9c8a72'), owlL: rgb('#d8d0c2'), amber: [0.75, 0.42, 0.05],
+}
+const SPECIES = {
+  fox: { name: 'Red fox', size: 6.4, walk: 62, run: 250, gait: 1.55, paw: [3.0, 3.4], likes: 'berries' },
+  hare: { name: 'Mountain hare', size: 4.4, walk: 70, run: 300, gait: 2.2, hop: true, paw: [2.6, 5.4], likes: 'carrot' },
+  deer: { name: 'Roe deer', size: 13.5, walk: 74, run: 300, gait: 1.35, paw: [3.0, 3.8], likes: 'apple' },
+  robin: { name: 'Robin', size: 2.3, bird: true, likes: 'seeds' },
+  owl: { name: 'Tawny owl', size: 4.8, bird: true, night: true },
+}
+const animals = []
+let animalWait = 14, scareAt = null
+
+// a smooth path through a few points; each point is [x, y, z, r] or [x, y, z, rSide, rUp]
+function skin(m, P, n, sides, col, mat = FUR, opt = {}) {
+  const pts = [], rad = [], N = P.length - 1, at = (i) => P[clamp(i, 0, N)]
+  for (let k = 0; k <= n; k++) {
+    const f = (k / n) * N, i = Math.min(N - 1, f | 0), q = f - i, a = at(i - 1), b = at(i), c = at(i + 1), d = at(i + 2)
+    const cr = (e) => { const A = a[e] ?? a[3], B = b[e] ?? b[3], C = c[e] ?? c[3], E = d[e] ?? d[3]; return 0.5 * (2 * B + (C - A) * q + (2 * A - 5 * B + 4 * C - E) * q * q + (3 * B - A - 3 * C + E) * q * q * q) }
+    pts.push([cr(0), cr(1), cr(2)]); rad.push([Math.max(0.004, cr(4)), Math.max(0.004, cr(3))])
+  }
+  m.tube(pts, rad, sides, typeof col === 'function' ? (q, ang, p) => col(q, ang + Math.PI / 2, p) : col, mat, { uu: opt.uu ?? 6, uv: opt.uv ?? 4, up: opt.up || [0, 0, 1] })
+}
+const mix3 = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)]
+// where a foot is at gait phase p (0..1): on the ground for the first 60%, then swinging forward
+const footAt = (p, reach, lift) => (p < 0.6 ? [lerp(reach, -reach, p / 0.6), 0] : [lerp(-reach, reach, smooth(0, 1, (p - 0.6) / 0.4)), Math.sin(((p - 0.6) / 0.4) * Math.PI) * lift])
+function leg(m, hip, foot, len, bend, r, col) {   // two bones and a foot
+  const dx = foot[0] - hip[0], dy = foot[1] - hip[1], d = Math.min(Math.hypot(dx, dy), len * 0.995), a = len * 0.5, h = Math.sqrt(Math.max(0, a * a - d * d / 4)), l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l
+  const knee = [hip[0] + dx * 0.5 + nx * h * bend, hip[1] + dy * 0.5 + ny * h * bend, hip[2]]
+  skin(m, [[hip[0], hip[1], hip[2] * 0.8, r[0], r[0] * 1.5], [lerp(hip[0], knee[0], 0.6), lerp(hip[1], knee[1], 0.6), hip[2], r[1] * 1.15], [knee[0], knee[1], hip[2], r[1]], [lerp(knee[0], foot[0], 0.6), lerp(knee[1], foot[1], 0.6), hip[2], r[2]], [foot[0], foot[1] + r[2] * 0.8, hip[2], r[2]], [foot[0] + r[2] * 1.8, foot[1] + r[2] * 0.4, hip[2], r[2] * 0.8]], 11, 7, col)
+}
+
+const BUILD = {
+  fox(m, a) {
+    const run = a.sp > 1.4, g = a.phase, b = Math.sin(g * TAU * 2) * (run ? 0.05 : 0.016) * Math.min(1, a.sp), sit = a.sit, hd = a.headY, ht = a.headTurn
+    const cB = (q, ang) => { const under = Math.sin(ang) < -0.35; return under && q > 0.3 ? HIDE.white : mix3(HIDE.orange, HIDE.rust, 0.35 * smooth(0.4, 1, Math.sin(ang))) }
+    const hy = 0.90 + b - 0.42 * sit, sy = 0.92 - b
+    skin(m, [[-0.70, hy - 0.05, 0, 0.01], [-0.65, hy - 0.04, 0, 0.10], [-0.52, hy, 0, 0.17, 0.20], [-0.15, lerp(hy, sy, 0.45) + 0.02, 0, 0.17, 0.21], [0.25, sy, 0, 0.18, 0.24], [0.50, sy + 0.05, 0, 0.16, 0.21], [0.62, sy + 0.10, 0, 0.11, 0.14], [0.68, sy + 0.12, 0, 0.01, 0.01]], 18, 14, cB)
+    const H = [0.84 - Math.max(0, -hd) * 0.05, sy + 0.34 + hd, 0]
+    skin(m, [[0.40, sy + 0.04, 0, 0.12, 0.15], [0.62, sy + 0.18 + hd * 0.35, 0, 0.135, 0.17], [H[0] - 0.04, H[1] - 0.02, 0, 0.115, 0.13]], 7, 12, (q, ang) => (Math.sin(ang) < 0.1 ? HIDE.white : HIDE.orange))
+    m.at((q) => {
+      skin(q, [[-0.10, 0.0, 0, 0.09, 0.09], [0.02, 0.02, 0, 0.135, 0.125], [0.14, -0.01, 0, 0.105, 0.09], [0.26, -0.05, 0, 0.050, 0.045], [0.37, -0.065, 0, 0.028, 0.028]], 11, 12, (f, ang) => (Math.sin(ang) < -0.25 && f > 0.25 ? HIDE.white : HIDE.orange))
+      q.blob([0.385, -0.058, 0], 0.025, 1, HIDE.black, GLAZE)
+      for (const sd of [-1, 1]) { q.tube([[-0.03, 0.09, sd * 0.075], [-0.05, 0.20, sd * 0.10], [-0.055, 0.27, sd * 0.108]], [[0.055, 0.022], [0.036, 0.016], [0.004, 0.004]], 7, (f) => (f > 0.5 ? HIDE.black : HIDE.rust), FUR, { uu: 3, uv: 5 }); q.blob([0.115, 0.045, sd * 0.088], 0.017, 1, HIDE.black, GLAZE) }
+    }, H[0], H[1], 0, { ry: ht, rz: hd < -0.3 ? -0.7 : 0 })
+    const tw = Math.sin(a.t * 1.7) * 0.10
+    skin(m, [[-0.62, hy + 0.02, 0, 0.055], [-0.85, hy - 0.07 - 0.1 * sit, tw * 0.3, 0.095], [-1.14, hy - (run ? 0.0 : 0.26) - 0.16 * sit, tw * 0.7, 0.125], [-1.42, hy - (run ? 0.02 : 0.40) - 0.10 * sit, tw, 0.095], [-1.62, hy - (run ? 0.02 : 0.40) - 0.08 * sit, tw * 1.1, 0.012]], 14, 10, (q) => (q > 0.80 ? HIDE.white : mix3(HIDE.orange, HIDE.rust, q)))
+    const st = clamp(a.sp, 0, 1.6) * 0.27, L = (off, x, y, z, bend, si) => { const f = footAt((g + off) % 1, st, 0.17 * Math.min(1.3, a.sp)); leg(m, [x, y, z], [x + f[0] + 0.02 + si, f[1], z], y * 1.06 + 0.02, bend, [0.095, 0.05, 0.034], (q) => (q > 0.36 ? HIDE.black : HIDE.orange)) }
+    L(0, 0.42, sy - 0.05, 0.09, -0.5, 0); L(0.5, 0.42, sy - 0.05, -0.09, -0.5, 0); L(run ? 0.35 : 0.5, -0.50, hy - 0.05, 0.10, 0.9, 0.24 * sit); L(run ? 0.85 : 0, -0.50, hy - 0.05, -0.10, 0.9, 0.24 * sit)
+  },
+  hare(m, a) {
+    const g = a.phase, air = Math.min(1, a.sp) * Math.max(0, Math.sin(g * TAU)), st = Math.min(1, a.sp), y0 = air * 0.55, up = a.sit * 0.42, hd = a.headY * 0.7, str = st * Math.sin(g * TAU) * 0.22
+    const c = (q, ang) => mix3(HIDE.hare, HIDE.hareD, 0.7 * smooth(0.1, 1, Math.sin(ang)) * (1 - 0.5 * q))
+    skin(m, [[-0.62 - str, 0.40 + y0, 0, 0.12], [-0.44 - str * 0.7, 0.50 + y0, 0, 0.27, 0.32], [-0.10, 0.60 + y0 + up * 0.5, 0, 0.26, 0.31], [0.22 + str * 0.5, 0.62 + y0 + up, 0, 0.20, 0.25], [0.40 + str, 0.70 + y0 + up * 1.2, 0, 0.13, 0.16]], 14, 14, c)
+    m.at((q) => {
+      skin(q, [[-0.12, -0.02, 0, 0.10], [0.0, 0.02, 0, 0.145, 0.15], [0.14, -0.01, 0, 0.115, 0.115], [0.25, -0.05, 0, 0.06, 0.06]], 9, 12, HIDE.hare)
+      q.blob([0.268, -0.035, 0], 0.022, 1, rgb('#5a4038'), FUR)
+      const ear = 0.10 - 0.55 * st + Math.sin(a.t * 2.3) * 0.03
+      for (const sd of [-1, 1]) { q.tube([[-0.05, 0.12, sd * 0.055], [-0.05 + ear * 0.35, 0.34, sd * 0.09], [-0.05 + ear * 0.9, 0.56, sd * 0.10], [-0.05 + ear * 1.2, 0.68, sd * 0.095]], [[0.030, 0.020], [0.062, 0.022], [0.048, 0.016], [0.006, 0.006]], 8, (f) => (f > 0.8 ? HIDE.black : HIDE.hare), FUR, { uu: 3, uv: 5, up: [1, 0, 0] }); q.blob([0.10, 0.045, sd * 0.112], 0.026, 1, HIDE.black, GLAZE) }
+    }, 0.50 + str, 0.84 + y0 + up * 1.4 + hd, 0, { ry: a.headTurn, rz: hd < -0.2 ? -0.6 : 0 })
+    m.blob([-0.68 - str, 0.46 + y0, 0], 0.095, 2, HIDE.white, FUR, { amp: 0.15, freq: 4 })
+    for (const sd of [-1, 1]) {
+      const fx = -0.30 + str * 2.2, fy = y0 * 0.7
+      skin(m, [[-0.42 - str * 0.5, 0.46 + y0, sd * 0.17, 0.15, 0.20], [-0.28, 0.26 + y0 * 0.9, sd * 0.20, 0.11], [fx - 0.24, 0.10 + fy, sd * 0.19, 0.065], [fx - 0.10, 0.045 + fy, sd * 0.19, 0.05], [fx + 0.16, 0.035 + fy, sd * 0.19, 0.036]], 10, 8, HIDE.hare)
+      skin(m, [[0.26 + str * 0.6, 0.56 + y0 + up, sd * 0.09, 0.075], [0.30 - str * 0.6, 0.28 + y0 * 0.9 + up * 0.8, sd * 0.09, 0.045], [0.30 - str * 1.5 + up * 0.2, 0.05 + fy + up * 0.9, sd * 0.09, 0.034], [0.38 - str * 1.5 + up * 0.2, 0.03 + fy + up * 0.8, sd * 0.09, 0.026]], 8, 7, HIDE.hare)
+    }
+  },
+  deer(m, a) {
+    const g = a.phase, run = a.sp > 1.4, b = Math.sin(g * TAU * 2) * (run ? 0.035 : 0.010) * Math.min(1, a.sp), hd = a.headY
+    const c = (q, ang) => (q < 0.13 ? HIDE.owlL : mix3(Math.sin(ang) < -0.55 ? HIDE.deerL : HIDE.deer, HIDE.deerD, 0.6 * smooth(0.3, 1, Math.sin(ang))))
+    skin(m, [[-0.63, 1.0 + b, 0, 0.01], [-0.60, 0.99 + b, 0, 0.08], [-0.52, 0.99 + b, 0, 0.135, 0.17], [-0.25, 0.95 + b, 0, 0.145, 0.185], [0.08, 0.92, 0, 0.145, 0.195], [0.36, 0.95 - b, 0, 0.13, 0.19], [0.50, 1.00 - b, 0, 0.09, 0.13], [0.57, 1.02 - b, 0, 0.01, 0.01]], 20, 14, c)
+    const graze = clamp(-hd, 0, 1), H = [lerp(0.80, 0.98, graze), lerp(1.52, 0.42, graze) - b, 0]
+    skin(m, [[0.34, 0.98 - b, 0, 0.12, 0.17], [0.52, lerp(1.16, 1.0, graze), 0, 0.082, 0.115], [lerp(0.68, 0.80, graze), lerp(1.36, 0.70, graze), 0, 0.058, 0.075], [H[0] - 0.02, H[1] - 0.01, 0, 0.056, 0.062]], 12, 11, (q, ang) => (Math.sin(ang) < -0.6 ? HIDE.deerL : mix3(HIDE.deer, HIDE.deerD, 0.4 * Math.max(0, Math.sin(ang)))))
+    m.at((q) => {
+      skin(q, [[-0.06, 0.0, 0, 0.055], [0.03, 0.015, 0, 0.072, 0.070], [0.14, -0.02, 0, 0.055, 0.052], [0.25, -0.065, 0, 0.036, 0.036], [0.31, -0.085, 0, 0.030, 0.026]], 10, 11, (f, ang) => (f > 0.72 ? HIDE.owlL : mix3(HIDE.deer, HIDE.deerD, 0.5 * Math.max(0, Math.sin(ang)))))
+      q.blob([0.328, -0.078, 0], 0.024, 1, HIDE.black, GLAZE)
+      for (const sd of [-1, 1]) {
+        const fl = Math.sin(a.t * 1.3 + sd) > 0.93 ? 0.3 : 0
+        q.tube([[-0.02, 0.05, sd * 0.045], [-0.07, 0.12 - fl * 0.05, sd * 0.115], [-0.12, 0.17 - fl * 0.12, sd * 0.175]], [[0.020, 0.018], [0.040, 0.014], [0.004, 0.004]], 7, HIDE.deer, FUR, { uu: 3, uv: 5 })
+        q.blob([0.065, 0.028, sd * 0.060], 0.015, 1, HIDE.black, GLAZE)
+        if (a.stag) { q.tube([[0.0, 0.07, sd * 0.03], [-0.03, 0.18, sd * 0.055], [0.0, 0.30, sd * 0.075], [0.03, 0.39, sd * 0.07]], [0.017, 0.014, 0.010, 0.003], 7, HIDE.horn, BARK, { uu: 2, uv: 2 }); q.tube([[-0.015, 0.21, sd * 0.06], [0.05, 0.28, sd * 0.07]], [0.010, 0.003], 6, HIDE.horn, BARK); q.tube([[-0.005, 0.28, sd * 0.072], [-0.07, 0.35, sd * 0.08]], [0.009, 0.003], 6, HIDE.horn, BARK) }
+      }
+    }, H[0], H[1], 0, { ry: a.headTurn * (1 - graze), rz: lerp(-0.12, -1.0, graze) })
+    const st = clamp(a.sp, 0, 1.7) * 0.25, L = (off, x, y, z, bend) => { const f = footAt((g + off) % 1, st, 0.17 * Math.min(1.4, a.sp)); leg(m, [x, y, z], [x + f[0], f[1], z], y * 1.03 + 0.02, bend, [0.080, 0.034, 0.019], (q) => (q > 0.92 ? HIDE.black : q > 0.35 ? mix3(HIDE.deer, HIDE.deerL, 0.35) : HIDE.deer)) }
+    L(0, 0.38, 0.86, 0.075, -0.45); L(0.5, 0.38, 0.86, -0.075, -0.45); L(run ? 0.3 : 0.25, -0.46, 0.92, 0.08, 0.75); L(run ? 0.8 : 0.75, -0.46, 0.92, -0.08, 0.75)
+  },
+  robin(m, a) { bird(m, a, HIDE.robin, (q, ang) => (Math.sin(ang) < 0.25 ? (q > 0.42 ? HIDE.breast : HIDE.owlL) : HIDE.robin), 0) },
+  owl(m, a) { bird(m, a, HIDE.owl, (q, ang, p) => mix3(Math.sin(ang) < 0.1 ? HIDE.owlL : HIDE.owl, HIDE.deerD, 0.5 * smooth(0.52, 0.7, ihash(Math.round(p[1] * 13), Math.round(p[0] * 9), 2))), 1) },
+}
+function bird(m, a, back, body, owl) {
+  const fly = a.fly, bob = fly ? 0 : a.hopY, up = owl ? 0.9 : 0.35, tilt = fly ? 0.05 : up
+  m.at((q) => {
+    skin(q, [[-0.62, 0.0, 0, 0.05, 0.03], [-0.42, 0.02, 0, 0.22, 0.20], [-0.05, 0.0, 0, 0.36, 0.38], [0.28, 0.06, 0, 0.30, 0.33], [0.46, 0.14, 0, 0.20, 0.22]], 13, 14, body)
+    q.tube([[-0.45, 0.04, 0], [-0.75, 0.03, 0], [-1.08 + owl * 0.2, 0.0, 0]], [[0.15, 0.05], [0.14, 0.03], [0.13, 0.012]], 8, back, FUR, { uu: 2, uv: 2, up: [0, 1, 0] })
+    for (const sd of [-1, 1]) {
+      if (fly) {
+        const f = Math.sin(a.flap) * 0.85, f2 = f * 0.6 + Math.cos(a.flap) * -0.45, w = owl ? 1.5 : 1.15
+        const e = [0.02, 0.10 + Math.sin(f) * 0.5 * w, sd * (0.22 + Math.cos(f) * 0.5 * w)], h = [e[0] - 0.12, e[1] + Math.sin(f2) * 0.75 * w, sd * (Math.abs(e[2]) + Math.cos(f2) * 0.75 * w)]
+        q.tube([[0.12, 0.10, sd * 0.2], e, mix3(e, h, 0.5), h], [[0.20, 0.05], [0.30, 0.035], [0.26, 0.022], [0.05, 0.008]], 9, (k) => mix3(back, HIDE.deerD, k * 0.6), FUR, { uu: 2, uv: 3, up: [1, 0, 0].map((v, i) => v + (i === 1 ? 0.001 : 0)) })
+      } else skin(q, [[0.22, 0.08, sd * 0.24, 0.10, 0.15], [-0.10, 0.04, sd * 0.34, 0.07, 0.22], [-0.50, 0.0, sd * 0.20, 0.03, 0.10], [-0.74, -0.02, sd * 0.10, 0.012, 0.03]], 9, 8, mix3(back, HIDE.deerD, 0.45))
+    }
+  }, 0, 0.55 + bob + owl * 0.22, 0, { rz: tilt })
+  const hx = fly ? 0.55 : 0.34 - owl * 0.18, hy = (fly ? 0.68 : 0.98 + owl * 0.40) + bob + a.headY * 0.4
+  m.at((q) => {
+    q.blob([0, 0, 0], owl ? [0.36, 0.34, 0.40] : [0.26, 0.24, 0.24], 3, (d) => (owl ? (d[0] > 0.45 ? HIDE.owlL : HIDE.owl) : d[0] > 0.1 && d[1] < 0.45 ? HIDE.breast : HIDE.robin), FUR, { amp: 0.03 })
+    q.tube(owl ? [[0.32, 0.0, 0], [0.42, -0.05, 0], [0.42, -0.13, 0]] : [[0.22, 0.02, 0], [0.33, 0.0, 0], [0.43, -0.02, 0]], [0.05, 0.035, 0.005], 7, owl ? [0.3, 0.22, 0.10] : HIDE.black, GLAZE)
+    for (const sd of [-1, 1]) { if (owl) q.blob([0.295, 0.06, sd * 0.155], [0.045, 0.075, 0.075], 2, HIDE.amber, GLAZE); q.blob([owl ? 0.335 : 0.155, owl ? 0.06 : 0.055, sd * (owl ? 0.155 : 0.185)], owl ? 0.043 : 0.040, 1, HIDE.black, GLAZE) }
+  }, hx, hy, 0, { ry: a.headTurn })
+  if (!fly) for (const sd of [-1, 1]) m.tube([[0.02, 0.28 + bob, sd * 0.10], [0.0, 0.02 + bob, sd * 0.11], [0.12, 0.0 + bob, sd * 0.11]], [0.028, 0.022, 0.016], 5, [0.16, 0.10, 0.06], GLAZE)
+}
+
+/* where they go and what they do */
+const animalScale = (a) => SPECIES[a.kind].size * u * scaleAt(a.row)
+function spawnAnimal(kind, sideL = Math.random() < 0.5) {
+  const S = SPECIES[kind]
+  const a = { kind, x: sideL ? -0.08 * W : 1.08 * W, row: rand(H * 0.775, H * 0.90), face: sideL ? 0 : Math.PI, turn: 0, sp: 0, phase: 0, t: rand(0, 9), headY: 0, headTurn: 0, wantHY: 0, wantHT: 0, sit: 0, wantSit: 0, state: 'walk', T: 0, stay: rand(25, 50), stag: Math.random() < 0.5, last: -1, mesh: null, fly: !!S.bird, flap: 0, h: 0, hopY: 0, to: null }
+  if (S.bird) { a.y0 = H * rand(0.25, 0.4); a.h = 300 * s; choosePerch(a) }
+  else a.to = { x: W * rand(0.2, 0.8), row: rand(H * 0.79, H * 0.90) }
+  animals.push(a)
+  return a
+}
+// a bird settles on the snow, on a snowman's head, on the woodpile or the roof
+function perches(kind) {
+  const L = []
+  for (const b of balls) if (settled(b) && !b.gliding) { const q = topOf(b); L.push({ b, get x() { return q.x }, get y() { return q.y - fxOf(b).hop - q.r * (b.wear?.hat && b.wear.hat !== 'none' ? 1.45 : 1.0) }, row: b.row + 2 }) }
+  if (house) { const e = house.on([CAB.w / 2 - 2, CAB.wall + CAB.roof + 1.1 + roofSnow[ROOF_N - 3], 0]); L.push({ x: e.x, get y() { return house.on([CAB.w / 2 - 2, CAB.wall + CAB.roof + 1.1 + roofSnow[ROOF_N - 3] * 0.9, 0]).y }, row: house.front[1] + 1 }) }
+  if (kind === 'robin') for (let k = 0; k < 2; k++) { const x = W * rand(0.15, 0.85), row = rand(H * 0.80, H * 0.92); if (!onIce(x, row)) L.push({ ground: true, x, get y() { return surfY(this.x, this.row) }, row }) }
+  return L
+}
+function choosePerch(a) {
+  const f = foodFor(a.kind)
+  a.perch = f ? { ground: true, food: f, x: f.x - 4 * s, get y() { return surfY(this.x, this.row) }, row: f.row } : pick(perches(a.kind).filter((q) => q !== a.perch)) || { ground: true, x: W * 0.5, get y() { return surfY(this.x, this.row) }, row: H * 0.85 }
+  a.state = 'fly'; a.fly = true; a.from = { x: a.x, y: a.by ?? a.y0, row: a.row }; a.T = 0
+}
+const pawPrint = (x, row, r, mk = 0.5) => { if (!onIce(x, row)) brush(x, row, r[0] * (u / 6), r[1] * (u / 6), (id, dx, dz, d) => { takeSnow(id, 6.5 * (1 - d * d)); F_mark[id] = Math.max(F_mark[id], mk * (1 - d * 0.6)) }) }
+function updateAnimals(dt) {
+  if (!dt) return
+  animalWait -= dt
+  const calm = sky.now !== 'blizzard'
+  if (animalWait <= 0) {
+    animalWait = place.id === 'glade' ? rand(14, 34) : rand(26, 60)
+    if (food.some((f) => !f.gone)) animalWait *= 0.5
+    if (calm && animals.length < (place.id === 'glade' ? 3 : 2) && !relaxBusy()) {
+      const n = timeNow(), night = n === 'night' || n === 'dusk', here = new Set(animals.map((q) => q.kind)), wantFood = food.filter((f) => !f.gone).map((f) => Object.keys(SPECIES).find((k) => SPECIES[k].likes === f.kind)).filter((k) => k && !here.has(k))
+      const pool = ['fox', 'hare', 'deer', night ? 'owl' : 'robin', 'robin'].filter((k) => !here.has(k))
+      if (pool.length) spawnAnimal(wantFood.length ? pick(wantFood) : pick(pool))
+    }
+  }
+  for (let i = animals.length - 1; i >= 0; i--) {
+    const a = animals[i], S = SPECIES[a.kind]
+    a.t += dt; a.T += dt; a.stay -= dt
+    if (!a.seen && a.x > W * 0.03 && a.x < W * 0.97) { a.seen = true; event('animal', a.kind); if (Math.random() < 0.5) { const m = balls.filter(settled).sort((p, q) => Math.abs(p.x - a.x) - Math.abs(q.x - a.x))[0]; if (m) { say(m, line('animal')); fxOf(m).gaze = () => ({ x: a.x, y: a.by ?? a.row }); fxOf(m).gazeT = t + 6 } } }
+    // a swing of the hand, a ball or a crash nearby frightens them; a still hand does not
+    const pv = pointer.active ? Math.hypot(pointerVel().x, pointerVel().y) : 0, sy = (a.by ?? surfY(clamp(a.x, 0, W), a.row)) - 10 * s
+    const near = pointer.active && Math.hypot(pointer.x - a.x, pointer.y - sy) < 110 * s && pv > 620 * s
+    const ball = balls.some((b) => !b.dead && Math.hypot(b.vx, b.vy) > 330 * s && Math.hypot(b.x - a.x, b.y - sy) < 150 * s), crash = scareAt && Math.abs(scareAt - a.x) < 260 * s
+    if ((near || ball || crash || shakeT > 1) && a.state !== 'flee') flee(a, near ? pointer.x : scareAt || a.x - 1)
+    a.mood = Math.max(0, (a.mood || 0) - dt)
+    if (S.bird) stepBird(a, dt)
+    else stepBeast(a, S, dt)
+    const e = 1 - Math.exp(-dt * 5)
+    a.headY += (a.wantHY - a.headY) * e; a.headTurn += (a.wantHT - a.headTurn) * e; a.sit += (a.wantSit - a.sit) * (1 - Math.exp(-dt * 3))
+    if (a.gone) { a.mesh?.free(); animals.splice(i, 1) }
+  }
+  scareAt = null
+}
+function flee(a, from) {
+  a.state = 'flee'; a.T = 0; a.wantSit = 0; a.wantHY = 0; a.wantHT = 0; a.food = null; a.stay = 0
+  if (SPECIES[a.kind].bird) { a.fly = true; a.from = { x: a.x, y: a.by ?? a.y0, row: a.row }; a.exit = a.x < from ? -1 : 1; Sound.flap(a.x) }
+  else { a.to = { x: a.x < from ? -0.15 * W : 1.15 * W, row: clamp(a.row - 14 * s, H * 0.765, H * 0.9) }; a.kind === 'fox' ? Sound.yip(a.x) : a.kind === 'deer' && Sound.snort(a.x) }
+}
+const goAway = (a) => { a.state = 'leave'; a.wantHY = 0; a.wantSit = 0; a.to = { x: a.x < W / 2 ? -0.12 * W : 1.12 * W, row: a.row } }
+function stepBeast(a, S, dt) {
+  const f = foodFor(a.kind, a)
+  if (f && !a.food && a.state !== 'flee') { a.food = f; f.who = a; a.state = 'walk'; a.wantSit = 0; a.wantHY = 0; a.stay = Math.max(a.stay, 16) }
+  if (a.food) { const d = a.x < a.food.x ? -1 : 1; a.to = { x: a.food.x + d * animalScale(a) * (a.kind === 'deer' ? 1.12 : 0.98), row: a.food.row - 1 } }
+  let want = 0
+  const run = a.state === 'flee', moving = a.state === 'walk' || a.state === 'leave' || run
+  if (moving && a.to) {
+    const dx = a.to.x - a.x, dr = a.to.row - a.row, d = Math.hypot(dx, dr / squashAt(a.row))
+    if (d > 5 * s) {
+      want = run ? 3.6 : Math.min(1, 0.25 + d / (40 * s))
+      const pace = S.walk * a.sp * s * scaleAt(a.row), burst2 = S.hop ? 0.35 + 1.3 * Math.max(0, Math.sin(a.phase * TAU)) : 1
+      a.x += (dx / d) * pace * burst2 * dt; a.row = clamp(a.row + (dr / d) * pace * burst2 * dt, H * 0.75, H * 0.95)
+      a.want = dx > 0 ? 0 : Math.PI
+      // the slant of its path turns the body a little
+      a.slant = clamp((dr / squashAt(a.row)) / (Math.abs(dx) + 30 * s), -0.7, 0.7)
+    } else if (a.food) { a.state = 'eat'; a.T = 0; a.want = a.food.x > a.x ? 0 : Math.PI }
+    else { a.state = 'idle'; a.T = 0; a.next = rand(2, 5) }
+    if (a.x < -0.1 * W || a.x > 1.1 * W) a.gone = a.state !== 'walk'
+    // don't walk through the cabin or a snowman
+    if (house && a.row < house.front[1] + 14 * s && Math.abs(a.x - house.x) < 19 * house.kk) a.row += 40 * s * dt * Math.max(0.5, a.sp)
+    for (const b of balls) if (!b.dead && !b.below && Math.abs(b.x - a.x) < b.r + 26 * s && Math.abs(b.row - a.row) < 9 * s) a.row += (b.row > H * 0.86 ? -1 : 1) * 30 * s * dt * Math.max(0.4, a.sp)
+  } else if (a.state === 'eat') {
+    a.wantHY = a.kind === 'deer' ? -1 : -0.62; a.wantHT = 0
+    if (a.food.gone) { a.food = null; a.state = 'idle'; a.T = 0; a.next = 2; a.wantHY = 0 }
+    else if (a.T > 0.8) { a.food.left -= dt / 5; a.headY += Math.sin(a.t * 15) * 0.012; Sound.munch(a.x); if (a.food.left <= 0) { a.food.gone = true; a.mood = 6; event('fed', a.kind); a.food = null; a.state = 'idle'; a.T = 0; a.next = 4; a.wantHY = 0 } }
+  } else if (a.state === 'idle') {
+    if (a.T > a.next) {
+      a.T = 0; a.next = rand(1.8, 4.5)
+      if (a.stay < 0) goAway(a)
+      else {
+        const k = Math.random()
+        a.wantHT = 0; a.wantHY = 0; a.wantSit = 0
+        if (k < 0.32) a.wantHT = rand(-1.25, 1.25)
+        else if (k < 0.55) a.wantHY = a.kind === 'deer' ? -0.95 : -0.55
+        else if (k < 0.70 && a.kind !== 'deer') { a.wantSit = 1; a.next += 3; a.wantHT = -0.9 }
+        else { a.state = 'walk'; a.to = { x: clamp(a.x + rand(-0.32, 0.32) * W, W * 0.06, W * 0.94), row: rand(H * 0.785, H * 0.915) } }
+      }
+    }
+  }
+  a.sp += (want - a.sp) * (1 - Math.exp(-dt * (want > a.sp ? 3.2 : 5)))
+  if (a.want !== undefined) a.face += (a.want - a.face) * (1 - Math.exp(-dt * 5))
+  a.slant = (a.slant || 0) * Math.exp(-dt * (moving ? 0.4 : 3))
+  // steps: the phase turns with the ground covered, and each footfall presses the snow
+  if (a.sp > 0.03) {
+    const old = a.phase
+    a.phase += dt * S.gait * (0.35 + 0.65 * a.sp) * (run ? 0.75 : 1)
+    const q = Math.floor(a.phase * 4)
+    if (q !== Math.floor(old * 4) && a.x > 0 && a.x < W) {
+      const L = animalScale(a), dir = Math.cos(a.face) >= 0 ? 1 : -1, fs = squashAt(a.row), sd = q % 2 ? 1 : -1
+      if (S.hop) { if (q % 4 === 2) { for (const z of [-1, 1]) { pawPrint(a.x + dir * L * 0.25, a.row + z * L * 0.17 * fs, S.paw); pawPrint(a.x - dir * L * (0.25 + z * 0.12), a.row + z * L * 0.05 * fs, [2, 2.4]) } } }
+      else pawPrint(a.x + dir * L * (q % 4 < 2 ? 0.55 : -0.32), a.row + sd * L * 0.09 * fs, S.paw)
+      if (Math.random() < 0.5) Sound.step(a.kind === 'deer' ? 0.35 : 0.16, a.x)
+    }
+    if (a.phase > 1e4) a.phase = 0
+  }
+}
+function stepBird(a, dt) {
+  const owl = a.kind === 'owl', D = owl ? 3.6 : 2.4
+  if (a.state === 'fly') {
+    const p = a.perch, k = clamp(a.T / D, 0, 1), e = smooth(0, 1, k), o = a.from
+    const px = lerp(o.x, p.x, e), arc = Math.sin(k * Math.PI) * -36 * s
+    a.want = p.x > o.x ? 0 : Math.PI; a.x = px; a.by = lerp(o.y, p.y, smooth(0, 1, k ** 0.8)) + arc; a.row = lerp(o.row, p.row, e)
+    a.flap += dt * (owl ? 13 : 38) * (k > 0.75 ? 1.2 : 0.55 + 0.45 * Math.abs(Math.sin(a.t * 1.7)))
+    if (k >= 1) { a.state = 'perch'; a.fly = false; a.T = 0; a.next = rand(2, 5); a.wantHY = 0; if (p.ground) pawPrint(a.x, a.row, [1.6, 2], 0.3); if (owl) Sound.owl(a.x); else Sound.tweet(a.x) }
+  } else if (a.state === 'flee' || a.state === 'leave') {
+    a.fly = true; a.flap += dt * (owl ? 14 : 42); const dir = a.exit || (a.x < W / 2 ? -1 : 1)
+    a.want = dir > 0 ? 0 : Math.PI
+    a.x += dir * (120 + a.T * 160) * s * dt; a.by -= (60 + a.T * 50) * s * dt
+    if (a.by < -40 || a.x < -60 || a.x > W + 60) a.gone = true
+  } else {
+    const p = a.perch
+    if (p.b && (!settled(p.b) || p.b.gliding)) { flee(a, a.x - 1); return }
+    a.x += (p.x - a.x) * Math.min(1, dt * 14); a.by = p.y; a.row = p.row
+    a.hopY = Math.max(0, a.hopY + (a.hopV || 0) * dt); a.hopV = a.hopY > 0 ? (a.hopV || 0) - 16 * dt : 0
+    if (p.food && !p.food.gone) { a.wantHY = Math.sin(a.t * 7) > 0.2 ? -1.1 : 0; p.food.left -= dt / 7; if (p.food.left <= 0) { p.food.gone = true; event('fed', a.kind) } }
+    if (a.T > a.next) {
+      a.T = 0; a.next = owl ? rand(2, 5) : rand(0.6, 2.4); a.wantHT = rand(-1, 1) * (owl ? 2.2 : 0.9)
+      if (!p.food) a.wantHY = Math.random() < 0.3 && p.ground ? -1.1 : 0
+      if (!owl && p.ground && Math.random() < 0.45) { a.hopY = 0.01; a.hopV = 3.2; p.x = clamp(p.x + rand(-26, 26) * s, W * 0.05, W * 0.95); a.want = p.x > a.x ? 0 : Math.PI; pawPrint(p.x, a.row, [1.6, 2], 0.3); if (p.food?.gone) p.food = null }
+      if (Math.random() < 0.18) owl ? Sound.owl(a.x) : Sound.tweet(a.x)
+      if (a.stay < 0) a.state = 'leave', a.T = 0, a.exit = 0, Sound.flap(a.x)
+      else if (Math.random() < (foodFor(a.kind) && !p.food ? 0.9 : 0.12)) choosePerch(a), Sound.flap(a.x)
+    }
+  }
+  if (a.want !== undefined) a.face += (a.want - a.face) * (1 - Math.exp(-dt * 8))
+}
+const animalScratch = {}
+function showAnimals() {
+  for (const a of animals) {
+    if (a.x < -0.12 * W || a.x > 1.12 * W) continue
+    const m = new Mesh()
+    BUILD[a.kind](m, a)
+    if (a.mesh) a.mesh.set(m); else a.mesh = m.build()
+    const k = animalScale(a), gy = surfY(clamp(a.x, 0, W), a.row), hgt = a.by === undefined ? 0 : Math.max(0, gy - a.by), y = a.by ?? gy + 1.2 * s * scaleAt(a.row)
+    const o = { x: a.x, y, row: a.row, k, rot: rot3(0, a.face - Math.sin(a.face) * 0.4 - (a.slant || 0) * 0.5 * Math.cos(a.face), 0), h: hgt, contact: hgt > 4 ? 0 : k * 0.4 }
+    extras.push({ row: a.row, draw() {
+      drawMesh(a.mesh, o)
+      if (!shadowPass && k * dpr * view.z > 14) for (let q = 1; q <= 4; q++) drawMesh(a.mesh, { ...o, shell: (q * 0.011) * (a.kind === 'deer' ? 0.5 : 1), fur: 0.30 + q * 0.10, furScale: 2.2 })
+    } })
+  }
+}
+
+/* food that draws them near */
+const FOODS = { carrot: 'Carrots', apple: 'Apples', seeds: 'Seeds', berries: 'Berries' }
+let food = [], foodKind = 'carrot'
+const foodFor = (kind, who) => food.find((f) => !f.gone && f.kind === SPECIES[kind].likes && (!f.who || f.who === who || f.who.gone || f.who.state === 'flee'))
+function dropFood(x, row) {
+  if (food.filter((f) => !f.gone).length >= 6) food.find((f) => !f.gone).gone = true
+  food.push({ kind: foodKind, x, row, left: 1, fall: 60 * s, v: 0, seed: Math.random() * 6 })
+  animalWait = Math.min(animalWait, rand(4, 9))
+  Sound.plop(0.3, x); event('food', foodKind)
+}
+function buildFood() {
+  M.food = {
+    carrot: build((m) => { const r = rng(4); for (let k = 0; k < 3; k++) m.at((q) => { q.tube(Array.from({ length: 7 }, (_, i) => [i / 6 * 1.1, 0.02 * Math.sin(i), 0]), (f) => 0.15 * (1 - f) ** 0.6 + 0.012, 10, rgb('#cf6a28'), CARROT, { uu: 2, uv: 1 }); for (let e = 0; e < 6; e++) q.tube([[0, 0, 0], [-0.25, 0.06 + r() * 0.12, (r() - 0.5) * 0.2], [-0.45 - r() * 0.2, 0.08 + r() * 0.2, (r() - 0.5) * 0.4]], [0.025, 0.02, 0.006], 5, [0.06, 0.13, 0.03], CLOTH) }, -0.4 + k * 0.1, 0.13 + (k === 2 ? 0.2 : 0), (k - 1) * 0.28, { ry: (k - 1) * 0.35 + 0.2 }) }),
+    apple: build((m) => { for (const [x, z, c] of [[-0.3, 0, '#8e2320'], [0.28, 0.12, '#a5462a'], [0.02, -0.3, '#7f9138']]) { m.lathe([[0.01, 0.06], [0.14, 0.02], [0.25, 0.14], [0.28, 0.30], [0.22, 0.44], [0.10, 0.48], [0.01, 0.43]].map(([a, b]) => [a, b]).reverse().reverse(), 18, rgb(c), GLAZE, {}); const V = m.v, n0 = V.length - 19 * 7 * 13; for (let i = n0; i < V.length; i += 13) { V[i] += x; V[i + 2] += z } m.tube([[x, 0.43, z], [x + 0.03, 0.56, z]], [0.018], 5, [0.08, 0.05, 0.03], BARK) } }),
+    seeds: build((m) => { const r = rng(9); for (let k = 0; k < 60; k++) { const a = r() * TAU, d = Math.sqrt(r()) * 0.75; m.blob([Math.cos(a) * d, 0.045 + r() * 0.03, Math.sin(a) * d], [0.065, 0.035, 0.040], 1, r() < 0.5 ? [0.30, 0.22, 0.12] : [0.09, 0.075, 0.06], GLAZE) } }),
+    berries: build((m) => { const r = rng(12); m.tube([[-0.6, 0.05, 0], [-0.1, 0.12, 0.05], [0.5, 0.10, -0.05]], [0.022, 0.018, 0.01], 6, [0.10, 0.06, 0.04], BARK); for (let k = 0; k < 26; k++) { const f = r(); m.blob([-0.5 + f * 0.95 + (r() - 0.5) * 0.15, 0.12 + r() * 0.12, (r() - 0.5) * 0.45], 0.075, 2, [0.38 + r() * 0.12, 0.03, 0.03], GLAZE) } }),
+  }
+}
+function stepFood(dt) {
+  for (const f of food) { if (f.fall > 0) { f.v += G() * dt; f.fall = Math.max(0, f.fall - f.v * dt); if (!f.fall) { f.bed = heightAt(f.x, f.row) - 1.5; pawPrint(f.x, f.row, [5, 5], 0.4) } } }
+  food = food.filter((f) => !f.gone)
+  for (const f of food) { const k = 2.5 * u * scaleAt(f.row) * (0.45 + 0.55 * clamp(f.left, 0, 1)), y = f.row - (Math.max(f.bed ?? 0, heightAt(f.x, f.row) - 3) - field.lift) * scaleAt(f.row) - f.fall; extras.push({ row: f.row, draw: () => drawMesh(M.food[f.kind], { x: f.x, y, row: f.row, k, rot: yaw(f.seed), h: f.fall, contact: k * 0.4 }) }) }
+}
+
+/* ---------- 12. progress: quests, unlocks, rare crystals, album, cabin ---------- */
+const prog = { stars: 0, n: {}, quests: [], round: {}, flakes: {}, animals: {}, fed: {}, photos: [], cabin: {}, best: 0, places: {} }
+// a quest: [event, how many, text, stars]
+const QUESTS = {
+  man: ['snowman', 1, 'Build a snowman', 1], tall: ['tall', 1, 'Stack a snowman four balls high', 2], dress: ['dress', 3, 'Try three things from the wardrobe', 1],
+  chat: ['chat', 2, 'Let two conversations finish', 1], angel: ['angel', 2, 'Make two snow angels', 1], walk: ['step', 40, 'Leave forty footprints', 1],
+  path: ['shovel', 3, 'Shovel three stretches of path', 1], tree: ['tree', 4, 'Shake the snow off four trees', 1], hit: ['hit', 3, 'Hit a snowman three times', 1],
+  smash: ['smash', 1, 'Knock a snowman apart', 1], window: ['window', 2, 'Switch the window lights', 1], animal: ['animal', 2, 'See two animals pass by', 1],
+  feed: ['fed', 1, 'Feed an animal', 2], flake: ['flake', 1, 'Catch a rare crystal', 2], photo: ['photo', 1, 'Take a photo', 1], place: ['place', 2, 'Visit two other places', 1],
+  skate: ['skate', 1, 'Send a snowman gliding over the lake', 1], relax: ['relax', 1, 'Rest a while in relax mode', 1], big: ['big', 1, 'Roll a really big snowball', 1],
+}
+const WEAR_STARS = { bow: 2, muffs: 3, glasses: 4, bucket: 5, mittens: 6, bell: 8, santa: 9, ushanka: 11, broom: 12, pipe: 14, lei: 16, straw: 18, lantern: 20, wreath: 23, crown: 30 }
+const CABIN = {
+  door: ['Door wreath', 3], eaves: ['Lights along the eaves', 6], post: ['Lamp post', 9], bench: ['Bench by the wall', 12], feeder: ['Bird feeder', 15], path: ['Candles along the path', 19],
+}
+const lockedWear = (id) => { const n = WEAR_STARS[id]; return !n || prog.stars >= n || (id === 'santa' && season() === 'christmas') ? '' : `${n} stars` }
+
+const refillQuests = () => {
+  const open = Object.keys(QUESTS).filter((k) => !prog.quests.some((q) => q.k === k)), least = Math.min(...open.map((k) => prog.round[k] || 0))
+  while (prog.quests.length < 3) { const pool = open.filter((k) => (prog.round[k] || 0) <= least && !prog.quests.some((q) => q.k === k)); prog.quests.push({ k: pick(pool.length ? pool : open), n: 0 }) }
+}
+const questGoal = (k) => QUESTS[k][1] * (1 + (prog.round[k] || 0))
+const questText = (k) => { const r = prog.round[k] || 0; return r ? `${QUESTS[k][2]} (${questGoal(k)} in all)` : QUESTS[k][2] }
+let quiet = true           // nothing counts while a scene is being set up
+function event(name, a, b) {
+  if (quiet) return
+  if (name === 'stack' && b >= 4) event('tall')
+  if (name === 'stack' && b === 3) event('snowman', a)
+  if (name === 'animal' && !prog.animals[a]) { prog.animals[a] = 1; toast(`${SPECIES[a].name}, seen for the first time`, 'New in the album') } else if (name === 'animal') prog.animals[a]++
+  if (name === 'fed') { prog.fed[a] = (prog.fed[a] || 0) + 1; toast(`The ${SPECIES[a].name.toLowerCase().replace(/^(red|roe|mountain|tawny) /, '')} enjoyed that.`) }
+  prog.n[name] = (prog.n[name] || 0) + 1
+  for (let i = prog.quests.length - 1; i >= 0; i--) {
+    const q = prog.quests[i], Q = QUESTS[q.k]
+    if (Q[0] !== name) continue
+    if (++q.n < questGoal(q.k)) continue
+    prog.quests.splice(i, 1); prog.round[q.k] = (prog.round[q.k] || 0) + 1
+    addStars(Q[3], Q[2])
+  }
+  if (prog.quests.length < 3) refillQuests()
+  if (openPanel === 'book') drawBook()
+}
+function addStars(n, why) {
+  const was = prog.stars
+  prog.stars += n
+  Sound.reward(); toast(why, `Done: ${n} star${n > 1 ? 's' : ''}`)
+  const got = [...Object.entries(WEAR_STARS).filter(([, v]) => v > was && v <= prog.stars).map(([k]) => WEAR_NAMES[k]), ...Object.values(CABIN).filter(([, v]) => v > was && v <= prog.stars).map(([k]) => k)]
+  if (got.length) setTimeout(() => toast(got.join(', '), 'Unlocked'), 1400)
+  dot(true)
+}
+const dot = (on) => $('bookBtn').classList.toggle('dot', on)
+
+/* rare crystals: one flake in the crowd that glints */
+const CRYSTALS = {
+  dendrite: ['Stellar dendrite', 'Grows near −15 °C in moist air.'], fern: ['Fernlike dendrite', 'The largest single crystals that fall.'], plate: ['Hexagonal plate', 'Slow growth in dry air.'],
+  sector: ['Sectored plate', 'Ridges divide it into six fields.'], stellar: ['Stellar plate', 'Six broad arms with flat ends.'], split: ['Split star', 'Two halves that grew as one.'],
+  twelve: ['Twelve-sided', 'Two crystals, turned by thirty degrees.'], triangle: ['Triangular crystal', 'Three long sides and three short ones.'], simple: ['Simple star', 'Small, plain and early to form.'],
+  ring: ['Ringed plate', 'Each ring marks a change in the air.'],
+}
+// a macro photograph of a crystal: bevelled ice, lit from one side, on a dark cloth
+function crystalPicture(kind, seed, S = 220) {
+  const c = mk(S), g = c.getContext('2d'), r = rng(seed * 97 + 5), h = mk(S), q = h.getContext('2d')
+  const bg = g.createLinearGradient(0, 0, S, S); bg.addColorStop(0, '#2b3a49'); bg.addColorStop(1, '#101820'); g.fillStyle = bg; g.fillRect(0, 0, S, S)
+  for (let k = 0; k < 900; k++) { g.fillStyle = `rgba(${150 + r() * 60},${170 + r() * 50},${190 + r() * 40},${r() * 0.05})`; g.fillRect(r() * S, r() * S, 1 + r() * 2, 1) }
+  const R = S * 0.40, line = (a, b, w, al) => { q.lineWidth = w; q.strokeStyle = `rgba(255,255,255,${al})`; q.beginPath(); q.moveTo(...a); q.lineTo(...b); q.stroke() }
+  const poly = (pts, al, w = 1.2) => { q.beginPath(); pts.forEach((p, i) => (i ? q.lineTo(...p) : q.moveTo(...p))); q.closePath(); q.fillStyle = `rgba(255,255,255,${al})`; q.fill(); q.lineWidth = w; q.strokeStyle = 'rgba(255,255,255,.85)'; q.stroke() }
+  const hex = (rr, al, w, off = 0, sq = 0) => poly(Array.from({ length: 6 }, (_, i) => { const a = (i / 6) * TAU + off, k = rr * (sq && i % 2 ? 1 - sq : 1); return [Math.cos(a) * k, Math.sin(a) * k] }), al, w)
+  const br = Array.from({ length: 9 }, (_, i) => [0.24 + i * 0.085 + r() * 0.02, (0.16 + 0.24 * r()) * (1 - i / 11), r() < 0.7]), tip = 0.10 + r() * 0.08, inner = 0.10 + r() * 0.12
+  const arm = (dense, len = 1) => {
+    line([0, 0], [R * len * 0.97, 0], S * 0.017, 0.9)
+    for (const [f, l, sub] of br) { if (!dense && r() < 0) continue; for (const sd of [-1, 1]) { const x = R * f * len, L = R * l * len * (dense ? 1.25 : 1); line([x, 0], [x + L * 0.5, sd * L * 0.866], S * 0.0125, 0.8); if (sub && dense) for (const e of [0.4, 0.66]) { line([x + L * 0.5 * e, sd * L * 0.866 * e], [x + L * 0.5 * e + L * 0.26, sd * L * 0.866 * e], S * 0.007, 0.65) } } }
+    poly([[R * len * (1 - tip), 0], [R * len * (1 - tip * 0.5), R * tip * 0.42], [R * len, 0], [R * len * (1 - tip * 0.5), -R * tip * 0.42]], 0.5)
+  }
+  const wedge = (len, wd) => poly([[R * inner, -R * wd * 0.35], [R * len * 0.72, -R * wd], [R * len, -R * wd * 0.42], [R * len, R * wd * 0.42], [R * len * 0.72, R * wd], [R * inner, R * wd * 0.35]], 0.28)
+  q.translate(S / 2, S / 2); q.rotate(r() * TAU); q.lineCap = 'round'
+  const six = (fn, n = 6, off = 0) => { for (let i = 0; i < n; i++) { q.save(); q.rotate((i / n) * TAU + off); fn(i); q.restore() } }
+  if (kind === 'dendrite') six(() => arm(false)), hex(R * inner * 1.5, 0.35)
+  else if (kind === 'fern') six(() => arm(true)), hex(R * inner, 0.4)
+  else if (kind === 'plate') hex(R * 0.86, 0.26, 2), hex(R * 0.62, 0.12), hex(R * 0.28, 0.2)
+  else if (kind === 'sector') { hex(R * 0.92, 0.22, 2); six(() => line([0, 0], [R * 0.92, 0], S * 0.011, 0.75)); hex(R * 0.5, 0.14); six(() => line([R * 0.5, 0], [R * 0.80, R * 0.11], 1, 0.5)) }
+  else if (kind === 'stellar') six(() => { wedge(1, 0.21); line([R * inner, 0], [R * 0.95, 0], S * 0.010, 0.8) }), hex(R * inner * 1.8, 0.3)
+  else if (kind === 'split') { q.save(); six((i) => i < 3 && arm(false)); q.translate(R * 0.05, -R * 0.07); six((i) => i >= 3 && arm(false, 0.92)); q.restore(); hex(R * 0.14, 0.4) }
+  else if (kind === 'twelve') six(() => arm(false), 6), six(() => arm(false, 0.88), 6, TAU / 12), hex(R * 0.18, 0.4)
+  else if (kind === 'triangle') hex(R * 0.95, 0.24, 2, 0.2, 0.36), hex(R * 0.6, 0.14, 1, 0.2, 0.36), hex(R * 0.25, 0.2, 1, 0.2, 0.3)
+  else if (kind === 'simple') six(() => { line([0, 0], [R * 0.75, 0], S * 0.030, 0.8); line([0, 0], [R * 0.72, 0], S * 0.008, 1) }), hex(R * 0.22, 0.4)
+  else { hex(R * 0.9, 0.20, 2); for (const f of [0.74, 0.6, 0.43, 0.24]) hex(R * f, 0.08); six(() => line([R * 0.24, 0], [R * 0.9, 0], 1.5, 0.6)) }
+  // emboss: light from the upper right, as in the scene
+  const a = q.getImageData(0, 0, S, S).data, o = g.getImageData(0, 0, S, S), d = o.data, A = (x, y) => a[(clamp(y, 0, S - 1) * S + clamp(x, 0, S - 1)) * 4 + 3] / 255
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const i = (y * S + x) * 4, al = A(x, y), sh = (A(x + 2, y - 2) - A(x - 2, y + 2)), e = clamp(0.40 - sh * 0.75, 0, 1.2), sp = clamp(-sh - 0.35, 0, 1) * 1.6, sd = A(x + 4, y - 4) * (1 - al) * 0.35
+    for (let k = 0; k < 3; k++) { const ice = [196, 216, 232][k] * e + 255 * sp; d[i + k] = clamp(lerp(d[i + k] * (1 - sd), ice, al * 0.88), 0, 255) }
+  }
+  g.putImageData(o, 0, 0)
+  return c
+}
+let rare = null, rareWait = 25
+function stepRare(dt) {
+  if (rare) {
+    rare.t += dt
+    sampleTurb(rare.x, rare.y); sampleAir(rare.x, rare.y)
+    rare.vx += ((windPx * 0.5 + turb.x * 0.8 + air.x * 0.6) - rare.vx) * Math.min(1, dt * 2); rare.vy += ((34 * s + turb.y * 0.4 + air.y * 0.6) - rare.vy) * Math.min(1, dt * 2)
+    rare.x += rare.vx * dt; rare.y += rare.vy * dt
+    if (rare.x < 20) rare.vx += 60 * dt * s; if (rare.x > W - 20) rare.vx -= 60 * dt * s
+    const tw = Math.max(0, Math.sin(rare.t * 2.6)) ** 6, b = 0.35 + 1.5 * tw
+    glows.push([rare.x, rare.y, 0.8 * b, 0.92 * b, 1.05 * b, (1.5 + 1.2 * tw) * s, H * 1.1, 0.2])
+    if (rare.y > surfY(clamp(rare.x, 0, W), rare.row)) rare = null
+    return
+  }
+  rareWait -= dt * clamp(snowNow() * 1.6, 0.3, 1.2)
+  if (rareWait > 0) return
+  rareWait = rand(45, 90)
+  rare = { x: rand(0.15, 0.85) * W, y: -10, vx: 0, vy: 30, row: rand(PLAY.top, PLAY.bottom), t: 0, kind: pick(Object.keys(CRYSTALS).filter((k) => !prog.flakes[k] || Math.random() < 0.25)) || pick(Object.keys(CRYSTALS)) }
+}
+function catchRare(p) {
+  if (!rare || Math.hypot(rare.x - p.x, rare.y - p.y) > (MOBILE ? 40 : 26)) return false
+  const k = rare.kind, fresh = !prog.flakes[k]
+  prog.flakes[k] = (prog.flakes[k] || 0) + 1
+  Sound.sparkle(rare.x); burst(rare.x, rare.y, 5, 0, -1, 200, rare.row); rare = null
+  showCard(crystalPicture(k, k.length * 7 + prog.flakes[k]), CRYSTALS[k][0], fresh ? `New crystal, ${Object.keys(prog.flakes).length} of ${Object.keys(CRYSTALS).length}. ${CRYSTALS[k][1]}` : CRYSTALS[k][1])
+  event('flake', k)
+  return true
+}
+let cardT = 0
+function showCard(pic, head, text) {
+  const c = $('card')
+  c.innerHTML = ''
+  const b = document.createElement('b'), p = document.createElement('p')
+  b.textContent = head; p.textContent = text
+  c.append(pic, b, p); c.hidden = false
+  clearTimeout(cardT); cardT = setTimeout(() => (c.hidden = true), 6500)
+}
+
+/* the journal */
+let bookTab = 'quests'
+function drawBook() {
+  const box = $('book'), el = (tag, cls, text, to = box) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; to.append(e); return e }
+  const keep = box.scrollTop
+  box.innerHTML = ''; dot(false)
+  const head = el('div', 'bookhead'); el('h2', '', 'Journal', head); el('span', 'stars', `${prog.stars} star${prog.stars === 1 ? '' : 's'}`, head)
+  const tabs = el('div', 'chips')
+  for (const [k, n] of [['quests', 'Quests'], ['album', 'Album'], ['cabin', 'Cabin']]) { const b = el('button', '', n, tabs); b.type = 'button'; b.setAttribute('aria-pressed', String(bookTab === k)); b.addEventListener('click', () => { bookTab = k; box.scrollTop = 0; drawBook() }) }
+  if (bookTab === 'quests') {
+    for (const q of prog.quests) { const goal = questGoal(q.k), d = el('div', 'quest'); el('span', '', questText(q.k), d); el('small', '', `${Math.min(q.n, goal)} of ${goal} · ${QUESTS[q.k][3]} star${QUESTS[q.k][3] > 1 ? 's' : ''}`, d); const bar = el('i', '', '', d); bar.style.setProperty('--f', Math.min(1, q.n / goal)) }
+    const next = [...Object.entries(WEAR_STARS).map(([k, v]) => [WEAR_NAMES[k], v]), ...Object.values(CABIN)].filter(([, v]) => v > prog.stars).sort((a, b) => a[1] - b[1])[0]
+    el('p', '', next ? `Next at ${next[1]} stars: ${next[0]}.` : 'Everything is unlocked. The quests go on.')
+  } else if (bookTab === 'album') {
+    el('h3', '', `Crystals, ${Object.keys(prog.flakes).length} of ${Object.keys(CRYSTALS).length}`)
+    const g = el('div', 'grid')
+    for (const [k, [n]] of Object.entries(CRYSTALS)) { const f = el('figure', prog.flakes[k] ? '' : 'none', undefined, g); if (prog.flakes[k]) f.append(crystalPicture(k, k.length * 7 + 1, 120)); else el('div', 'gap', '?', f); el('figcaption', '', prog.flakes[k] ? n : 'Not found', f) }
+    if (!Object.keys(prog.flakes).length) el('p', '', 'Now and then one flake glints as it falls. Tap it.')
+    el('h3', '', `Animals, ${Object.keys(prog.animals).length} of ${Object.keys(SPECIES).length}`)
+    const l = el('div', 'list')
+    for (const [k, S] of Object.entries(SPECIES)) { const d = el('div', prog.animals[k] ? '' : 'none', undefined, l); el('span', '', prog.animals[k] ? S.name : 'Not seen yet', d); el('small', '', prog.animals[k] ? `seen ${prog.animals[k]}${prog.fed[k] ? `, fed ${prog.fed[k]}` : ''}${S.likes ? ` · likes ${FOODS[S.likes].toLowerCase()}` : ''}` : S.night ? 'comes at night' : '', d) }
+    el('h3', '', 'Photos')
+    if (!prog.photos.length) el('p', '', 'Photos you take are kept here.')
+    const ph = el('div', 'grid wide')
+    prog.photos.forEach((src, i) => { const f = el('figure', '', undefined, ph), im = new Image(); im.src = src; im.alt = `Photo ${i + 1}`; f.append(im) })
+  } else {
+    el('p', '', 'Things for the cabin, earned with stars.')
+    const l = el('div', 'list')
+    for (const [k, [n, v]] of Object.entries(CABIN)) { const d = el('div', '', undefined, l), open = prog.stars >= v; el('span', '', n, d); const b = el('button', '', open ? (prog.cabin[k] ? 'Take down' : 'Put up') : `${v} stars`, d); b.type = 'button'; b.disabled = !open; b.setAttribute('aria-pressed', String(!!prog.cabin[k])); b.addEventListener('click', () => { prog.cabin[k] = !prog.cabin[k]; cabinChanged(); drawBook() }) }
+  }
+  box.scrollTop = keep
+}
+
+/* what the cabin can get */
+const cabinHas = (k) => !!prog.cabin[k] || (k === 'door' && season() === 'christmas')
+function cabinChanged() { if (house) house.look = Object.keys(CABIN).filter(cabinHas).join(); if (settings.place !== 'cabin') toast('It is waiting at the cabin.') }
+const EAVE = { n: 26, at: (k) => { const x = lerp(-CAB.w / 2 - 1.9, CAB.w / 2 + 1.9, k / 25); return [x, CAB.wall - 1.75 - 0.35 * Math.abs(Math.sin(k * Math.PI / 5)), CAB.d / 2 + CAB.over + 0.12] } }
+const BULBS = [[1.0, 0.50, 0.17], [0.85, 0.16, 0.10], [1.0, 0.62, 0.26], [0.20, 0.50, 0.24], [0.95, 0.40, 0.10], [0.16, 0.30, 0.72]]
+function buildCabinThings() {
+  const green = (r) => [0.030 + r() * 0.03, 0.070 + r() * 0.05, 0.028]
+  M.doorWreath = build((m) => { const r = rng(21); for (let k = 0; k < 260; k++) { const a = r() * TAU, q = 1.0 + (r() - 0.5) * 0.34, z = (r() - 0.3) * 0.25, d = a + 0.5 + r() * 0.5; m.tube([[Math.cos(a) * q, Math.sin(a) * q, z], [Math.cos(a) * q + Math.cos(d) * 0.26, Math.sin(a) * q + Math.sin(d) * 0.26, z + 0.08]], [[0.045, 0.012], [0.008, 0.005]], 4, green(r), CLOTH, { caps: false }) } for (let k = 0; k < 14; k++) { const a = r() * TAU; m.blob([Math.cos(a) * 1.02, Math.sin(a) * 1.02, 0.2], 0.075, 2, [0.42, 0.03, 0.03], GLAZE) } for (const sd of [-1, 1]) { m.tube([[0, -1.0, 0.24], [sd * 0.3, -0.86, 0.30], [sd * 0.5, -1.0, 0.24]], [[0.05, 0.03], [0.20, 0.05], [0.14, 0.03]], 8, [0.30, 0.035, 0.04], CLOTH); m.tube([[0, -1.0, 0.24], [sd * 0.16, -1.4, 0.22], [sd * 0.24, -1.8, 0.2]], [[0.08, 0.02], [0.09, 0.015], [0.09, 0.015]], 6, [0.30, 0.035, 0.04], CLOTH) } })
+  M.eaves = build((m) => { m.tube(Array.from({ length: 76 }, (_, k) => EAVE.at(k / 3)), [0.05], 5, [0.02, 0.03, 0.02], CLOTH); for (let k = 0; k < EAVE.n; k++) { const p = EAVE.at(k); m.blob([p[0], p[1] - 0.25, p[2]], [0.13, 0.20, 0.13], 2, scale3(BULBS[k % 6], 2.6), GLOW) } })
+  M.post = build((m) => { m.lathe([[0.02, 0], [0.62, 0], [0.60, 0.3], [0.36, 0.7], [0.24, 1.2], [0.17, 1.6], [0.15, 11.2], [0.24, 11.4], [0.24, 11.6], [0.12, 11.8]].reverse(), 14, [0.030, 0.034, 0.036], METAL); m.lathe([[0.02, 14.5], [0.14, 14.3], [0.20, 14.1], [0.95, 13.6], [0.98, 13.5], [0.80, 13.45]], 6, [0.030, 0.034, 0.036], METAL); for (let k = 0; k < 6; k++) { const a = (k / 6) * TAU; m.tube([[Math.cos(a) * 0.52, 11.8, Math.sin(a) * 0.52], [Math.cos(a) * 0.80, 13.5, Math.sin(a) * 0.80]], [0.055], 5, [0.030, 0.034, 0.036], METAL) } m.lathe([[0.55, 11.95], [0.50, 11.8], [0.02, 11.8]], 6, [0.030, 0.034, 0.036], METAL); m.blob([0, 14.0, 0], [0.86, 0.42, 0.86], 3, [1, 1, 1], SNOW, { amp: 0.12 }) })
+  M.postLight = build((m) => m.lathe([[0.03, 13.3], [0.24, 13.15], [0.34, 12.6], [0.24, 12.1], [0.03, 12.0]], 14, [3.0, 1.75, 0.70], GLOW))
+  M.bench = build((m) => { const r = rng(5), w = rgb('#7a5a3e'); for (let k = 0; k < 3; k++) m.box(0, 2.2, -0.65 + k * 0.62, 8, 0.26, 0.54, scale3(w, 0.7 + r() * 0.35), WOOD); for (let k = 0; k < 2; k++) m.box(0, 3.3 + k * 0.75, -1.05 - k * 0.12, 8, 0.56, 0.22, scale3(w, 0.7 + r() * 0.35), WOOD); for (const x of [-3.2, 3.2]) { m.box(x, 1.05, 0.45, 0.42, 2.1, 0.42, scale3(w, 0.6), WOOD); m.box(x, 2.2, -1.0, 0.42, 4.4, 0.36, scale3(w, 0.6), WOOD); m.box(x, 1.9, -0.2, 0.36, 0.36, 1.8, scale3(w, 0.55), WOOD) } for (let k = 0; k < 9; k++) m.blob([-3.6 + k * 0.9, 2.38, 0.02], [0.72, 0.30, 0.92], 2, [1, 1, 1], SNOW, { amp: 0.16, seed: k }); for (let k = 0; k < 9; k++) m.blob([-3.6 + k * 0.9, 4.42, -1.18], [0.62, 0.17, 0.20], 2, [1, 1, 1], SNOW, { amp: 0.16, seed: k + 20 }) })
+  M.feeder = build((m) => { const w = rgb('#6d4f36'); m.tube([[0, 0, 0], [0.04, 4, 0], [0, 7.2, 0]], [0.20], 8, w, WOOD, { uv: 1 }); m.box(0, 7.3, 0, 3.4, 0.22, 2.5, scale3(w, 0.9), WOOD); for (const x of [-1.45, 1.45]) for (const z of [-0.95, 0.95]) m.box(x, 8.15, z, 0.17, 1.6, 0.17, scale3(w, 0.75), WOOD); for (const sd of [-1, 1]) m.at((q) => q.box(0, 0, 0.95, 3.9, 0.15, 1.95, scale3(w, 0.65), WOOD), 0, 9.75, 0, { rx: sd > 0 ? 0.55 : Math.PI - 0.55 }); for (let k = 0; k < 7; k++) for (const sd of [-1, 1]) m.blob([-1.6 + k * 0.54, 9.52, sd * 0.72], [0.5, 0.26, 0.85], 2, [1, 1, 1], SNOW, { amp: 0.15, seed: k + sd }); const r = rng(3); for (let k = 0; k < 50; k++) m.blob([(r() - 0.5) * 2.6, 7.46, (r() - 0.5) * 1.8], [0.10, 0.05, 0.06], 1, r() < 0.5 ? [0.30, 0.22, 0.12] : [0.07, 0.06, 0.05], GLAZE) })
+  M.snowLamp = build((m) => { for (let ring = 0; ring < 4; ring++) for (let k = 0; k < 8 - ring * 2; k++) { const n = 8 - ring * 2, a = ((k + ring * 0.5) / n) * TAU, q = 1.25 - ring * 0.33; m.blob([Math.cos(a) * q, 0.32 + ring * 0.60, Math.sin(a) * q], 0.40, 2, [1, 1, 1], SNOW, { amp: 0.14, seed: k + ring * 9 }) } })
+}
+function stepCabin() {
+  if (!house) return
+  const at = (p) => { const q = house.P(p), row = house.row + q.z * squashAt(house.row); return { x: q.x, row, y: surfY(clamp(q.x, 0, W), row) } }
+  const k = house.kk
+  if (cabinHas('eaves')) for (let i = 0; i < EAVE.n; i++) { const p = house.on(EAVE.at(i).map((v, e) => (e === 1 ? v - 0.25 : v))), c = BULBS[i % 6], b = 0.42 + 0.10 * Math.sin(t * 1.7 + i * 2.4); glows.push([p.x, p.y, c[0] * b, c[1] * b, c[2] * b, 0.34 * k, house.front[1] + 3, 0.4]) }
+  if (cabinHas('post')) { const p = at([CAB.w / 2 + 9.5, 0, CAB.d / 2 + 6]); extras.push({ row: p.row, draw: () => { drawMesh(M.post, { x: p.x, y: p.y + 3, row: p.row, k: k * 0.9, h: 0, contact: k * 0.6 }); if (!shadowPass) drawMesh(M.postLight, { x: p.x, y: p.y + 3, row: p.row, k: k * 0.9 }) } }) }
+  if (cabinHas('bench')) { const p = at([-CAB.w / 2 + 1.5, 0, CAB.d / 2 + 7.5]); extras.push({ row: p.row, draw: () => drawMesh(M.bench, { x: p.x, y: p.y + 5, row: p.row, k: k * 0.78, rot: yaw(CAB.yaw - 0.1), h: 0, contact: k * 2 }) }) }
+  if (cabinHas('feeder')) { const p = at([-CAB.w / 2 - 10, 0, CAB.d / 2 + 4]); extras.push({ row: p.row, draw: () => drawMesh(M.feeder, { x: p.x, y: p.y + 5, row: p.row, k: k * 0.92, rot: yaw(0.35), h: 0, contact: k * 0.6 }) }) }
+  if (cabinHas('path')) for (let i = 0; i < 6; i++) { const p = at([1.2 + (i % 2 ? 4.4 : -4.4) + (i >> 1) * 2.4, 0, CAB.d / 2 + 7 + (i >> 1) * 13]); extras.push({ row: p.row, draw: () => { drawMesh(M.snowLamp, { x: p.x, y: p.y + 2, row: p.row, k: k * 0.62 * scaleAt(p.row) / 0.64, glow: 0, h: 0, contact: k * 0.5 }); if (!shadowPass) drawMesh(M.flame, { x: p.x, y: p.y + 1 - k * 0.35, row: p.row + 2, k: k * 1.9 }) } }) }
+}
+function cabinLamps() {
+  if (!house) return
+  const at = (p) => { const q = house.P(p); return { x: q.x, h: q.h, row: house.row + q.z * squashAt(house.row) } }
+  if (cabinHas('post')) { const p = at([CAB.w / 2 + 9.5, 12.6 * 0.9, CAB.d / 2 + 6]); lamp(p.x, p.h, p.row + 1, 30 * u, [1, 0.62, 0.30], 1.25 * lerp(0.2, 1, light.lamp), 8) }
+  if (cabinHas('path')) for (let i = 0; i < 3; i++) { const p = at([1.2 + i * 2.4, 2, CAB.d / 2 + 7 + i * 13]); lamp(p.x, p.h, p.row, 9 * u, WARM, 1.1 * flicker(i + 5), 4) }
+  if (cabinHas('eaves')) { const p = at([0, CAB.wall - 1.5, CAB.d / 2 + 3]); lamp(p.x, p.h, p.row, 20 * u, [1, 0.45, 0.22], 0.45, 5) }
+}
+
+/* photo and relax modes */
+const photo = { on: false, freeze: false, drag: null, pts: new Map(), gap: 0 }
+function setZoom(z, cx = W / 2, cy = H / 2) {
+  const x = view.x + cx / view.z, y = view.y + cy / view.z
+  view.z = clamp(z, 1, 4); view.x = clamp(x - cx / view.z, 0, W - W / view.z); view.y = clamp(y - cy / view.z, 0, H - H / view.z)
+  $('zoom').value = view.z
+}
+function setPhoto(on) {
+  photo.on = on; photo.freeze = false; photo.pts.clear(); view.hide = on
+  if (!on) setZoom(1)
+  ui.classList.toggle('off', on); $('photoBar').hidden = !on; $('freeze').setAttribute('aria-pressed', 'false'); setPanel(null); canvas.style.cursor = cursor = on ? 'move' : 'default'
+}
+function photoDown(e) { photo.pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { canvas.setPointerCapture(e.pointerId) } catch (_) { /* not fatal */ } }
+function photoMove(e) {
+  const p = photo.pts.get(e.pointerId); if (!p) return
+  const dx = e.clientX - p.x, dy = e.clientY - p.y
+  p.x = e.clientX; p.y = e.clientY
+  if (photo.pts.size === 2) { const [a, b] = [...photo.pts.values()], g = Math.hypot(a.x - b.x, a.y - b.y); if (photo.gap) setZoom(view.z * g / photo.gap, (a.x + b.x) / 2, (a.y + b.y) / 2); photo.gap = g } else { view.x = clamp(view.x - dx / view.z, 0, W - W / view.z); view.y = clamp(view.y - dy / view.z, 0, H - H / view.z) }
+}
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, (e) => { photo.pts.delete(e.pointerId); photo.gap = 0 })
+canvas.addEventListener('wheel', (e) => { if (photo.on) { e.preventDefault(); setZoom(view.z * Math.exp(-e.deltaY * 0.0015), e.clientX, e.clientY) } }, { passive: false })
+function takePhoto() {
+  draw()                      // the picture has to be read in the same moment it is drawn
+  const small = mk(480, Math.round(480 * H / W)); small.getContext('2d').drawImage(canvas, 0, 0, small.width, small.height)
+  const full = mk(canvas.width, canvas.height); full.getContext('2d').drawImage(canvas, 0, 0)
+  prog.photos.unshift(small.toDataURL('image/jpeg', 0.8)); prog.photos.length = Math.min(prog.photos.length, 12)
+  Sound.shutter(); $('shutterFx').classList.remove('go'); void $('shutterFx').offsetWidth; $('shutterFx').classList.add('go')
+  full.toBlob((blob) => {
+    if (!blob) return
+    const name = `cozy-snow-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.jpg`, file = typeof File === 'function' ? new File([blob], name, { type: 'image/jpeg' }) : null
+    if (MOBILE && file && navigator.canShare?.({ files: [file] })) { navigator.share({ files: [file] }).catch(() => {}); return }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000)
+  }, 'image/jpeg', 0.94)
+  showCard(small, 'Photo saved', 'A copy is in the album.')
+  event('photo'); saveLocal()
+}
+let relaxT = 0
+function setRelax(on) {
+  relax = on; relaxT = 0
+  ui.classList.toggle('off', on); setPanel(null)
+  $('relaxNote').classList.toggle('on', on); setTimeout(() => $('relaxNote').classList.remove('on'), 4200)
+  $('frameTop').classList.toggle('on', on); $('frameBot').classList.toggle('on', on)
+}
+function leaveModes() { if (photo.on) { setPhoto(false); return true } if (relax) { setRelax(false); return true } return false }
+const relaxBusy = () => photo.freeze
+function stepModes(dt) {
+  if (relax) { const was = relaxT; relaxT += dt; if (was < 20 && relaxT >= 20) event('relax'); animalWait -= dt * 0.6 }
+  const auto = Math.sin(t * 0.011 + 1.2) + 0.5 * Math.sin(t * 0.031) > 0.35       // comes and goes over a few minutes
+  sky.auroraOn = settings.aurora === 'on' || (settings.aurora === 'auto' && auto)
+  if (holding && !holding.above && holding.r > 9.8 * u && !holding.bigDone) { holding.bigDone = true; event('big') }
+}
+
+/* a second row above the dock for the tools that have choices */
+function setSub() {
+  const box = $('sub'), sub = SUBS[tool]
+  box.innerHTML = ''; box.hidden = !sub
+  if (!sub) return
+  for (const [k, n] of Object.entries(sub.names())) { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.setAttribute('aria-pressed', String(sub.get() === k)); b.addEventListener('click', () => { sub.set(k); setSub() }); box.append(b) }
+}
+const SUBS = { feed: { names: () => FOODS, get: () => foodKind, set: (k) => (foodKind = k) } }
+TOOLS.feed = ['Feed', 'M4 11h16c0 5-3.200 8-8 8s-8-3-8-8zM8 8c0-1.500 1-2 1-3.500M12 8c0-1.500 1-2 1-3.500M16 8c0-1.500 1-2 1-3.500']
+TOOL_HINT.feed = 'Put food on the snow, then keep still. Someone may come.'
+const MORE_TOOLS = { feed: (p, row) => { if (p.y > surfY(clamp(p.x, 0, W), field.top + 10)) dropFood(clamp(p.x, 20, W - 20), clamp(row, H * 0.775, H * 0.94)) } }
+
+/* hooks the rest of the game calls */
+const season = () => { const d = new Date(), m = d.getMonth() + 1, q = d.getDate(); return (m === 12 && q >= 29) || (m === 1 && q <= 2) ? 'newyear' : m === 12 ? 'christmas' : '' }
+const thingAt = (x, y) => rare && Math.hypot(rare.x - x, rare.y - y) < 26
+const tapThing = (p) => catchRare(p)
+function moreKeys(k) {
+  const i = +k - 1, all = Object.keys(TOOLS)
+  if (i >= 0 && i < all.length) setTool(all[i])
+  else if (k === 'j') { togglePanel('book'); if (openPanel === 'book') drawBook() } else if (k === 'p') setPhoto(!photo.on)
+  else if (k === 'r') setRelax(!relax)
+}
+const saveMore = () => ({ prog })
+function loadMore(d) { if (d.prog) for (const k in prog) if (d.prog[k] !== undefined && typeof d.prog[k] === typeof prog[k]) prog[k] = d.prog[k]; prog.quests = prog.quests.filter((q) => QUESTS[q.k]) }
+function worldChanged() { if (house) house.look = Object.keys(CABIN).filter(cabinHas).join() }
+function leavePlace() { for (const a of animals) a.mesh?.free(); animals.length = 0; food = []; rare = null; animalWait = rand(8, 16) }
+function arrive() { quiet = false; worldChanged(); prog.places[settings.place] = 1 }
+function syncMore() { if (!$('auroras').children.length) chips('auroras', { auto: 'Sometimes', on: 'On', off: 'Off' }, 'aurora'); for (const b of $('auroras').children) b.setAttribute('aria-pressed', String(b.dataset.k === settings.aurora)) }
+const sparksToBatch = () => {}
+function buildMore() {
+  buildToolModels(); buildFood(); buildCabinThings(); refillQuests(); buildDock()
+  stepHooks.push(stepTools, updateAnimals, showAnimals, stepFood, stepRare, stepModes, stepCabin)
+  lampHooks.push(cabinLamps)
+  $('bookBtn').hidden = false
+  $('bookBtn').addEventListener('click', () => { togglePanel('book'); if (openPanel === 'book') drawBook() })
+  $('photoBtn').addEventListener('click', () => setPhoto(true)); $('relaxBtn').addEventListener('click', () => setRelax(true))
+  $('shoot').addEventListener('click', takePhoto); $('photoEnd').addEventListener('click', () => setPhoto(false))
+  $('zoom').addEventListener('input', () => setZoom(+$('zoom').value))
+  $('freeze').addEventListener('click', () => { photo.freeze = !photo.freeze; $('freeze').setAttribute('aria-pressed', String(photo.freeze)) })
+  $('card').addEventListener('click', () => ($('card').hidden = true))
+  addEventListener('pointerdown', (e) => { if (relax && relaxT > 0.6) { e.stopPropagation(); e.preventDefault(); setRelax(false) } }, true)
+}
 
 /* ---------- 13. rendering ---------- */
 let renderScale = 1, frameNo = 0
