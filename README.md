@@ -2,7 +2,7 @@
 
 # ❄ Cozy Snow ❄
 
-**A snowy world you can play with: roll snowballs, build and dress snowmen, shovel paths and shake the trees.**
+**A snowy world you can play with: roll snowballs, build and dress snowmen, ride the sled and light up the sky.**
 
 [**▶ Play in your browser**](https://costidimian.github.io/Cozy-Snow/)  ·  [**📱 Download for Android**](https://github.com/CostiDimian/Cozy-Snow/raw/main/apk/CozySnow.apk)
 
@@ -18,6 +18,12 @@
 - 💬 **Listen** to snowmen chatting; they don't repeat themselves until they have said it all
 - 👣 **Leave your mark**: footprints, snow angels and shovelled paths
 - 🌲 **Shake** a tree to bring its snow down, and click the cabin's windows to switch the lights
+- 🦊 **Feed** the animals that come by: keep still and put out what they like
+- 🛷 **Ride** the sled, send a snowman skating, throw snowballs at targets and sip cocoa
+- 🎄 **Trim** the trees with lights, baubles and stars
+- 🎆 **Celebrate**: fireworks, sky lanterns, and a real countdown on New Year's Eve
+- ⭐ **Collect** stars from quests, rare snow crystals, clothes and things for the cabin
+- 📷 **Relax** or take photos under the northern lights
 - 🏔 **Visit** the cabin, a frozen lake, a sledding hill and an old forest
 - 🌗 **Choose** the time of day, the weather, the wind and how fast the snow piles up, from off to heavy
 - 🤫 **Discover** a hidden surprise
@@ -30,7 +36,9 @@
 | Throw | Flick upward and let go | |
 | Break a ball | Double-tap or right-click | |
 | Shake a tree, switch a window light | Tap it | |
-| Pick a tool | Buttons at the bottom | `1` to `9` |
+| Catch a rare crystal | Tap the flake that glints | |
+| Pick a tool | Buttons at the bottom | `1` to `9`, `0` |
+| Journal, photo mode, relax mode | Book button, menu | `J`, `P`, `R` |
 | New snowman | | `N` |
 | Shake the scene | Shake your phone | `S` |
 | Open the menu | Sliders button | `M` |

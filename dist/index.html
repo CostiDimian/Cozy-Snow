@@ -69,7 +69,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 kbd{font:inherit;font-weight:800;color:var(--ink);background:rgba(255,255,255,.12);border-radius:5px;padding:0 6px}
 button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #bubbles{position:fixed;inset:0;pointer-events:none;overflow:hidden}
-.say{position:absolute;left:0;top:0;width:max-content;max-width:min(240px,62vw);animation:say .16s ease-out;transition:opacity .22s}
+.say{position:absolute;left:0;top:0;width:max-content;max-width:min(240px,62vw);text-wrap:balance;animation:say .16s ease-out;transition:opacity .22s}
 .say.out{opacity:0}
 .say span{display:block;padding:7px 12px;border-radius:13px;background:#f1efe9;color:#23272d;font-size:14.5px;font-weight:700;line-height:1.3;text-align:center;box-shadow:0 3px 12px rgba(0,0,0,.28)}
 .say::after{content:'';position:absolute;left:calc(50% + clamp(-60px,var(--tail,0px),60px));bottom:-6px;width:12px;height:12px;margin-left:-6px;background:#f1efe9;transform:rotate(45deg);border-radius:0 0 3px 0}
@@ -97,6 +97,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 #photoBar{position:fixed;left:50%;bottom:calc(16px + var(--in));transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:18px;max-width:calc(100vw - 20px)}
 #photoBar button{min-height:40px;padding:4px 13px;border-radius:11px;border:1px solid var(--edge);background:rgba(255,255,255,.07);font-weight:700;font-size:14px}#photoBar button[aria-pressed=true]{background:rgba(233,184,114,.24)}#photoBar #zoom{width:min(150px,26vw)}
 #photoBar #shoot{width:54px;height:54px;padding:0;border-radius:50%;background:#f3f1ec;border:4px solid #59636e;flex:0 0 auto}
+#count{position:fixed;left:0;right:0;top:20%;text-align:center;font-weight:800;color:#f6efe2;text-shadow:0 2px 24px rgba(0,0,0,.55);pointer-events:none;z-index:3;text-wrap:balance;padding:0 16px}
+#count.num{font-size:clamp(84px,18vh,170px);line-height:1;font-variant-numeric:tabular-nums}#count.beat{animation:beat .95s ease-out both}@keyframes beat{0%{opacity:0;transform:scale(1.25)}22%{opacity:1;transform:none}80%{opacity:1}100%{opacity:.25}}
+#count.big{font-size:clamp(34px,6.4vw,76px);animation:say .8s ease-out;transition:opacity 1.4s}#count.out{opacity:0}
+#pill{position:fixed;top:14px;left:50%;transform:translateX(-50%);padding:7px 15px;border-radius:12px;font-weight:700;font-variant-numeric:tabular-nums}
 #shutterFx{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none}#shutterFx.go{animation:shut .22s}@keyframes shut{30%{opacity:.85}}
 .bars{position:fixed;left:0;right:0;height:0;background:#000;transition:height 1.6s ease;pointer-events:none}.bars.on{height:7.5vh}#frameTop{top:0}#frameBot{bottom:0}
 #relaxNote{position:fixed;left:0;right:0;bottom:calc(9vh + 8px);text-align:center;color:#d5dce4;opacity:0;transition:opacity 1.2s;pointer-events:none;text-shadow:0 1px 8px #000}#relaxNote.on{opacity:.85}
@@ -123,6 +127,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
     <h3>Weather</h3><div class="chips" id="weathers"></div>
     <h3>Northern lights</h3><div class="chips" id="auroras"></div>
     <div class="btns"><button id="photoBtn">Photo mode</button><button id="relaxBtn">Relax mode</button></div>
+    <h3>Celebrate</h3>
+    <div class="btns"><button id="fireBtn">Fireworks</button><button id="countBtn">Countdown</button><button id="lanternBtn">Sky lanterns</button></div>
     <label for="vol"><span>Volume <output id="volOut"></output></span>
       <input type="range" id="vol" min="0" max="1" step="0.01"></label>
     <div class="btns">
@@ -147,7 +153,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 </div>
 <div class="bars" id="frameTop"></div><div class="bars" id="frameBot"></div><div id="relaxNote">Tap anywhere to return</div>
 <div id="photoBar" class="glass" hidden><button id="photoEnd">Close</button><button id="shoot" aria-label="Take the photo" title="Take the photo"></button><button id="freeze" aria-pressed="false">Freeze</button><input type="range" id="zoom" min="1" max="4" step="0.01" value="1" aria-label="Zoom"></div>
-<div id="card" class="glass" hidden></div><div id="shutterFx"></div>
+<div id="card" class="glass" hidden></div><div id="shutterFx"></div><div id="count" hidden aria-live="polite"></div><div id="pill" class="glass" hidden></div>
 <div id="veil" class="on">Letting it snow…</div>
 
 <script>
@@ -168,10 +174,13 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
      8. air and flakes
      9. sound: all synthesised
     10. snowballs & snowmen
-    11. things to do: tools, animals, sled, skating, targets, fireworks
-    12. progress: quests, unlocks, album
-    13. rendering
-    14. input, UI, persistence, main loop
+    11. things to do: trees, windows, shovel, angels, the tool dock,
+        the wardrobe, animals and their food
+    12. progress: quests, unlocks, crystals, album, cabin, photo and relax
+    13. things to play with: trimming, sled, targets, cocoa, skating
+    14. the seasons: fireworks, the countdown, sky lanterns
+    15. rendering
+    16. input, UI, persistence, main loop
 
    Depth: every object stands on a "row", the screen height of the patch of
    ground it touches. A larger row is nearer to the viewer.
@@ -459,7 +468,7 @@ void main(){
   float sheen=pow(max(dot(N,H),0.),14.)*.55;
   vec3 pl=lamps(vec3(vG.x,vH*sc,row),N,.25);
   // c: light from the sky and lamps. k: moonlight, kept apart so that moving shadows can fall on it
-  vec3 k=alb*uKeyC.rgb*(dif+sheen)*sh, c=alb*(mix(uAmbD.rgb,uAmbU.rgb,N.y*.5+.5+.25*N.z*.0)*ao+pl*ao+uFlash.rgb*(.55+.45*N.y));
+  vec3 k=alb*uKeyC.rgb*(dif+sheen)*sh, c=alb*(mix(uAmbD.rgb,uAmbU.rgb,N.y*.5+.5+.25*N.z*.0)*ao+pl*ao);
   // light that has travelled through the snow softens the shaded side of a drift
   k+=alb*uKeyC.rgb*vec3(.03,.045,.07)*sh;
   // bare ground where the snow is gone
@@ -473,7 +482,7 @@ void main(){
       float e=.40-length(q*vec2(1.,1.05))+.05*(n1.b-.5);
       soil=mix(soil,vec3(.16,.165,.175)*(.65+.6*n2.b)*(.8+.4*hash(id+3.)),smoothstep(0.,.05,e));
     }
-    c=mix(c,soil*(uAmbU.rgb*ao+pl*ao+uFlash.rgb*.7),bare*.92); k=mix(k,soil*uKeyC.rgb*max(dot(Nb,L),0.)*sh,bare*.92);
+    c=mix(c,soil*(uAmbU.rgb*ao+pl*ao),bare*.92); k=mix(k,soil*uKeyC.rgb*max(dot(Nb,L),0.)*sh,bare*.92);
   }
   if(ice>.5){
     // lake ice: dark, a blurred reflection of the far shore, frozen cracks and dusted snow
@@ -865,7 +874,9 @@ void main(){
   float row=uMisc.w+(e.r+e.g/255.+e.b/65025.)*(uGrid.y-1.)*uGrid.w; gl_FragDepth=.5+.5*(1.-row*uPersp.w);
   vec2 suv=vec2(((gl_FragCoord.x/uRes.z*2./uRes.x-1.-uView.z)/uView.x)/uRes.x,(row-uMisc.w)/(uFlash.w-uMisc.w)), px=vec2(1.5)/vec2(textureSize(uT4,0));
   vec2 dy=(texture(uT4,suv+px*vec2(.5,.35)).rg+texture(uT4,suv+px*vec2(-.65,.5)).rg+texture(uT4,suv+px*vec2(-.4,-.6)).rg+texture(uT4,suv+px*vec2(.75,-.4)).rg)*.25; vec3 a=texelFetch(uT1,p,0).rgb,k=texelFetch(uT2,p,0).rgb;
-  o=fin((a*a*(1.-.75*dy.g)+k*k*(1.-dy.r))*3.,1.);
+  // fireworks: the sky light tells how much of the sky each spot sees; blue, because the lamps have little of it
+  vec3 am=a*a*3.; am+=uFlash.rgb*min(am.b/max(uAmbU.b,.01),1.2);
+  o=fin(am*(1.-.75*dy.g)+k*k*(1.-dy.r)*3.,1.);
 }`, 'varying vec2 vUv;')
 /* ---------- 4. mesh toolkit and models ---------- */
 // Materials: 0 snow 1 bark 2 timber 3 knit 4 cloth 5 carrot 6 coal 7 fur 8 metal
@@ -1548,7 +1559,7 @@ let houseSeen = ''
 function houseLayer() {
   if (!house) return
   const k = canvas.width / W, x0 = house.x - 25 * house.kk, x1 = house.x + 25 * house.kk, y0 = house.row - 31 * house.kk, y1 = house.row + 7 * house.kk
-  const seen = [k, light.key[0].toFixed(2), light.up[2].toFixed(3), winNow[0].toFixed(2), winNow[1].toFixed(2), (flash[0] + flash[1] + flash[2]).toFixed(2), sky.fog.toFixed(1), house.look || '', x0 | 0, lightDirty].join()
+  const seen = [k, light.key[0].toFixed(2), light.up[2].toFixed(3), winNow[0].toFixed(2), winNow[1].toFixed(2), (flash[0] + flash[1] + flash[2]).toFixed(1), sky.fog.toFixed(1), house.look || '', x0 | 0, lightDirty].join()
   if (seen === houseSeen && !house.roofDirty) return
   houseSeen = seen
   const w = Math.round((x1 - x0) * k), h = Math.round((y1 - y0) * k)
@@ -2543,10 +2554,12 @@ function rollPickup(b, dx, dz, maxR) {   // called after the ball has moved by (
 }
 function rollStep(b, dx, dz, maxR) {
   const dist = Math.hypot(dx, dz)
-  const sc = scaleAt(b.row), rw = b.r / sc, mx = dx / dist, mz = dz / dist, ax = b.x + mx * b.r * 0.45, ar = b.row + mz * b.r * 0.45 * squashAt(b.row)
+  const sc = scaleAt(b.row), rw = b.r / sc, mx = dx / dist, mz = dz / dist, ax = b.x + mx * b.r * 1.25, ar = b.row + mz * b.r * 1.25 * squashAt(b.row)
   if (onIce(b.x, b.row)) { b.bed = bedAt(b); return }
-  const h = 0.5 * (heightAt(b.x, b.row) + heightAt(ax, ar)), base = sampleField(F_T, b.x, b.row), sink = Math.min(rw * 0.155, 10 + rw * 0.05)
-  const bottom = Math.max(base + 0.4, h - sink)
+  // read the snow just ahead, never the part already pressed (that would feed back into ribs), and let the depth follow over a stretch
+  const e = b.r * 0.4 * squashAt(b.row), base = sampleField(F_T, b.x, b.row), h = 0.5 * (heightAt(ax - mz * b.r * 0.4, ar + mx * e) + heightAt(ax + mz * b.r * 0.4, ar - mx * e)) - sampleField(F_T, ax, ar) + base
+  const sink = Math.min(rw * 0.30, 15 + rw * 0.06) * (1 - 0.75 * sampleField(F_mark, ax, ar)), want = h - sink   // a used track is firm
+  const bottom = Math.max(base + 0.4, lerp(b.goal ?? heightAt(b.x, b.row) - sink * 0.3, want, 1 - Math.exp(-dist / (b.r * 0.9))))
   const vol = carve(b.x, b.row, rw, bottom, mx, mz, 0.42)
   b.goal = bottom
   if (vol > 0 && b.r < maxR) {
@@ -3313,6 +3326,7 @@ function startStroke(p) {
   stroke = { kind: tool, x: p.x, row, side: 0, foot: 1, d: 0, dir: null }
 }
 function strokeTo(p) {
+  if (stroke.kind === 'sled') return sledTo(p)
   const k = stroke, row = groundRow(p), sc = scaleAt(k.row), q = squashAt(k.row), dx = p.x - k.x, dz = (row - k.row) / q, d = Math.hypot(dx, dz)
   if (k.kind === 'shovel') {
     if (d < 5) return
@@ -3322,6 +3336,12 @@ function strokeTo(p) {
     for (let i = 1; i <= n; i++) shovelTo(lerp(k.x, p.x, i / n), lerp(k.row, row, i / n), dx / n, dz / n)
     k.a = Math.atan2(dz, dx)
   } else if (k.kind === 'boots') {
+    if (onIce(clamp(p.x, 0, W), row) && onIce(k.x, k.row)) {      // on the ice the boots have blades
+      const n = Math.max(1, Math.ceil(d / (3 * s)))
+      for (let i = 1; i <= n; i++) brush(lerp(k.x, p.x, i / n), lerp(k.row, row, i / n), 1.5 * field.CW / sc, 4, (id) => { if (F_ice[id]) F_mark[id] = Math.min(1, F_mark[id] + 0.45) })
+      Sound.glide(clamp(d / (30 * s), 0.1, 1), p.x); k.x = p.x; k.row = row; k.d++
+      return
+    }
     const stride = 38 * sc * (u / 6)
     if (d < stride) return
     const n = Math.floor(d / stride)
@@ -3336,6 +3356,7 @@ function endStroke() {
   const k = stroke
   stroke = null
   if (!k) return
+  if (k.kind === 'sled') { stroke2moved = k.moved; if (sled) dropSled(); return }
   if (k.kind === 'boots' && !k.d) { bootPrint(k.x, k.row, 0.1, 1, 1, 1); bootPrint(k.x, k.row, -0.1, 1, -1, 1) }
   if (k.kind === 'shovel' && k.vol > 9000) event('shovel', k.vol)
 }
@@ -3693,7 +3714,7 @@ function stepFood(dt) {
 }
 
 /* ---------- 12. progress: quests, unlocks, rare crystals, album, cabin ---------- */
-const prog = { stars: 0, n: {}, quests: [], round: {}, flakes: {}, animals: {}, fed: {}, photos: [], cabin: {}, best: 0, places: {} }
+const prog = { stars: 0, n: {}, quests: [], round: {}, flakes: {}, animals: {}, fed: {}, photos: [], cabin: {}, best: 0, places: {}, things: {}, decor: {} }
 // a quest: [event, how many, text, stars]
 const QUESTS = {
   man: ['snowman', 1, 'Build a snowman', 1], tall: ['tall', 1, 'Stack a snowman four balls high', 2], dress: ['dress', 3, 'Try three things from the wardrobe', 1],
@@ -3720,6 +3741,7 @@ function event(name, a, b) {
   if (quiet) return
   if (name === 'stack' && b >= 4) event('tall')
   if (name === 'stack' && b === 3) event('snowman', a)
+  if (name === 'tap' && place.ice && onIce(a.x, a.row)) startSkate(a)
   if (name === 'animal' && !prog.animals[a]) { prog.animals[a] = 1; toast(`${SPECIES[a].name}, seen for the first time`, 'New in the album') } else if (name === 'animal') prog.animals[a]++
   if (name === 'fed') { prog.fed[a] = (prog.fed[a] || 0) + 1; toast(`The ${SPECIES[a].name.toLowerCase().replace(/^(red|roe|mountain|tawny) /, '')} enjoyed that.`) }
   prog.n[name] = (prog.n[name] || 0) + 1
@@ -3869,23 +3891,23 @@ function buildCabinThings() {
   M.postLight = build((m) => m.lathe([[0.03, 13.3], [0.24, 13.15], [0.34, 12.6], [0.24, 12.1], [0.03, 12.0]], 14, [3.0, 1.75, 0.70], GLOW))
   M.bench = build((m) => { const r = rng(5), w = rgb('#7a5a3e'); for (let k = 0; k < 3; k++) m.box(0, 2.2, -0.65 + k * 0.62, 8, 0.26, 0.54, scale3(w, 0.7 + r() * 0.35), WOOD); for (let k = 0; k < 2; k++) m.box(0, 3.3 + k * 0.75, -1.05 - k * 0.12, 8, 0.56, 0.22, scale3(w, 0.7 + r() * 0.35), WOOD); for (const x of [-3.2, 3.2]) { m.box(x, 1.05, 0.45, 0.42, 2.1, 0.42, scale3(w, 0.6), WOOD); m.box(x, 2.2, -1.0, 0.42, 4.4, 0.36, scale3(w, 0.6), WOOD); m.box(x, 1.9, -0.2, 0.36, 0.36, 1.8, scale3(w, 0.55), WOOD) } for (let k = 0; k < 9; k++) m.blob([-3.6 + k * 0.9, 2.38, 0.02], [0.72, 0.30, 0.92], 2, [1, 1, 1], SNOW, { amp: 0.16, seed: k }); for (let k = 0; k < 9; k++) m.blob([-3.6 + k * 0.9, 4.42, -1.18], [0.62, 0.17, 0.20], 2, [1, 1, 1], SNOW, { amp: 0.16, seed: k + 20 }) })
   M.feeder = build((m) => { const w = rgb('#6d4f36'); m.tube([[0, 0, 0], [0.04, 4, 0], [0, 7.2, 0]], [0.20], 8, w, WOOD, { uv: 1 }); m.box(0, 7.3, 0, 3.4, 0.22, 2.5, scale3(w, 0.9), WOOD); for (const x of [-1.45, 1.45]) for (const z of [-0.95, 0.95]) m.box(x, 8.15, z, 0.17, 1.6, 0.17, scale3(w, 0.75), WOOD); for (const sd of [-1, 1]) m.at((q) => q.box(0, 0, 0.95, 3.9, 0.15, 1.95, scale3(w, 0.65), WOOD), 0, 9.75, 0, { rx: sd > 0 ? 0.55 : Math.PI - 0.55 }); for (let k = 0; k < 7; k++) for (const sd of [-1, 1]) m.blob([-1.6 + k * 0.54, 9.52, sd * 0.72], [0.5, 0.26, 0.85], 2, [1, 1, 1], SNOW, { amp: 0.15, seed: k + sd }); const r = rng(3); for (let k = 0; k < 50; k++) m.blob([(r() - 0.5) * 2.6, 7.46, (r() - 0.5) * 1.8], [0.10, 0.05, 0.06], 1, r() < 0.5 ? [0.30, 0.22, 0.12] : [0.07, 0.06, 0.05], GLAZE) })
-  M.snowLamp = build((m) => { for (let ring = 0; ring < 4; ring++) for (let k = 0; k < 8 - ring * 2; k++) { const n = 8 - ring * 2, a = ((k + ring * 0.5) / n) * TAU, q = 1.25 - ring * 0.33; m.blob([Math.cos(a) * q, 0.32 + ring * 0.60, Math.sin(a) * q], 0.40, 2, [1, 1, 1], SNOW, { amp: 0.14, seed: k + ring * 9 }) } })
+  M.snowLamp = build((m) => { for (let ring = 0; ring < 4; ring++) for (let k = 0; k < 7 - ring * 2; k++) { const n = 7 - ring * 2, a = ((k + ring * 0.5) / n) * TAU, q = 1.25 - ring * 0.33; m.blob([Math.cos(a) * q, 0.32 + ring * 0.60, Math.sin(a) * q], 0.42, 2, [1, 1, 1], SNOW, { amp: 0.14, seed: k + ring * 9 }) } m.blob([0, 0.85, 0], [0.80, 0.85, 0.80], 2, [2.2, 0.98, 0.30], GLOW) })
 }
 function stepCabin() {
   if (!house) return
   const at = (p) => { const q = house.P(p), row = house.row + q.z * squashAt(house.row); return { x: q.x, row, y: surfY(clamp(q.x, 0, W), row) } }
   const k = house.kk
-  if (cabinHas('eaves')) for (let i = 0; i < EAVE.n; i++) { const p = house.on(EAVE.at(i).map((v, e) => (e === 1 ? v - 0.25 : v))), c = BULBS[i % 6], b = 0.42 + 0.10 * Math.sin(t * 1.7 + i * 2.4); glows.push([p.x, p.y, c[0] * b, c[1] * b, c[2] * b, 0.34 * k, house.front[1] + 3, 0.4]) }
+  if (cabinHas('eaves')) for (let i = 0; i < EAVE.n; i++) { const p = house.on(EAVE.at(i).map((v, e) => (e === 1 ? v - 0.25 : v))), c = BULBS[i % 6], b = 1.0 + 0.15 * Math.sin(t * 1.7 + i * 2.4); glows.push([p.x, p.y, c[0] * b, c[1] * b, c[2] * b, 0.42 * k, house.front[1] + 3, 0.4], [p.x, p.y, c[0] * 0.13, c[1] * 0.13, c[2] * 0.13, 2.0 * k, house.front[1] + 3, 1]) }
   if (cabinHas('post')) { const p = at([CAB.w / 2 + 9.5, 0, CAB.d / 2 + 6]); extras.push({ row: p.row, draw: () => { drawMesh(M.post, { x: p.x, y: p.y + 3, row: p.row, k: k * 0.9, h: 0, contact: k * 0.6 }); if (!shadowPass) drawMesh(M.postLight, { x: p.x, y: p.y + 3, row: p.row, k: k * 0.9 }) } }) }
   if (cabinHas('bench')) { const p = at([-CAB.w / 2 + 1.5, 0, CAB.d / 2 + 7.5]); extras.push({ row: p.row, draw: () => drawMesh(M.bench, { x: p.x, y: p.y + 5, row: p.row, k: k * 0.78, rot: yaw(CAB.yaw - 0.1), h: 0, contact: k * 2 }) }) }
   if (cabinHas('feeder')) { const p = at([-CAB.w / 2 - 10, 0, CAB.d / 2 + 4]); extras.push({ row: p.row, draw: () => drawMesh(M.feeder, { x: p.x, y: p.y + 5, row: p.row, k: k * 0.92, rot: yaw(0.35), h: 0, contact: k * 0.6 }) }) }
-  if (cabinHas('path')) for (let i = 0; i < 6; i++) { const p = at([1.2 + (i % 2 ? 4.4 : -4.4) + (i >> 1) * 2.4, 0, CAB.d / 2 + 7 + (i >> 1) * 13]); extras.push({ row: p.row, draw: () => { drawMesh(M.snowLamp, { x: p.x, y: p.y + 2, row: p.row, k: k * 0.62 * scaleAt(p.row) / 0.64, glow: 0, h: 0, contact: k * 0.5 }); if (!shadowPass) drawMesh(M.flame, { x: p.x, y: p.y + 1 - k * 0.35, row: p.row + 2, k: k * 1.9 }) } }) }
+  if (cabinHas('path')) for (let i = 0; i < 6; i++) { const p = at([1.2 + (i % 2 ? 4.4 : -4.4) + (i >> 1) * 2.4, 0, CAB.d / 2 + 7 + (i >> 1) * 13]); extras.push({ row: p.row, draw: () => { drawMesh(M.snowLamp, { x: p.x, y: p.y + 2, row: p.row, k: k * 0.62 * scaleAt(p.row) / 0.64, glow: 0, h: 0, contact: k * 0.5 }) } }); glows.push([p.x, p.y - 0.6 * k * 0.62, 0.20, 0.09, 0.025, 1.7 * k, p.row + 4, 1]) }
 }
 function cabinLamps() {
   if (!house) return
   const at = (p) => { const q = house.P(p); return { x: q.x, h: q.h, row: house.row + q.z * squashAt(house.row) } }
   if (cabinHas('post')) { const p = at([CAB.w / 2 + 9.5, 12.6 * 0.9, CAB.d / 2 + 6]); lamp(p.x, p.h, p.row + 1, 30 * u, [1, 0.62, 0.30], 1.25 * lerp(0.2, 1, light.lamp), 8) }
-  if (cabinHas('path')) for (let i = 0; i < 3; i++) { const p = at([1.2 + i * 2.4, 2, CAB.d / 2 + 7 + i * 13]); lamp(p.x, p.h, p.row, 9 * u, WARM, 1.1 * flicker(i + 5), 4) }
+  if (cabinHas('path')) for (let i = 0; i < 3; i++) { const p = at([1.2 + i * 2.4, 2, CAB.d / 2 + 7 + i * 13]); lamp(p.x, p.h, p.row, 13 * u, WARM, 1.3 * flicker(i + 5), 4) }
   if (cabinHas('eaves')) { const p = at([0, CAB.wall - 1.5, CAB.d / 2 + 3]); lamp(p.x, p.h, p.row, 20 * u, [1, 0.45, 0.22], 0.45, 5) }
 }
 
@@ -3954,26 +3976,28 @@ TOOL_HINT.feed = 'Put food on the snow, then keep still. Someone may come.'
 const MORE_TOOLS = { feed: (p, row) => { if (p.y > surfY(clamp(p.x, 0, W), field.top + 10)) dropFood(clamp(p.x, 20, W - 20), clamp(row, H * 0.775, H * 0.94)) } }
 
 /* hooks the rest of the game calls */
-const season = () => { const d = new Date(), m = d.getMonth() + 1, q = d.getDate(); return (m === 12 && q >= 29) || (m === 1 && q <= 2) ? 'newyear' : m === 12 ? 'christmas' : '' }
-const thingAt = (x, y) => rare && Math.hypot(rare.x - x, rare.y - y) < 26
-const tapThing = (p) => catchRare(p)
+const season = () => { const d = new Date(), m = d.getMonth() + 1, q = d.getDate(); return (m === 12 && q >= 29) || (m === 1 && q <= 2) ? 'newyear' : m === 12 ? 'christmas' : m === 2 && q >= 10 && q <= 16 ? 'lanterns' : '' }
+const thingAt = (x, y) => (rare && Math.hypot(rare.x - x, rare.y - y) < 26) || overSled(x, y)
+const tapThing = (p) => { if (catchRare(p)) return true; if (overSled(p.x, p.y)) { grabSled(p); return true } return false }
 function moreKeys(k) {
-  const i = +k - 1, all = Object.keys(TOOLS)
+  const i = k === '0' ? 9 : +k - 1, all = Object.keys(TOOLS)
   if (i >= 0 && i < all.length) setTool(all[i])
   else if (k === 'j') { togglePanel('book'); if (openPanel === 'book') drawBook() } else if (k === 'p') setPhoto(!photo.on)
   else if (k === 'r') setRelax(!relax)
 }
-const saveMore = () => ({ prog })
-function loadMore(d) { if (d.prog) for (const k in prog) if (d.prog[k] !== undefined && typeof d.prog[k] === typeof prog[k]) prog[k] = d.prog[k]; prog.quests = prog.quests.filter((q) => QUESTS[q.k]) }
+const saveMore = () => ({ prog: { ...prog, decor: savedDecor } })
+function loadMore(d) { if (d.prog) for (const k in prog) if (d.prog[k] !== undefined && typeof d.prog[k] === typeof prog[k]) prog[k] = d.prog[k]; prog.quests = prog.quests.filter((q) => QUESTS[q.k]); savedDecor = prog.decor || {} }
 function worldChanged() { if (house) house.look = Object.keys(CABIN).filter(cabinHas).join() }
-function leavePlace() { for (const a of animals) a.mesh?.free(); animals.length = 0; food = []; rare = null; animalWait = rand(8, 16) }
-function arrive() { quiet = false; worldChanged(); prog.places[settings.place] = 1 }
+function leavePlace() { for (const a of animals) a.mesh?.free(); animals.length = 0; food = []; rare = null; animalWait = rand(8, 16); lanterns = []; lanternQ = 0 }
+function arrive() { quiet = false; worldChanged(); arriveThings(); trimForSeason(); prog.places[settings.place] = 1 }
 function syncMore() { if (!$('auroras').children.length) chips('auroras', { auto: 'Sometimes', on: 'On', off: 'Off' }, 'aurora'); for (const b of $('auroras').children) b.setAttribute('aria-pressed', String(b.dataset.k === settings.aurora)) }
-const sparksToBatch = () => {}
+let sparksToBatch = () => {}
+// in December one tree is already lit
+function trimForSeason() { if (prog.n.trim || !season() || season() === 'lanterns') return; const tr = trees.filter((q) => q.kind === 'spruce' && q.x > W * 0.05 && q.x < W * 0.95).sort((a, b) => b.tall - a.tall)[0]; if (tr && !tr.decor.length) tr.decor = [['l', 0], ['s']] }
 function buildMore() {
-  buildToolModels(); buildFood(); buildCabinThings(); refillQuests(); buildDock()
-  stepHooks.push(stepTools, updateAnimals, showAnimals, stepFood, stepRare, stepModes, stepCabin)
-  lampHooks.push(cabinLamps)
+  buildToolModels(); buildFood(); buildCabinThings(); buildPlay(); buildSeason(); refillQuests(); buildDock()
+  stepHooks.push(stepTools, updateAnimals, showAnimals, stepFood, stepRare, stepModes, stepCabin, stepTrim, stepSled, stepTargets, stepMug, stepSkaters, stepShow, stepCount, stepLanterns)
+  lampHooks.push(cabinLamps, trimLamps, lanternLamps)
   $('bookBtn').hidden = false
   $('bookBtn').addEventListener('click', () => { togglePanel('book'); if (openPanel === 'book') drawBook() })
   $('photoBtn').addEventListener('click', () => setPhoto(true)); $('relaxBtn').addEventListener('click', () => setRelax(true))
@@ -3984,7 +4008,402 @@ function buildMore() {
   addEventListener('pointerdown', (e) => { if (relax && relaxT > 0.6) { e.stopPropagation(); e.preventDefault(); setRelax(false) } }, true)
 }
 
-/* ---------- 13. rendering ---------- */
+/* ---------- 13. things to play with: trimming, sled, targets, cocoa, skating ---------- */
+const hereThings = () => (prog.things[settings.place] ??= {})
+
+/* --- trimming the trees --- */
+const TRIMS = { warm: 'Warm lights', mixed: 'Coloured lights', bauble: 'Bauble', star: 'Star', off: 'Take off' }
+let trimKind = 'warm'
+const BAUBLES = [[0.40, 0.04, 0.045], [0.52, 0.34, 0.10], [0.07, 0.16, 0.30], [0.50, 0.50, 0.52], [0.06, 0.20, 0.12], [0.36, 0.13, 0.06]]
+// where something sits on a tree: f is its height as a share of the tree, q runs from edge to edge
+function onTree(tr, q, f) {
+  const lo = tr.kind === 'pine' ? 0.42 : tr.kind === 'birch' ? 0.35 : 0.08, k = clamp((f - lo) / (1 - lo), 0, 1)
+  const wide2 = tr.kind === 'pine' || tr.kind === 'birch' ? tr.w * 0.34 * Math.sin(Math.PI * clamp(k * 0.9 + 0.12, 0, 1)) : tr.w * 0.40 * (1 - k * 0.93)
+  return { x: tr.x + q * wide2 + (tr.sway + windPx * 0.012 * (tr.h / (60 * u))) * f * f, y: treeY(tr) - tr.tall * f }
+}
+function trimTree(p) {
+  const tr = treeAt(p.x, p.y)
+  if (!tr) return
+  if (trimKind === 'off') tr.decor = []
+  else if (trimKind === 'warm' || trimKind === 'mixed') { tr.decor = tr.decor.filter((d) => d[0] !== 'l'); tr.decor.push(['l', trimKind === 'warm' ? 0 : 1]) }
+  else if (trimKind === 'star') { if (!tr.decor.some((d) => d[0] === 's')) tr.decor.push(['s']) }
+  else if (tr.decor.filter((d) => d[0] === 'b').length < 26) {
+    const f = clamp((treeY(tr) - p.y) / tr.tall, 0.06, 0.95), a = onTree(tr, 0, f), b = onTree(tr, 1, f)
+    tr.decor.push(['b', +clamp((p.x - a.x) / Math.max(4, b.x - a.x), -1.1, 1.1).toFixed(3), +f.toFixed(3), (Math.random() * BAUBLES.length) | 0])
+  }
+  savedDecor[settings.place + tr.seed] = tr.decor
+  tr.swayV += tr.h * 0.05 * (Math.random() < 0.5 ? -1 : 1)
+  Sound.bells(tr.x); if (trimKind !== 'off') event('trim')
+}
+function stepTrim() {
+  const lit = lerp(0.62, 1, light.lamp)
+  for (const tr of trees) {
+    if (!tr.decor?.length) continue
+    const sz = u * scaleAt(tr.row)
+    for (const d of tr.decor) {
+      if (d[0] === 'l') {
+        const lo = tr.kind === 'pine' ? 0.45 : tr.kind === 'birch' ? 0.4 : 0.10, N = 96, turns = 6.5
+        for (let i = 0; i < N; i++) {
+          const k = i / N, f = lo + (0.95 - lo) * (k ** 0.86), a = k * turns * TAU + tr.seed, z = Math.cos(a)
+          if (z < -0.12) continue                 // that part of the string runs behind the tree
+          const p = onTree(tr, Math.sin(a) * 0.96, f - 0.018 * z), c = d[1] ? BULBS[i % 6] : [1.0, 0.58, 0.22], b = lit * (0.80 + 0.20 * Math.sin(t * 1.3 + i * 2.1 + tr.seed)) * (0.55 + 0.45 * Math.max(0, z))
+          glows.push([p.x, p.y, 0.25 + c[0] * b * 1.3, 0.2 + c[1] * b * 1.3, 0.12 + c[2] * b * 1.3, 0.95 * sz, tr.row + 2, 0.3], [p.x, p.y, c[0] * b * 0.22, c[1] * b * 0.22, c[2] * b * 0.22, 4.4 * sz, tr.row + 2, 1])
+        }
+      } else if (d[0] === 'b') {
+        const p = onTree(tr, d[1], d[2])
+        extras.push({ row: tr.row + 1, shadow: false, draw: () => drawMesh(M.bauble, { x: p.x, y: p.y, row: tr.row + 1, k: 1.25 * sz, tint: BAUBLES[d[3] % BAUBLES.length], rot: spin(Math.sin(t * 1.1 + d[1] * 9) * 0.05 + tr.sway * 0.004) }) })
+      } else {
+        const p = onTree(tr, 0, 1.0)
+        extras.push({ row: tr.row + 1, shadow: false, draw: () => drawMesh(M.star, { x: p.x, y: p.y, row: tr.row + 1, k: 2.5 * sz, glow: 0.12 * lit, rot: rot3(0, 0.35, 0) }) })
+        glows.push([p.x, p.y - 1.6 * sz, 0.16 * lit, 0.10 * lit, 0.04 * lit, 6 * sz, tr.row + 2, 1])
+      }
+    }
+  }
+}
+function trimLamps() { for (const tr of trees) for (const d of tr.decor || []) if (d[0] === 'l') lamp(tr.x, tr.tall * 0.22, tr.row + 6, 26 * u * clamp(tr.tall / (55 * u), 0.5, 1.3), d[1] ? [0.9, 0.42, 0.24] : [1, 0.55, 0.22], 0.75 * lerp(0.4, 1, light.lamp), 3) }
+
+/* --- the sled --- */
+let sled = null
+const sledScale = () => 3.0 * u * scaleAt(sled.row)
+function placeSled(x, row) { sled = { x, row, v: 0, vr: 0, a: 0, d: sled?.d ?? 1, rider: null, run: 0, held: false }; hereThings().sled = [x / W, row / H] }
+const overSled = (x, y) => sled && Math.abs(x - sled.x) < 3.2 * sledScale() && y > surfY(clamp(sled.x, 0, W), sled.row) - 2.6 * sledScale() && y < surfY(clamp(sled.x, 0, W), sled.row) + 10 * s
+function sledTo(p) {
+  const row = clamp(planeRow(clamp(p.x, 0, W), p.y), PLAY.top, PLAY.bottom), ox = sled.x
+  if (Math.hypot(p.x - stroke.x0, p.y - stroke.y0) > 8 * s) stroke.moved = true
+  if (!stroke.moved) return
+  sledMove(clamp(p.x, 20 * s, W - 20 * s) - sled.x, clamp(row - sled.row, -14, 14))
+  if (Math.abs(sled.x - ox) > 1) sled.d = Math.sign(sled.x - ox)
+}
+function sledMove(dx, dr) {     // the runners press two thin grooves
+  const n = Math.max(1, Math.ceil(Math.hypot(dx, dr) / (3 * s)))
+  for (let i = 0; i < n; i++) {
+    sled.x += dx / n; sled.row += dr / n
+    const L = sledScale(), q = squashAt(sled.row)
+    if (!onIce(sled.x, sled.row)) for (const sd of [-0.85, 0.85]) brush(sled.x - sled.d * L * 1.6, sled.row + sd * L * q, 3.4 * (u / 6), 3.2 * (u / 6), (id, a, b, d) => { takeSnow(id, 1.5 * (1 - d)); F_mark[id] = Math.max(F_mark[id], 0.34 * (1 - d * 0.5)) })
+    else for (const sd of [-0.85, 0.85]) brush(sled.x, sled.row + sd * L * q, 1.8 * field.CW, 4, (id) => { F_mark[id] = Math.min(1, F_mark[id] + 0.3) })
+  }
+}
+function pushSled(vx, vr) {
+  sled.v = clamp(vx, -900 * s, 900 * s); sled.vr = clamp(vr, -60 * s, 60 * s); sled.run = 0
+  if (Math.abs(sled.v) > 30 * s) { sled.d = Math.sign(sled.v); Sound.glide(0.7, sled.x) }
+}
+function stepSled(dt) {
+  if (!sled) return
+  const S = sled
+  const e = 16 * s, slope = (surfY(clamp(S.x + e, 0, W), S.row) - surfY(clamp(S.x - e, 0, W), S.row)) / (2 * e)
+  if (dt) {
+    S.a += (Math.atan(slope) - S.a) * (1 - Math.exp(-dt * 12))
+    if (!S.held && Math.abs(S.v) > 3 * s) {     // it waits where it is until somebody pushes
+      const icy = onIce(S.x, S.row)
+      S.v += G() * 0.34 * Math.sin(Math.atan(slope)) * dt
+      const drag = (icy ? 0.10 : 0.34) * dt, rub = (icy ? 8 : 38) * s * dt
+      S.v *= Math.exp(-drag); S.v = Math.abs(S.v) < rub ? 0 : S.v - Math.sign(S.v) * rub; S.vr *= Math.exp(-dt * 1.2)
+      const ox = S.x
+      if (Math.abs(S.v) > 8 * s) S.d = Math.sign(S.v)
+      sledMove(S.v * dt, S.vr * dt)
+      S.row = clamp(S.row, PLAY.top, PLAY.bottom)
+      const lim = 4 * sledScale()
+      if (S.x < lim || S.x > W - lim) { S.x = clamp(S.x, lim, W - lim); if (Math.abs(S.v) > 120 * s) { Sound.crunch(0.6, S.x); burst(S.x, surfY(S.x, S.row), 12 * s, -Math.sign(S.v), -1, 200 * s, S.row) } S.v *= -0.15 }
+      S.run += Math.abs(S.x - ox)
+      if (S.run > W * 0.3 && !S.counted) { S.counted = true; event('sled'); if (S.rider) event('ride') }
+      const sp = Math.abs(S.v)
+      if (sp > 60 * s) { Sound.glide(clamp(sp / (600 * s), 0, 1), S.x); if (Math.random() < sp * dt / (30 * s)) burst(S.x + S.d * sledScale() * 2.4, surfY(clamp(S.x, 0, W), S.row), 2 * s, S.d * 0.6, -0.7, sp * 0.35, S.row + 2) }
+      // it stops at a snowman or a big ball, and gives it a nudge
+      for (const b of balls) if (!b.dead && !b.below && b !== S.rider && !b.held && Math.abs(b.row - S.row) < 13 * s && Math.abs(b.x - S.x) < b.r + 2.4 * sledScale() && Math.sign(b.x - S.x) === Math.sign(S.v)) { if (sp > 90 * s) { Sound.knock(S.x); if (b.above) { fxOf(b).wobbleV += clamp(S.v / (420 * s), -1.6, 1.6); say(b, line('ouch')) } else b.vx += S.v * 0.7 } S.v *= -0.2 }
+    } else { S.v = 0; if (S.counted) S.counted = false }
+    // whoever is set down on it rides along
+    if (S.rider && (S.rider.held || S.rider.dead || S.rider.below || !S.rider.above || S.rider.air)) S.rider = null
+    if (!S.rider && Math.abs(S.v) < 60 * s) for (const b of balls) if (settled(b) && Math.abs(b.x - S.x) < 2.2 * sledScale() && Math.abs(b.row - S.row) < 16 * s) { S.rider = b; Sound.knock(S.x); say(b, line('sled')); break }
+    if (!S.held) hereThings().sled = [+(S.x / W).toFixed(4), +(S.row / H).toFixed(4)]
+  }
+  const L = sledScale(), y = surfY(clamp(S.x, 0, W), S.row) + 1.0 * s
+  if (S.rider) { const b = S.rider; b.x = S.x - S.d * 0.1 * L; b.row = S.row; b.bed = heightAt(clamp(S.x, 0, W), S.row) + (1.0 * L) / scaleAt(S.row); b.vx = b.vrow = b.vy = 0; b.y = floorY(b); layoutChain(b) }
+  extras.push({ row: S.row - 0.5, draw: () => drawMesh(M.sled, { x: S.x, y, row: S.row - 0.5, k: L, rot: mul3(spin(S.a), rot3(0, S.d > 0 ? -0.10 : Math.PI + 0.10, 0)), h: 0, contact: L * 0.9 }) })
+}
+
+/* --- targets --- */
+let targets = [], roundPts = 0, roundN = 0
+const TARGET_Y = 5.4, TARGET_R = 2.5, targetK = (a) => 2.35 * u * scaleAt(a.row)
+const newTarget = (x, row) => ({ x, row, a: 0, v: 0, marks: [] })
+const keepTargets = () => (hereThings().targets = targets.map((a) => [+(a.x / W).toFixed(4), +(a.row / H).toFixed(4)]))
+function toggleTarget(p, row) {
+  const i = targets.findIndex((a) => Math.abs(p.x - a.x) < 3.4 * targetK(a) && p.y < surfY(clamp(a.x, 0, W), a.row) + 6 * s && p.y > surfY(clamp(a.x, 0, W), a.row) - 9 * targetK(a))
+  if (i >= 0) { targets.splice(i, 1); Sound.knock(p.x) }
+  else if (p.y > surfY(clamp(p.x, 0, W), PLAY.top)) { if (targets.length >= 3) targets.shift(); targets.push(newTarget(clamp(p.x, 40 * s, W - 40 * s), clamp(row, PLAY.top, PLAY.bottom))); Sound.crunch(0.5, p.x) }
+  keepTargets()
+}
+function stepTargets(dt) {
+  for (const a of targets) {
+    const k = targetK(a), gy = surfY(clamp(a.x, 0, W), a.row), cx = a.x, cy = gy - TARGET_Y * k, R = TARGET_R * k
+    if (dt) {
+      a.v += (-22 * a.a - 1.1 * a.v) * dt; a.a += a.v * dt
+      for (const b of balls) {
+        if (b.dead || b.held || linked(b) || Math.abs(b.row - a.row) > 85 * s) continue
+        const sp = Math.hypot(b.vx, b.vy); if (sp < 180 * s) continue
+        const ux = b.vx / sp, uy = b.vy / sp, back = (cx - b.x) * ux + (cy - b.y) * uy            // how far ahead the closest point still is
+        if (back > 0 || back < -sp * Math.max(dt, 0.02) * 1.6) continue
+        const off = Math.abs((cx - b.x) * uy - (cy - b.y) * ux); if (off > R + b.r * 0.3) continue
+        const pts = Math.max(2, 10 - 2 * Math.floor((off / R) * 5)), hx = cx + clamp(b.x + ux * back - cx, -R, R), hy = cy + clamp(b.y + uy * back - cy, -R, R)
+        splash(hx, hy, -ux, -0.4, b.r, sp * 0.7, true, a.row + 3); popBall(b, true)
+        a.v += clamp(sp / (300 * s), 0.8, 3.2); a.marks.push([(hx - cx) / k, (hy - cy) / k, clamp(b.r / k, 0.25, 0.9), Math.random() * 6]); if (a.marks.length > 7) a.marks.shift()
+        Sound.knock(a.x); if (pts === 10) Sound.ding(2, a.x)
+        roundPts += pts; roundN++
+        event('target', pts); if (pts === 10) event('bull')
+        if (roundN === 5) { const best = roundPts > prog.best; if (best) prog.best = roundPts; toast(`${roundPts} points in five hits. ${best ? 'Your best yet.' : `Best: ${prog.best}.`}`, `${pts} points`); roundPts = roundN = 0 } else toast(`${roundPts} so far, ${5 - roundN} to go`, pts === 10 ? 'Bullseye, 10 points' : `${pts} points`)
+        const m = balls.find(settled); if (m && Math.random() < 0.5) say(m, line('target'))
+      }
+    }
+    extras.push({ row: a.row, draw: () => {
+      drawMesh(M.targetStand, { x: a.x, y: gy + 3 * s, row: a.row, k, rot: yaw(0.18), h: 0, contact: k * 0.8 })
+      // the disc hangs from the beam and swings
+      const top = [0, 8.35 * k, 0], R3 = rot3(-a.a * 0.5, 0.18, 0), o = { x: a.x, y: gy + 3 * s, row: a.row, k, rot: R3, h: 0, off: top }
+      drawMesh(M.target, o)
+      for (const q of a.marks) drawMesh(M.lump[(q[3] * 0.49) | 0], { ...o, k: k * q[2], rot: mul3(R3, spin(q[3])), off: add3(top, scale3(apply3(R3, [q[0], -(8.35 - TARGET_Y) - q[1], 0.34]), k)) })
+    } })
+  }
+}
+
+/* --- a mug of cocoa --- */
+const mug = { full: 1, sip: 0, show: 0, near: 0 }
+function sipCocoa() {
+  if (mug.sip > 0) return
+  if (mug.full < 0.15) { mug.full = 1; Sound.pour(pointer.x); toast('Filled up again.'); return }
+  mug.sip = 1; Sound.sip(pointer.x); event('sip')
+}
+function stepMug(dt) {
+  const on = tool === 'cocoa' && pointer.active
+  mug.show += ((on ? 1 : 0) - mug.show) * (1 - Math.exp(-dt * 10))
+  if (mug.sip > 0) { const was = mug.sip; mug.sip = Math.max(0, mug.sip - dt / 0.9); if (was > 0.5 && mug.sip <= 0.5) mug.full -= 0.2 }
+  if (!on || mug.show < 0.1) return
+  const k = 3.4 * u * mug.show, x = pointer.x, y = pointer.y + 1.2 * k, lift = Math.sin(mug.sip * Math.PI), row = H * 1.0
+  extras.push({ row, draw: () => { const o = { x, y: y - lift * 1.4 * k, row, k, rot: rot3(0.34 - lift * 0.75, -0.55, lift * 0.10), h: 30 * s, contact: 0 }; drawMesh(M.mug, o); if (!shadowPass) drawMesh(M.cocoa, { ...o, off: apply3(o.rot, [0, (0.5 + 1.25 * mug.full) * k, 0]) }) }, shadow: false })
+  if (dt && Math.random() < dt * 9) addPuff({ x: x + rand(-0.4, 0.4) * k, y: y - 1.9 * k, r: 0.35 * k, R: rand(1.0, 1.7) * k, vy: -rand(26, 44) * s, life: rand(1.1, 1.9), a: 0.13, row: H * 1.01, drift: 0.4 })
+  mug.near -= dt
+  if (mug.near < 0) { const b = balls.find((q) => settled(q) && Math.hypot(q.x - x, topOf(q).y - y) < 130 * s); if (b) { mug.near = rand(7, 12); say(b, line('cocoa')); fxOf(b).happy = 2 } else mug.near = 0.5 }
+}
+
+/* --- skating --- */
+let skateWait = 25
+function startSkate(b) { b.skateT = rand(9, 14); b.skateA = Math.atan2((b.row - H * 0.842) / (H * 0.05), (b.x - W / 2) / (W * 0.30)); if (Math.random() < 0.6) say(b, line('glide')); event('skate', b) }
+function stepSkaters(dt) {
+  if (!place.ice || !dt) return
+  skateWait -= dt
+  if (skateWait < 0) { skateWait = rand(30, 60); const b = pick(balls.filter((q) => settled(q) && !q.skateT && onIce(q.x, q.row))); if (b) startSkate(b) }
+  for (const b of balls) {
+    if (!b.skateT) continue
+    b.skateT -= dt
+    if (b.skateT <= 0 || !settled(b)) { b.skateT = 0; continue }
+    // a slow figure of eight over the middle of the lake
+    b.skateA += dt * 0.62
+    const tx = W / 2 + Math.cos(b.skateA) * W * 0.27, tr = H * 0.842 + Math.sin(b.skateA * 2) * H * 0.032, e = Math.min(1, dt * 1.8), ax = ((tx - b.x) * 1.1 - b.vx) * e
+    b.vx += ax; b.vrow += ((tr - b.row) * 1.1 - b.vrow) * e
+    fxOf(b).wobbleV += clamp(ax / (420 * s), -0.05, 0.05)
+  }
+}
+
+function buildPlay() {
+  const w = rgb('#8a5f38'), iron = [0.05, 0.052, 0.058]
+  M.bauble = build((m) => { m.blob([0, -0.55, 0], 0.55, 3, [1, 1, 1], BAUBLE, { tint: 1 }); m.lathe([[0.02, 0.10], [0.13, 0.09], [0.14, -0.04], [0.02, -0.04]], 10, [0.40, 0.30, 0.12], METAL); m.tube([[0, 0.08, 0], [0, 0.32, 0]], [0.012], 4, [0.3, 0.3, 0.3], METAL) })
+  M.star = build((m) => { const P = Array.from({ length: 10 }, (_, k) => { const a = (k / 10) * TAU + Math.PI / 2, q = k % 2 ? 0.42 : 1; return [Math.cos(a) * q, 0.75 + Math.sin(a) * q, 0] }); for (const z of [0.26, -0.26]) for (let k = 0; k < 10; k++) { const a = P[k], b = P[(k + 1) % 10], c = [0, 0.75, z], n = norm3(z > 0 ? cross3(sub3(a, c), sub3(b, c)) : cross3(sub3(b, c), sub3(a, c))), i = [c, a, b].map((q, j) => m.vert(q, n, [j * 0.3, k * 0.1], [0.62, 0.42, 0.13], METAL)); z > 0 ? m.tri(i[0], i[1], i[2]) : m.tri(i[0], i[2], i[1]) } })
+  M.sled = build((m) => {
+    const r = rng(14)
+    for (const z of [-0.85, 0.85]) {
+      m.tube([[-2.6, 0.06, z], [-1, 0.05, z], [1.2, 0.05, z], [2.2, 0.16, z], [2.75, 0.55, z], [2.72, 1.05, z], [2.30, 1.20, z]], [0.075], 7, iron, METAL)
+      m.tube([[-2.6, 0.20, z], [-1, 0.19, z], [1.2, 0.19, z], [2.15, 0.29, z], [2.58, 0.60, z], [2.55, 0.98, z], [2.26, 1.08, z]], [[0.10, 0.13]], 7, scale3(w, 0.8), WOOD, { uv: 1 })
+      for (const x of [-1.9, 0, 1.55]) m.box(x, 0.55, z, 0.22, 0.72, 0.18, scale3(w, 0.72), WOOD)
+    }
+    for (const x of [-1.9, 0, 1.55]) m.box(x, 0.86, 0, 0.26, 0.18, 2.1, scale3(w, 0.7), WOOD)
+    for (let k = 0; k < 6; k++) m.box(-0.18 + (k % 2) * 0.06, 1.0, -0.90 + k * 0.36, 4.7, 0.11, 0.30, scale3(w, 0.85 + r() * 0.35), WOOD)
+    m.tube([[2.3, 1.12, -0.85], [3.0, 0.72, -0.4], [3.35, 0.35, 0.1], [3.0, 0.62, 0.5], [2.3, 1.12, 0.85]], [0.045], 6, [0.42, 0.33, 0.20], BASKET, { uu: 3, uv: 8 })
+  })
+  M.targetStand = build((m) => { for (const sd of [-1, 1]) { m.tube([[sd * 3.35, -0.2, 1.1], [sd * 3.05, 4.4, 0.45], [sd * 2.9, 8.7, 0]], [0.17, 0.16, 0.14], 8, scale3(w, 0.72), BARK, { uv: 0.4 }); m.tube([[sd * 3.35, -0.2, -1.1], [sd * 3.05, 4.4, -0.45], [sd * 2.9, 8.7, 0]], [0.17, 0.16, 0.14], 8, scale3(w, 0.6), BARK, { uv: 0.4 }) } m.tube([[-3.7, 8.5, 0], [0, 8.62, 0], [3.7, 8.5, 0]], [0.17, 0.19, 0.17], 9, scale3(w, 0.75), BARK, { uv: 0.4 }); for (let k = 0; k < 9; k++) m.blob([-3.2 + k * 0.8, 8.78, 0], [0.5, 0.17, 0.2], 2, [1, 1, 1], SNOW, { amp: 0.16, seed: k }) })
+  M.target = build((m) => {
+    const cy = -(8.35 - TARGET_Y), paint = [[0.52, 0.50, 0.46], [0.40, 0.075, 0.06]]
+    for (const sd of [-1, 1]) m.tube([[sd * 1.3, 0.05, 0], [sd * 1.42, cy + 2.0, 0]], [0.055], 6, [0.36, 0.28, 0.17], BASKET, { uu: 3, uv: 6 })
+    m.at((q) => q.lathe([[0.01, 0.12], [TARGET_R - 0.05, 0.12], [TARGET_R, 0.07], [TARGET_R, -0.13], [0.01, -0.14]], 48, scale3(w, 0.72), WOOD, { uu: 14 }), 0, cy, 0, { rx: Math.PI / 2 })
+    // painted rings: worn paint lies on the boards
+    m.at((q) => { for (let e = 0; e < 5; e++) { const r1 = TARGET_R * (1 - e / 5) * 0.96, r0 = e === 4 ? 0.01 : TARGET_R * (1 - (e + 1) / 5) * 0.96, c = paint[e % 2 ? 0 : 1], n = 40, base = q.n; for (let i = 0; i <= n; i++) { const a = (i / n) * TAU, sh = 0.86 + 0.14 * noise2(Math.cos(a) * 3 + e, Math.sin(a) * 3, 4); for (const rr of [r0, r1]) q.vert([Math.cos(a) * rr, Math.sin(a) * rr, 0.125 + e * 0.004], [0, 0, 1], [Math.cos(a) * rr * 0.4, Math.sin(a) * rr * 0.4], scale3(c, sh * (Math.abs((((Math.sin(a) * rr + 5) / 0.62) % 1) - 0.5) > 0.42 ? 0.55 : 1)), WOOD) } for (let i = 0; i < n; i++) { const a = base + i * 2; q.tri(a, a + 1, a + 3); q.tri(a, a + 3, a + 2) } } }, 0, cy, 0)
+  })
+  M.mug = build((m) => {
+    const c = (y) => (y > 1.93 ? [0.06, 0.085, 0.13] : [0.50, 0.49, 0.46])
+    m.lathe([[0.90, 1.95], [0.96, 2.0], [1.0, 1.96], [0.99, 1.9], [0.97, 0.20], [0.90, 0.05], [0.02, 0.03]], 40, c, GLAZE); m.lathe([[0.02, 0.14], [0.84, 0.16], [0.90, 0.30], [0.90, 1.95]], 40, [0.44, 0.43, 0.40], GLAZE)
+    m.tube([[0.95, 1.60, 0], [1.38, 1.62, 0], [1.60, 1.25, 0], [1.50, 0.75, 0], [0.96, 0.50, 0]], [[0.10, 0.15]], 10, [0.06, 0.085, 0.13], GLAZE)
+  })
+  M.cocoa = build((m) => { m.lathe([[0.01, 0.0], [0.5, 0.0], [0.89, 0.015]], 36, [0.115, 0.050, 0.024], GLAZE); const r = rng(8); for (let k = 0; k < 5; k++) { const a = k * 1.3 + r(), q = 0.2 + r() * 0.38; m.at((e) => e.lathe([[0.01, 0.15], [0.14, 0.14], [0.17, 0.09], [0.16, -0.06], [0.01, -0.07]], 14, [0.80, 0.74, 0.68], CLOTH, {}), Math.cos(a) * q, 0.04, Math.sin(a) * q, { rx: r() * 0.5, rz: r() * 0.5 }) } })
+}
+function arriveThings() {
+  const h = hereThings()
+  sled = null; targets = (h.targets || []).map(([x, r]) => newTarget(x * W, r * H))
+  const at = h.sled || (settings.place === 'hill' ? [0.16, 0.86] : null)
+  if (at) placeSled(at[0] * W, at[1] * H)
+}
+
+Object.assign(TOOLS, {
+  trim: ['Trim', 'M12 3v3M12 6 7.500 12h2.500L6 18h12l-4-6h2.500zM12 18v3'],
+  sled: ['Sled', 'M3 18h14.500c2.500 0 3.500-1.800 3.500-3.500M5 13h12M6.500 13v5M15 13v5'],
+  target: ['Target', 'M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12.500v-1'],
+  cocoa: ['Cocoa', 'M5 10h11v5.500a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 11.500h1.500a2.300 2.300 0 0 1 0 4.600H16M8.500 7c0-1.500 1-1.500 1-3M12.500 7c0-1.500 1-1.500 1-3'],
+})
+Object.assign(TOOL_HINT, { trim: 'Tap a tree to decorate it.', sled: 'Tap the snow to set the sled down. Pull or fling it, and drop a snowman on top for a ride.', target: 'Tap the snow to set up a target, then throw snowballs at it with the hand.', cocoa: 'Tap to sip.' })
+Object.assign(MORE_TOOLS, {
+  trim: trimTree, target: toggleTarget, cocoa: sipCocoa,
+  sled: (p, row) => { if (overSled(p.x, p.y)) return grabSled(p); if (p.y > surfY(clamp(p.x, 0, W), PLAY.top)) { placeSled(clamp(p.x, 40 * s, W - 40 * s), clamp(row, PLAY.top, PLAY.bottom)); Sound.crunch(0.5, p.x) } },
+})
+SUBS.trim = { names: () => TRIMS, get: () => trimKind, set: (k) => (trimKind = k) }
+function grabSled(p) { stroke = { kind: 'sled', x: p.x, row: sled.row, x0: p.x, y0: p.y, moved: false }; sled.held = true; sled.v = 0; Sound.grab(p.x) }
+function dropSled() { sled.held = false; const v = pointerVel(); if (stroke2moved) pushSled(v.x * 0.75, v.y * 0.12); else pushSled(sled.d * 330 * s, 0) }
+let stroke2moved = false
+Object.assign(QUESTS, {
+  trim: ['trim', 5, 'Hang five decorations on the trees', 1], target: ['target', 5, 'Hit a target five times', 1], bull: ['bull', 1, 'Hit a bullseye', 2],
+  sled: ['sled', 2, 'Take two long runs with the sled', 1], ride: ['ride', 1, 'Give a snowman a sled ride', 2], sip: ['sip', 5, 'Finish a mug of cocoa', 1], fire: ['fireworks', 1, 'Watch the fireworks', 1],
+})
+Object.assign(LINES, {
+  sled: ['Room for one more?', 'I call the front seat.', 'Does this have a brake?', 'Push! Gently! Push!', 'I was built for speed.', 'Tell my hat I love it.', 'Downhill, please.'],
+  target: ['Good eye!', 'Better it than me.', 'Do that to the target. Only the target.', 'I felt that in sympathy.', 'Right on the paint!', 'Someone has been practising.'],
+  midnight: ['Happy New Year!', 'We made it to another one!', 'Same snow, new year!', 'Best year so far. Eleven seconds in.', 'My resolution is to stand more.', 'Hug? Careful with the carrot.'],
+  lantern: ['Make a wish.', 'They look like slow stars.', 'Good night, little lamp.', 'Is that warm? Send it higher.'],
+})
+
+/* ---------- 14. the seasons: fireworks, the countdown, sky lanterns ---------- */
+const FIRE = [[1.0, 0.28, 0.16], [1.0, 0.62, 0.22], [0.30, 0.55, 1.0], [0.30, 0.95, 0.48], [0.86, 0.36, 0.95], [1.0, 0.90, 0.72], [1.0, 0.40, 0.55]]
+const GOLD = [1.0, 0.58, 0.20]
+let rockets = [], embers = [], show = null, loneWait = 20
+const EMBERS = MOBILE ? 900 : 1700
+function launchRocket(x = rand(0.14, 0.86) * W, y = rand(0.10, 0.36) * H, kind = pick(['peony', 'peony', 'chrys', 'willow', 'ring', 'palm', 'double', 'crackle']), size = rand(0.75, 1.25)) {
+  const T = rand(0.95, 1.35)
+  rockets.push({ x0: x + rand(-40, 40) * s, y0: H * 0.72, x, y, T, t: 0, kind, size, c: pick(FIRE), c2: pick(FIRE) })
+  Sound.launch(x)
+}
+function ember(x, y, vx, vy, c, life, o) { if (embers.length < EMBERS) embers.push({ x, y, vx, vy, c, life, age: 0, drag: 1.7, g: 70, w: 2.3, tail: 0.075, tw: 0, white: 0.55, ...o }) }
+const onBall = () => { const z = Math.random() * 2 - 1, a = Math.random() * TAU, q = Math.sqrt(1 - z * z); return [Math.cos(a) * q, Math.sin(a) * q, z] }
+function explode(r) {
+  const V = 430 * s * r.size, { x, y, c, c2, kind } = r, n = MOBILE ? 0.65 : 1
+  if (kind === 'willow') for (let k = 0; k < 95 * n; k++) { const d = onBall(), q = V * rand(0.55, 0.95); ember(x, y, d[0] * q, d[1] * q, GOLD, rand(2.4, 3.6), { drag: 1.25, g: 74, tail: 0.26, w: 1.8, tw: 0.45, white: 0.25 }) }
+  else if (kind === 'ring') { const a = rand(0, TAU), tilt = rand(0.25, 0.8); for (let k = 0; k < 56 * n; k++) { const b = (k / (56 * n)) * TAU, ex = Math.cos(b), ey = Math.sin(b) * tilt; ember(x, y, (ex * Math.cos(a) - ey * Math.sin(a)) * V, (ex * Math.sin(a) + ey * Math.cos(a)) * V, c, rand(1.3, 1.6), { w: 2.6 }) } for (let k = 0; k < 40 * n; k++) { const d = onBall(); ember(x, y, d[0] * V * 0.42, d[1] * V * 0.42, c2, rand(1.1, 1.5), {}) } }
+  else if (kind === 'palm') for (let k = 0; k < 15; k++) { const a = (k / 15) * TAU + rand(-0.15, 0.15), q = V * rand(0.75, 1.05), up = rand(-0.35, 0.1); ember(x, y, Math.cos(a) * q, (Math.sin(a) * 0.75 + up) * q, GOLD, rand(1.9, 2.4), { drag: 1.3, g: 95, tail: 0.20, w: 3.4, shed: true, white: 0.5 }) }
+  else {
+    const N = (kind === 'chrys' ? 170 : 150) * n
+    for (let k = 0; k < N; k++) { const d = onBall(), q = V * rand(0.90, 1.04); ember(x, y, d[0] * q, d[1] * q, c, rand(1.4, 2.0), kind === 'chrys' ? { tail: 0.13, tw: 0.25 } : { pop: kind === 'crackle' && Math.random() < 0.6 }) }
+    if (kind === 'double' || kind === 'peony') for (let k = 0; k < 42 * n; k++) { const d = onBall(), q = V * 0.46; ember(x, y, d[0] * q, d[1] * q, kind === 'double' ? c2 : [1, 0.92, 0.80], rand(1.0, 1.4), {}) }
+  }
+  const f = kind === 'willow' || kind === 'palm' ? GOLD : c
+  for (let k = 0; k < 3; k++) fireLight[k] += (f[k] * 0.55 + 0.25) * 0.15 * r.size
+  Sound.boom(r.size * 0.8, x, 0.28 + Math.random() * 0.14)
+  // whoever stands here looks up
+  for (const b of balls) if (settled(b)) { const fx = fxOf(b); fx.gaze = () => ({ x, y }); fx.gazeT = t + 2.2; if (fx.sayT <= 0 && Math.random() < 0.10) say(b, line(midnightT > 0 ? 'midnight' : 'boom')) }
+}
+const fireLight = [0, 0, 0]
+let midnightT = 0
+function startShow(sec = 40) {
+  const n = timeNow()
+  if (n === 'day' || n === 'dawn') { settings.time = 'night'; syncUI() }
+  if (sky.now === 'fog' || sky.now === 'blizzard') { if (settings.weather !== 'auto') { settings.weather = 'auto'; syncUI() } setWeather('light'); weatherT = 120 }
+  show = { t: 0, dur: sec, next: 1.2 }
+  for (const a of animals) if (a.state !== 'flee') flee(a, W / 2)
+  setPanel(null); event('fireworks')
+}
+function stepShow(dt) {
+  if (show) {
+    show.t += dt; show.next -= dt
+    const left = show.dur - show.t, finale = left < 8
+    if (show.next <= 0 && left > 0) {
+      const act = Math.floor(show.t / 7) % 4         // the show has acts, so that it doesn't look random
+      if (finale) { for (let k = 0; k < 2; k++) launchRocket(rand(0.08, 0.92) * W, rand(0.06, 0.38) * H, pick(['willow', 'peony', 'chrys', 'double', 'crackle']), rand(0.9, 1.35)); show.next = rand(0.28, 0.5) }
+      else if (act === 1) { const k = show.sweep = ((show.sweep ?? -1) + 1) % 5; launchRocket((0.18 + 0.16 * k) * W, H * (0.26 - 0.05 * Math.sin(k / 4 * Math.PI)), 'palm', 0.85); show.next = k === 4 ? 2 : 0.35 }
+      else if (act === 2) { launchRocket(rand(0.2, 0.8) * W, rand(0.10, 0.22) * H, 'willow', rand(1.0, 1.3)); show.next = rand(1.1, 1.8) }
+      else if (act === 3) { const x = rand(0.25, 0.75), y = rand(0.16, 0.30); launchRocket(x * W, y * H, 'ring', 1); launchRocket((x + rand(-0.12, 0.12)) * W, (y - 0.04) * H, 'peony', 0.7); show.next = rand(1.2, 1.9) }
+      else { launchRocket(); if (Math.random() < 0.35) launchRocket(); show.next = rand(0.6, 1.3) }
+    }
+    if (left < -4) show = null
+  } else if (season() === 'newyear' && light.star > 0.3 && !relax) { loneWait -= dt; if (loneWait < 0) { loneWait = rand(28, 70); launchRocket(rand(0.1, 0.9) * W, rand(0.24, 0.40) * H, undefined, rand(0.35, 0.6)) } }
+  midnightT = Math.max(0, midnightT - dt)
+  for (let i = rockets.length - 1; i >= 0; i--) { const r = rockets[i]; r.t += dt; if (r.t >= r.T) { explode(r); rockets.splice(i, 1) } }
+  for (let i = embers.length - 1; i >= 0; i--) {
+    const e = embers[i]
+    e.age += dt
+    if (e.age > e.life) { if (e.pop) for (let k = 0; k < 3; k++) ember(e.x, e.y, rand(-60, 60) * s, rand(-60, 60) * s, [1, 0.94, 0.80], rand(0.10, 0.30), { white: 1, w: 2.2, tail: 0.02 }); embers[i] = embers[embers.length - 1]; embers.pop(); continue }
+    const q = Math.exp(-e.drag * dt)
+    e.vx *= q; e.vy = e.vy * q + e.g * s * dt; e.x += (e.vx + windPx * 0.25) * dt; e.y += e.vy * dt
+    if (e.shed && Math.random() < dt * 26) ember(e.x, e.y, e.vx * 0.15 + rand(-14, 14) * s, e.vy * 0.15 + rand(-14, 14) * s, GOLD, rand(0.5, 1.1), { w: 1.6, g: 46, tail: 0.04, white: 0.1, tw: 0.6 })
+  }
+  // light over the snow: a quick flash, then the slow glow of whatever still burns
+  const k = Math.exp(-dt * 2.6)
+  for (let c = 0; c < 3; c++) { fireLight[c] *= k; flash[c] = Math.min(0.30, fireLight[c]) }
+  
+}
+sparksToBatch = (B) => {
+  const put = (x0, y0, x1, y1, r, g, b, w, soft) => { if (B.n < B.cap) B.data.set([x0, y0, x1, y1, r, g, b, w, 0, soft, 0, 0], B.n++ * 12) }
+  for (const r of rockets) {
+    const at = (q) => { const e = 1 - (1 - q) ** 1.7; return [lerp(r.x0, r.x, e) + Math.sin(q * 9 + r.x) * 2 * s, lerp(r.y0, r.y, e)] }, k = r.t / r.T, a = at(k), b = at(Math.max(0, k - 0.09)), f = 0.6 + 0.4 * Math.random()
+    put(b[0], b[1], a[0], a[1], 0.9 * f * (1 - k * 0.5), 0.52 * f * (1 - k * 0.5), 0.22 * f * (1 - k * 0.5), 2.4 * s, 0)
+  }
+  for (const e of embers) {
+    const k = e.age / e.life, f = 1.25 * (1 - k) ** 0.7 * (e.tw ? 1 - e.tw * Math.random() : 1) * Math.min(1, e.age * 30), hot = e.white * Math.max(0, 1 - k * 2.6), cool = 1 - 0.55 * k
+    put(e.x - e.vx * e.tail, e.y - e.vy * e.tail, e.x, e.y, lerp(e.c[0], 1, hot) * f, lerp(e.c[1] * cool, 1, hot) * f, lerp(e.c[2] * cool * cool, 1, hot) * f, e.w * s * (1 - 0.35 * k), 0)
+  }
+}
+
+/* --- the countdown --- */
+let counting = null, pillT = 0
+function countTo(ms) { counting = { at: Date.now() + ms, shown: -1 }; setPanel(null) }
+const nextYear = () => { const d = new Date(); return d.getMonth() === 11 ? d.getFullYear() + 1 : d.getFullYear() }
+function happyNewYear() {
+  const el = $('count')
+  el.className = 'big'; el.textContent = `Happy New Year ${nextYear()}`; el.hidden = false
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => (el.hidden = true), 1500) }, 7000)
+  midnightT = 45; Sound.ding(0, W / 2); Sound.bells(W / 2); startShow(75); show.next = 0
+  for (const b of balls) if (settled(b)) { fxOf(b).happy = 5; fxOf(b).waveT = 5; fxOf(b).hopV = 200 * s; say(b, line('midnight'), 5) }
+}
+function stepCount(dt) {
+  const el = $('count')
+  if (counting) {
+    const n = Math.ceil((counting.at - Date.now()) / 1000)
+    if (n <= 0) { counting = null; happyNewYear() }
+    else if (n !== counting.shown) { counting.shown = n; el.className = 'num'; void el.offsetWidth; el.classList.add('beat'); el.textContent = n; el.hidden = false; Sound.click(W / 2) }
+    return
+  }
+  pillT -= dt
+  if (pillT > 0) return
+  pillT = 0.5
+  const d = new Date()
+  if (d.getMonth() === 11 && d.getDate() === 31 && d.getHours() === 23) {
+    const left = new Date(d.getFullYear() + 1, 0, 1) - d
+    if (left <= 10800 && left > 0) { $('pill').hidden = true; return countTo(left) }                 // the last ten seconds
+    $('pill').hidden = false; $('pill').textContent = `${d.getFullYear() + 1} in ${Math.floor(left / 60000)}:${String(Math.floor(left / 1000) % 60).padStart(2, '0')}`
+  } else $('pill').hidden = true
+}
+
+/* --- sky lanterns --- */
+let lanterns = [], lanternQ = 0, lanternT = 0
+function sendLanterns(n = 16) {
+  const q = timeNow(); if (q === 'day' || q === 'dawn') { settings.time = 'dusk'; syncUI() }
+  lanternQ = Math.min(30, lanternQ + n); setPanel(null); event('lanterns')
+  const b = pick(balls.filter(settled)); if (b) say(b, line('lantern'))
+}
+function stepLanterns(dt) {
+  if (lanternQ > 0 && (lanternT -= dt) < 0) { lanternT = rand(0.5, 1.5); lanternQ--; const row = rand(0.745, 0.82) * H; lanterns.push({ x: rand(0.08, 0.92) * W, row, y: null, h: 0, v: 0, age: 0, seed: rand(0, 9), k: rand(2.3, 3.1) }) }
+  for (let i = lanterns.length - 1; i >= 0; i--) {
+    const a = lanterns[i]
+    a.age += dt; a.v += ((44 * s) * smooth(1.2, 5, a.age) - a.v) * Math.min(1, dt); a.h += a.v * dt
+    a.x += (windPx * 0.22 * smooth(1, 6, a.age) + Math.sin(a.age * 0.5 + a.seed) * 4 * s) * dt
+    const y = surfY(clamp(a.x, 0, W), a.row) - a.h, k = a.k * u * scaleAt(a.row) * Math.exp(-a.h / (H * 0.75)), on = smooth(0, 1.2, a.age), f = on * (0.92 + 0.08 * Math.sin(t * 9 + a.seed * 5))
+    if (y < -60 || a.x < -80 || a.x > W + 80) { lanterns.splice(i, 1); continue }
+    extras.push({ row: a.row, shadow: false, draw: () => drawMesh(M.skyLantern, { x: a.x, y, row: a.row, k: k * on, rot: rot3(Math.sin(a.age * 0.8 + a.seed) * 0.08, a.seed, Math.sin(a.age * 0.6) * 0.07), h: 0 }) })
+    glows.push([a.x, y - 1.3 * k, 0.17 * f, 0.075 * f, 0.022 * f, 3.4 * k, a.row + 3, 1])
+  }
+  if (season() === 'lanterns' && !prog.n.lanterns && light.star > 0.4) sendLanterns(18)
+}
+function lanternLamps() { for (const a of lanterns.slice(-4)) if (a.h < 90 * s) lamp(a.x, a.h + 6, a.row, 16 * u, WARM, 0.9 * (1 - a.h / (90 * s)) * smooth(0, 1.2, a.age), 5) }
+function buildSeason() {
+  M.skyLantern = build((m) => {
+    const c = (y) => { const k = clamp(y / 2.5, 0, 1); return scale3([1.0, 0.36 + 0.10 * (1 - k), 0.085 + 0.06 * (1 - k)], lerp(1.55, 0.42, k ** 0.7)) }
+    m.lathe([[0.02, 2.62], [0.45, 2.56], [0.80, 2.36], [0.98, 2.0], [1.0, 1.5], [0.86, 0.7], [0.70, 0.05]], 18, (y, a) => scale3(c(y), 0.88 + 0.12 * Math.cos(a * 4)), GLOW, { wob: 0.03 })
+    m.lathe([[0.71, 0.06], [0.73, 0.0], [0.70, -0.04]], 18, [0.12, 0.07, 0.03], WOOD)
+  })
+  $('fireBtn').addEventListener('click', () => startShow(45)); $('countBtn').addEventListener('click', () => countTo(10000)); $('lanternBtn').addEventListener('click', () => sendLanterns())
+}
+
+/* ---------- 15. rendering ---------- */
 let renderScale = 1, frameNo = 0
 const extras = []          // things that stand in the scene: { row, draw() }, refilled each frame
 const lampHooks = []       // functions that add point lights
@@ -4154,7 +4573,7 @@ function update(dt) {
   Sound.ambient(w * 0.7 + gustEnv * 0.3 * sky.gust + (shakeT > 0 ? 0.3 * shakeAmp : 0), storm, relax ? 1 : 0)
 }
 
-/* ---------- 14. input, UI, persistence, main loop ---------- */
+/* ---------- 16. input, UI, persistence, main loop ---------- */
 const pointer = { x: -999, y: -999, active: false }
 let hist = [], holdOff = { x: 0, y: 0 }, holdStart = { t: 0, x: 0, y: 0 }, cursor = '', holdPid = -1, lastTap = null
 let relax = false
@@ -4468,7 +4887,7 @@ function restore(d) {
 }
 let going = false
 function goTo(id) {
-  if (going || id === place.id) return
+  if (going || !F_fresh || id === place.id) return
   going = true
   settings.place = place.id
   stash[settings.place] = snapPlace()
