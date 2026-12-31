@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Cozy Snow</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Ccircle cx='54' cy='54' r='48' fill='%2316205A'/%3E%3Cpath stroke='%23fff' stroke-width='5' stroke-linecap='round' d='M54 26v56M29.800 40l48.400 28M78.200 40L29.800 68M54 40l8-8M54 40l-8-8M54 68l8 8M54 68l-8 8'/%3E%3C/svg%3E">
 <meta name="claude:search" content="An interactive snow simulator. Snow falls around a log cabin, a frozen lake, a sledding hill and an old forest, and builds up in natural drifts. Roll snowballs that plough a groove as they grow, stack them into snowmen, dress them, listen to them talk and throw them. Shovel paths, leave footprints, make snow angels and shake the trees. Change the time of day, the weather, the wind, the snowfall and how fast the snow accumulates.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,7 +27,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pill i{font-style:normal;font-weight:600;color:var(--soft);margin-right:6px}
 .hint{position:fixed;top:calc(60px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:min(92vw,620px);margin:0;padding:8px 14px;border-radius:12px;font-size:14px;text-align:center;color:#d5dce4;pointer-events:none;transition:opacity 1s ease}
 .hint.gone{opacity:0}
-.dock{position:fixed;left:calc(14px + env(safe-area-inset-left));bottom:calc(76px + var(--in));display:grid;grid-template-columns:repeat(5,minmax(0,58px));gap:4px;padding:8px;border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.4);animation:say .16s ease-out;z-index:3}
+.dock{position:fixed;left:calc(74px + env(safe-area-inset-left));top:50%;transform:translateY(-50%);max-width:calc(100% - 88px - env(safe-area-inset-left) - env(safe-area-inset-right));max-height:calc(100% - 28px - env(safe-area-inset-top) - var(--in));overflow-y:auto;display:grid;grid-template-columns:repeat(5,minmax(0,58px));gap:4px;padding:8px;border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.4);animation:say .16s ease-out;z-index:3}
 .dock button{height:54px;padding:5px 2px 3px;border:0;border-radius:12px;background:none;display:grid;justify-items:center;align-content:center;gap:1px;font-size:11px;line-height:1.1;color:#c3ccd6;transition:background .15s}
 .dock button:hover{background:rgba(255,255,255,.08)}
 .dock button[aria-pressed=true]{background:rgba(233,184,114,.20);color:#fff}
@@ -34,19 +35,20 @@ button{font:inherit;color:inherit;cursor:pointer}
 .fab{position:fixed;bottom:calc(14px + var(--in));width:52px;height:52px;display:grid;place-items:center;padding:0;border-radius:16px;transition:background .2s ease}
 .fab:hover,.fab[aria-expanded=true]{background:rgba(60,72,88,.8)}
 #fab{right:calc(14px + env(safe-area-inset-right))}
-#bookBtn{left:calc(14px + env(safe-area-inset-left))}
-#itemBtn{left:calc(74px + env(safe-area-inset-left))}
-#infoBtn{left:calc(134px + env(safe-area-inset-left))}
-#info{left:calc(14px + env(safe-area-inset-left));width:min(calc(100vw - 28px),390px)}
+/* Items, Journal and How to play: a column halfway up the left edge, so that the bottom of the scene stays clear */
+#side{position:fixed;left:calc(14px + env(safe-area-inset-left));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;pointer-events:none}
+#side .fab{position:relative;bottom:auto;pointer-events:auto}
 #info ul{margin:0;padding-left:18px;display:grid;gap:5px;font-size:14px;color:var(--soft)}
 #info b{color:#fff}
 #itemBtn.busy{color:#fff;background:rgba(120,88,40,.86);border-color:rgba(233,184,114,.6)}
 #ask{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,calc(100vw - 32px));padding:18px;border-radius:18px;display:grid;gap:12px;box-shadow:0 0 0 100vmax rgba(6,9,14,.55),0 18px 60px rgba(0,0,0,.5);background:var(--solid);z-index:6}
 #ask b{font-size:17px}#ask p{margin:0;color:#c8d0d9;font-size:14.5px}
-.panel{position:fixed;bottom:calc(80px + var(--in));width:min(calc(100vw - 28px),330px);max-height:calc(100% - 140px - var(--in));overflow-y:auto;display:flex;flex-direction:column;gap:13px;padding:16px;border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.4);scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}
-#panel{right:calc(14px + env(safe-area-inset-right))}
-#book{left:calc(14px + env(safe-area-inset-left));width:min(calc(100vw - 28px),390px)}
-#wardrobe{left:calc(14px + env(safe-area-inset-left));width:min(calc(100vw - 28px),340px)}
+.panel{position:fixed;bottom:calc(80px + var(--in));width:min(calc(100vw - 28px),330px);max-height:calc(100% - 140px - env(safe-area-inset-top) - var(--in));overflow-y:auto;display:flex;flex-direction:column;gap:13px;padding:16px;border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.4);scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}
+/* panels keep clear of the column: they open beside it */
+#panel{right:calc(14px + env(safe-area-inset-right));width:min(calc(100vw - 88px - env(safe-area-inset-left) - env(safe-area-inset-right)),330px)}
+#info,#book,#wardrobe{left:calc(74px + env(safe-area-inset-left));top:calc(60px + env(safe-area-inset-top));height:max-content;margin:auto 0;width:min(calc(100vw - 88px - env(safe-area-inset-left) - env(safe-area-inset-right)),390px)}
+#wardrobe{width:min(calc(100vw - 88px - env(safe-area-inset-left) - env(safe-area-inset-right)),340px)}
+#hubRow{grid-template-columns:1fr}
 #wardrobe.right{left:auto;right:calc(14px + env(safe-area-inset-right))}
 .panel h2{margin:0;font-size:16px;font-weight:800}
 .panel h3{margin:4px 0 -6px;font-size:13px;font-weight:700;color:var(--soft)}
@@ -87,7 +89,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 #toast div{padding:9px 14px;border-radius:12px;background:var(--solid);border:1px solid var(--edge);font-size:14px;max-width:min(300px,80vw);animation:say .25s ease-out;transition:opacity .5s}
 #toast b{display:block;color:var(--accent);font-weight:800}
 .touch{display:none}
-@media (max-width:700px){#wardrobe,#wardrobe.right{left:calc(14px + env(safe-area-inset-left));right:auto;top:calc(62px + env(safe-area-inset-top));bottom:auto;max-height:36%}#wardrobe:not([hidden])~#toast{top:auto;bottom:calc(80px + var(--in))}.title b{font-size:18px}.hint{font-size:13px}}
+@media (max-width:700px){#wardrobe,#wardrobe.right{left:calc(74px + env(safe-area-inset-left));right:auto;top:calc(62px + env(safe-area-inset-top));bottom:auto;margin:0;max-height:36%}#wardrobe:not([hidden])~#toast{top:auto;bottom:calc(80px + var(--in))}.title b{font-size:18px}.hint{font-size:13px}}
 @media (pointer:coarse){.desk{display:none}.touch{display:block}.glass{background:var(--solid)}}
 @media (prefers-reduced-motion:reduce){.hint,.ui,#veil{transition:none}.say,#toast div{animation:none}}
 .panel{z-index:2}
@@ -98,8 +100,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .grid figure{margin:0;display:grid;gap:3px;align-content:start}.grid canvas,.grid img,.grid .gap{width:100%;height:auto;aspect-ratio:1;border-radius:10px;display:block}.grid.wide img{aspect-ratio:16/10;object-fit:cover}
 .grid .gap{display:grid;place-items:center;background:rgba(255,255,255,.05);color:var(--soft);font-size:20px}.grid figcaption{font-size:11.5px;line-height:1.2;text-align:center;color:var(--soft)}
 .men{display:grid;gap:10px}.men>div{display:flex;align-items:center;gap:12px}.men canvas{width:52px;height:52px;flex:none;border-radius:12px;background:rgba(255,255,255,.06)}.men>div>div{display:grid;gap:2px}.men small{color:var(--soft);font-size:13px}.men .none b{color:var(--soft)}.list{display:grid;gap:8px}.list div{display:flex;justify-content:space-between;align-items:center;gap:10px}.list .none{color:var(--soft)}.list button{min-height:34px;padding:4px 12px;border-radius:10px;border:1px solid var(--edge);background:rgba(255,255,255,.07);font-size:13.5px;font-weight:700}.list button:disabled{opacity:.55;cursor:default}.list button[aria-pressed=true]{background:rgba(233,184,114,.24)}
-#sub{position:fixed;left:50%;bottom:calc(84px + var(--in));transform:translateX(-50%);display:flex;gap:6px;padding:6px;border-radius:14px;max-width:calc(100vw - 20px);overflow-x:auto;scrollbar-width:none}
+#sub{position:fixed;left:50%;top:calc(76px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;gap:6px;padding:6px;border-radius:14px;max-width:calc(100vw - 20px);overflow-x:auto;scrollbar-width:none}
 #sub button{flex:0 0 auto;min-height:36px;padding:4px 13px;border-radius:10px;border:0;background:none;font-size:14px;font-weight:700}#sub button[aria-pressed=true]{background:rgba(233,184,114,.24)}
+#sub:not([hidden])~#toast{top:calc(132px + env(safe-area-inset-top))}
 #card{position:fixed;left:50%;top:50%;transform:translate(-50%,-54%);display:grid;justify-items:center;gap:6px;width:min(280px,80vw);padding:16px;border-radius:18px;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.5);animation:say .25s ease-out;z-index:4}
 #card canvas{width:100%;height:auto;border-radius:12px}#card b{font-size:17px}#card p{margin:0;color:var(--soft);font-size:14px}
 #photoBar{position:fixed;left:50%;bottom:calc(16px + var(--in));transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:18px;max-width:calc(100vw - 20px)}
@@ -124,6 +127,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
   <p class="hint glass" id="hint"><span class="desk">Press the snow to scoop a ball, roll it to grow it, then stack balls into a snowman. Flick upward to throw.</span><span class="touch">Touch the snow to scoop a ball, roll it to grow it, then stack balls into a snowman. Flick upward to throw.</span></p>
 
   <section class="panel glass" id="panel" hidden aria-label="Settings">
+    <div class="btns" id="hubRow" hidden><button type="button" id="hubBtn">All games</button></div>
     <h3>Graphics</h3>
     <div class="btns looks"><button id="look2" aria-pressed="true">2D<small>drawn</small></button><button id="look3" aria-pressed="false">3D<small>realistic, slower</small></button></div>
     <label for="accum"><span>Accumulation <output id="accumOut"></output></span>
@@ -157,12 +161,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
   <section class="panel glass" id="wardrobe" hidden aria-label="Dress the snowman"></section>
   <section class="panel glass" id="book" hidden aria-label="Journal"></section>
   <section class="panel glass" id="info" hidden aria-label="How to play"></section>
-  <div id="toast" aria-live="polite"></div>
   <div class="glass" id="sub" hidden role="toolbar" aria-label="Choices"></div>
+  <div id="toast" aria-live="polite"></div>
   <div class="dock glass" id="dock" hidden role="toolbar" aria-label="Items"></div>
-  <button class="fab glass" id="itemBtn" aria-expanded="false" aria-controls="dock" aria-label="Items" title="Items (I)"></button>
-  <button class="fab glass" id="bookBtn" hidden aria-expanded="false" aria-controls="book" aria-label="Journal" title="Journal (J)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h10.5a2.5 2.5 0 0 1 2.5 2.5v13H7.5A2.5 2.5 0 0 1 5 17.500zM5 17.500A2.500 2.500 0 0 1 7.500 15H18M9 8.500h5"/></svg></button>
-  <button class="fab glass" id="infoBtn" aria-expanded="false" aria-controls="info" aria-label="How to play" title="How to play (?)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.200a3 3 0 1 1 4.400 2.650c-.9.480-1.400 1-1.400 2.050M12 17.600v.1"/><circle cx="12" cy="12" r="9"/></svg></button>
+  <div id="side">
+    <button class="fab glass" id="itemBtn" aria-expanded="false" aria-controls="dock" aria-label="Items" title="Items (I)"></button>
+    <button class="fab glass" id="bookBtn" hidden aria-expanded="false" aria-controls="book" aria-label="Journal" title="Journal (J)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h10.5a2.5 2.5 0 0 1 2.5 2.5v13H7.5A2.5 2.5 0 0 1 5 17.500zM5 17.500A2.500 2.500 0 0 1 7.500 15H18M9 8.500h5"/></svg></button>
+    <button class="fab glass" id="infoBtn" aria-expanded="false" aria-controls="info" aria-label="How to play" title="How to play (?)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.200a3 3 0 1 1 4.400 2.650c-.9.480-1.400 1-1.400 2.050M12 17.600v.1"/><circle cx="12" cy="12" r="9"/></svg></button>
+  </div>
   <button class="fab glass" id="fab" aria-expanded="false" aria-controls="panel" aria-label="Settings" title="Settings (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M18 7h2M4 12h3M12 12h8M4 17h10M19 17h1"/><circle cx="15.500" cy="7" r="2"/><circle cx="9.500" cy="12" r="2"/><circle cx="16.500" cy="17" r="2"/></svg></button>
 </div>
 <div class="bars" id="frameTop"></div><div class="bars" id="frameBot"></div><div id="relaxNote">Tap anywhere to return</div>
@@ -2524,7 +2530,7 @@ function smash(hit, dirx, diry, speed) {
 // A knock dents and rocks a snowman; it takes a really hard hit, or several, to break one.
 function hurt(p, power, dirx, diry, speed) {
   const base = baseOf(p), fx = fxOf(base)
-  p.hp -= power > 1.55 ? 1 : power * 0.36
+  p.hp -= power > 1.4 ? 1 : power * 0.41
   fx.wobbleV += dirx * power * 2.2
   if (p.hp <= 0) { smash(p, dirx, diry, speed); return true }
   p.dent = Math.min(0.12, (p.dent || 0) + 0.04 * power)
@@ -7020,6 +7026,14 @@ const togglePanel = (id) => setPanel(openPanel === id ? null : id)
 $('fab').addEventListener('click', () => togglePanel('menu'))
 $('itemBtn').addEventListener('click', () => togglePanel('items'))
 $('infoBtn').addEventListener('click', () => togglePanel('info'))
+// Published as snow.html beside a start screen, index.html. The single-file download has none, so no button there.
+$('hubRow').hidden = !/\/snow(\.html)?$/.test(location.pathname)
+$('hubBtn').addEventListener('click', () => {
+  saveLocal()
+  let fromHub = false
+  try { fromHub = sessionStorage.getItem('cozy-hub') === '1' } catch (_) { /* storage unavailable */ }
+  if (fromHub) history.back(); else location.replace('index.html')
+})
 $('newman').addEventListener('click', addSnowman)
 $('shake').addEventListener('click', () => shake(1))
 $('pause').addEventListener('click', () => { settings.paused = !settings.paused; syncUI() })

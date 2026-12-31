@@ -1,23 +1,39 @@
 <div align="center">
 
-# Cozy Snow
+# Cozy Games
 
-**A quiet winter world in your browser. Roll snowballs, build snowmen, and watch the snow pile up.**
+**Two small winter games in one place: a snowy world to play in, and a very hungry penguin.**
 
-[![Play in the browser](https://img.shields.io/badge/Play-in_the_browser-4f6bed?style=for-the-badge)](https://costidimian.github.io/Cozy-Snow/)
-[![Download for Android](https://img.shields.io/badge/Download-Android_APK-3ddc84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/CostiDimian/Cozy-Snow/raw/main/apk/CozySnow.apk)
+[![Play in the browser](https://img.shields.io/badge/Play-in_the_browser-4f6bed?style=for-the-badge)](https://cozygames.costidimian.me/)
+[![Download for Android](https://img.shields.io/badge/Download-Android_APK-3ddc84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/CostiDimian/Cozy-Snow/raw/main/apk/CozyGames.apk)
 
-![WebGL 2](https://img.shields.io/badge/WebGL-2-990000?style=flat-square&logo=webgl&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-no_libraries-f7df1e?style=flat-square&logo=javascript&logoColor=black)
-![One HTML file](https://img.shields.io/badge/Game-one_HTML_file-e34f26?style=flat-square&logo=html5&logoColor=white)
+![WebGL 2](https://img.shields.io/badge/WebGL-2-990000?style=flat-square&logo=webgl&logoColor=white)
+![Works offline](https://img.shields.io/badge/Android_app-works_offline-3ddc84?style=flat-square)
 
-[Features](#features) · [Two looks](#two-looks) · [Controls](#controls) · [How it works](#how-it-works) · [Development](#development)
+[Getting started](#getting-started) · [Cozy Snow](#cozy-snow) · [Pingu](#poftă-bună-pingu) · [How it works](#how-it-works) · [Development](#development)
 
-[![Two snowmen, a reindeer and a hare beside a cabin under the northern lights](docs/demo.png)](https://costidimian.github.io/Cozy-Snow/)
+[![The start screen: a signpost with a plank for each game, in front of a cabin and two snowmen](docs/hub.jpg)](https://cozygames.costidimian.me/)
 
 </div>
 
-## Features
+Scroll the signpost to choose a game, see it in the background, and press **Play**.
+
+## Getting started
+
+- **Browser:** [open Cozy Games](https://cozygames.costidimian.me/). There is nothing to install.
+- **Android:** download the [APK](https://github.com/CostiDimian/Cozy-Snow/raw/main/apk/CozyGames.apk), open it and allow the installation. It has both games and works offline. If you have the older Cozy Snow app, this one updates it and keeps your progress.
+- **One file:** Cozy Snow also runs on its own. Download [`cozy-snow.html`](cozy-snow.html) and open it in a browser.
+
+Your progress is saved on your own device. To go back to the start screen, use **All games** in the Cozy Snow menu, **Toate jocurile** in Pingu's menu, or the back button.
+
+## Cozy Snow
+
+Roll snowballs, build snowmen, and watch the snow pile up.
+
+[![Two snowmen, a reindeer and a hare beside a cabin under the northern lights](docs/demo.png)](https://cozygames.costidimian.me/snow.html)
+
+### Features
 
 | | |
 | --- | --- |
@@ -29,7 +45,7 @@
 | **Quests and collections** | Earn stars, catch rare snow crystals, and unlock clothes and things for the cabin. |
 | **Time to relax** | A relax mode, a photo mode, and a real countdown on New Year's Eve. |
 
-## Two looks
+### Two looks
 
 The same world, drawn in two ways. Switch at any time with `G` or in the menu under Graphics.
 
@@ -38,15 +54,7 @@ The same world, drawn in two ways. Switch at any time with `G` or in the menu un
 | ![The cabin at night in the 2D look](docs/look-2d.jpg) | ![The same scene in the 3D look](docs/look-3d.jpg) |
 | Light, and best for phones | More demanding, for faster devices |
 
-## Getting started
-
-- **Browser:** [open the game](https://costidimian.github.io/Cozy-Snow/). There is nothing to install. It needs WebGL 2, which every current browser has.
-- **Android:** download the [APK](https://github.com/CostiDimian/Cozy-Snow/raw/main/apk/CozySnow.apk), open it and allow the installation.
-- **Offline:** download [`cozy-snow.html`](cozy-snow.html) and open it in a browser.
-
-Your progress is saved on your own device.
-
-## Controls
+### Controls
 
 | Action | Mouse or touch | Key |
 | --- | --- | :---: |
@@ -77,40 +85,64 @@ Your progress is saved on your own device.
 
 </details>
 
+## Poftă bună, Pingu!
+
+[![Pingu, a round penguin with a hat and scarf, behind a table of Romanian Christmas dishes](art/pingu-wide.webp)](https://cozygames.costidimian.me/pingu.html)
+
+Pingu is hungry and asks for Romanian Christmas dishes, from sarmale to cozonac. Give him the right one before time runs out. The game is in Romanian.
+
+- **Three speeds:** 7, 4 or 2.2 seconds for each dish. Your best time is kept for each.
+- **Two tries:** a wrong dish or a missed one costs a try. Lose both, and… Poc!
+- **Free mode:** feed him anything, without a timer. Tickle his belly to slim him down.
+
+| Action | Mouse or touch | Key |
+| --- | --- | :---: |
+| Give a dish | Tap it, or drag it to his beak | `1` to `9`, `0`, `-`, `=` |
+| Pet or tickle Pingu | Rub his head or his belly | `P`, `T` |
+| Sound on or off | Speaker button | `M` |
+
 ## How it works
 
-- **One file.** The whole game is `cozy-snow.html`: plain HTML, CSS and JavaScript, with no framework, game engine or build step.
-- **Snow is a height map.** Rolling, shovelling and footprints change the depth of the snow, and only the parts that were touched are worked out again.
-- **Two renderers, one simulation.** WebGL 2 draws the 3D look. The 2D look combines WebGL with a canvas for the characters.
-- **Everything is made in code.** Models, textures and animals are generated when the game loads.
+- **No framework, no game engine.** Each game is one HTML file with plain CSS and JavaScript, and everything in it is drawn by code.
+- **Snow is a height map.** In Cozy Snow, rolling, shovelling and footprints change the depth of the snow, and only the parts that were touched are worked out again.
+- **Two renderers, one simulation.** WebGL 2 draws the 3D look of Cozy Snow. The 2D look combines WebGL with a canvas for the characters.
+- **The start screen** shows pictures taken from the games. The snow that falls there settles on the chosen plank.
 
 ## Development
 
-There is nothing to compile: edit `cozy-snow.html` and open it in a browser.
+There is nothing to compile: edit a file, run `build-site.ps1`, and open `dist/index.html` in a browser.
 
 | Path | Contents |
 | --- | --- |
-| `cozy-snow.html` | The game |
-| `dist/index.html` | The copy published on GitHub Pages |
-| `apk/CozySnow.apk` | The Android app |
-| `build-apk.ps1` | Builds the APK (needs a local Android build kit) |
-| `src/` | An older React version, no longer updated |
+| `hub.html`, `art/` | The start screen and its pictures |
+| `cozy-snow.html` | Cozy Snow |
+| `Eating Pingu/` | Poftă bună, Pingu! and its font |
+| `dist/` | What is published on GitHub Pages and packed into the app |
+| `apk/CozyGames.apk` | The Android app |
+| `build-site.ps1` | Fills `dist/` |
+| `build-apk.ps1` | Fills `dist/` and builds the APK (needs a local Android build kit) |
+| `src/` | An older React version of Cozy Snow, no longer updated |
 
 <details>
 <summary><b>Publishing an update</b></summary>
 
 ```sh
-cp cozy-snow.html dist/index.html
-git commit -am "Update game"
+git pull --ff-only origin main
+powershell -ExecutionPolicy Bypass -File ./build-site.ps1
+git add dist hub.html cozy-snow.html "Eating Pingu/index.html"
+git commit -m "Update games"
 git push origin main
 
 # The live page. The gh-pages branch keeps its own CNAME file.
 git fetch origin gh-pages
 git worktree add --detach ../cozy-pages origin/gh-pages
-cp dist/index.html ../cozy-pages/
-git -C ../cozy-pages commit -am "Update game"
+cp -r dist/. ../cozy-pages/
+git -C ../cozy-pages add -A
+git -C ../cozy-pages commit -m "Update games"
 git -C ../cozy-pages push origin HEAD:gh-pages
 git worktree remove ../cozy-pages
 ```
 
 </details>
+
+Pingu and the start screen use the [Baloo 2](https://github.com/EkType/Baloo2) font, under the SIL Open Font License.
