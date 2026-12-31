@@ -27,7 +27,7 @@ Do this without asking, unless the owner wants to test first.
 2. `powershell -ExecutionPolicy Bypass -File .\build-site.ps1`
 3. If a game or the start screen changed, rebuild the APK with a higher version than the last one (this runs `build-site.ps1` too):
    `powershell -ExecutionPolicy Bypass -File .\build-apk.ps1 -VersionCode <n> -VersionName <x.y>`
-   The current version is code 23, name 3.1. Update this line after each build.
+   The current version is code 24, name 3.2. Update this line after each build.
    The app is called Cozy Games and keeps the package `com.cozysnow.app` and the snowflake icon, so that it updates the old Cozy Snow app and keeps its saves.
 4. `git add` the changed files by name (private notes may lie in the folder), commit, `git push origin main`
 5. Update the live page. `gh-pages` has a `CNAME` file of its own that must stay, so do not use `git subtree push`; put the new files on top of it:
