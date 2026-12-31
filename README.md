@@ -146,3 +146,15 @@ git worktree remove ../cozy-pages
 </details>
 
 Pingu and the start screen use the [Baloo 2](https://github.com/EkType/Baloo2) font, under the SIL Open Font License.
+
+---
+
+<div align="center">
+
+**Thanks for stopping by. Stay warm, build a snowman, and don't let Pingu go hungry.** ⛄🐧
+
+[Play now](https://cozygames.costidimian.me/) · [Get the Android app](https://github.com/CostiDimian/Cozy-Snow/raw/main/apk/CozyGames.apk) · [Report a problem or share an idea](https://github.com/CostiDimian/Cozy-Snow/issues)
+
+<sub>Made by <a href="https://github.com/CostiDimian">CostiDimian</a></sub>
+
+</div>
